@@ -41,9 +41,6 @@ reuse contract (SC-005) and is machine-checked by
 
 ## Quick install
 
-The short version of this page is published on the docsite as
-[Install the toolkit](https://open-kitty.github.io/doc-kitty/example/guides/install/).
-
 If you just want the commands, this is the whole of
 [step 1](#1-authenticate-to-github-packages) and
 [step 2](#2-install-the-toolkit-and-its-peers) in one place. The toolkit lives on
@@ -181,8 +178,8 @@ The toolkit declares three peers, so install them alongside it: `astro`
 The `astro` floor keeps Vite out of a critical advisory; on an older lockfile,
 follow [Astro floor for the Vite advisory](../migrations/astro-floor-for-the-vite-advisory.md).
 `@astrojs/sitemap` comes with the toolkit as a regular dependency, so you do not
-need to add it (the on-site install guide leaves it out); the command below keeps
-it explicit, as the consumption-test fixture does. Pin the version you want to
+need to add it; the command below keeps it explicit, as the consumption-test
+fixture does. Pin the version you want to
 track:
 
 ```sh
