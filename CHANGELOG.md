@@ -9,6 +9,31 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 <!-- Unreleased entries live in docs/changelog/unreleased/ as one file per change and are written here at release time. Do not add entries here. -->
 
+## [0.8.4] — 2026-12-19
+
+### Fixed
+
+- **The Kitty Variation doctrine validates against Charter's packs contract, and ships as files for open-packs' `writing` pack (#503).** Before, `doctrine/kitty-variation/` staged a pack of its own (1.0.0, shipped in 0.8.0), and Charter's contract refused its styleguide. The styleguide carried `applies_to_languages` and an inline `anti_patterns` list: `contract-packs-v0.1.0-rc.2` refused three anti-patterns that had no examples, and `rc.3` has neither field. Now the directory holds only the files open-packs copies into `writing`, whose version governs their release. The pack's `pack.yaml`, manifest and README are gone. Each anti-pattern is its own file, `anti_patterns/<id>.anti-pattern.yaml`, with a severity and examples. The styleguide drops both fields. The guidance is the same. Before a release that changes these files, a maintainer checks them with Charter's tools. See [`doctrine/README.md`](doctrine/README.md#qualifying-against-the-charter-contract).
+- **A Kitty structural-lint policy (#503).** Before, `writing`'s structural lint failed a conforming Kitty tree under its default policy: it did not sanction `presentations/` and did not exempt `log.md`. Now `doctrine/kitty-variation/assets/kitty_variation_structural_lint.config.yaml` holds a policy derived from the Kitty vocabulary. Pass it to the lint with `--styleguide`. See [`doctrine/README.md`](doctrine/README.md#the-structural-lint).
+- **The packs reader uses the charter's `contract-packs-v0.1.0-rc.3` (#503).** Before, doc-kitty vendored `rc.2`. Now it classifies pack files by rc.3's letter-case rules, and passes all of rc.3's conformance cases. A file whose lower-case spelling belongs to a retired layout, such as `Mission-Steps/plan/specify.md`, is now reported `retired`, not `unmodelled`. A file whose lower-case spelling a `files` rule takes now gets that kind. Anti-pattern files are read. A site that pins its own contract with `packs.contract` is unaffected. See [the packs architecture](docs/architecture/packs.md).
+
+- **The link gate no longer reports a link to a sibling site on the same
+  GitHub Pages origin.** Before, with `--site`, every same-origin absolute URL
+  in `rss.xml`, `llms.txt` or the agent API that lacked the site's base failed
+  as a base-less self-link. On an organisation's Pages origin
+  (`https://<org>.github.io/<repo>/`) that includes a page citing another
+  project's site, such as a release index. Now such a URL is reported only
+  when, read as a route of this site, it names a page or file the build
+  emits, which is the base-less self-link the check exists to catch.
+
+- **The example docsite names its real address.** Before, the example site
+  baked the former `spec-kitty.github.io` origin into its canonical links,
+  sitemap, feeds, `llms.txt` and machine API, and the Markua showcase loaded an
+  image from it. That domain has served nothing since the repositories moved to
+  the `open-kitty` organisation. Now the site, the link gate and the build
+  assertions use the `open-kitty.github.io` origin, and the edit, raw and
+  install links point at the `open-kitty/doc-kitty` repository.
+
 ## [0.8.3] — 2026-12-16
 
 ### Added
@@ -2045,7 +2070,8 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.0...v0.8.1
