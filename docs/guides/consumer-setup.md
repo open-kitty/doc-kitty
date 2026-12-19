@@ -179,8 +179,7 @@ The `astro` floor keeps Vite out of a critical advisory; on an older lockfile,
 follow [Astro floor for the Vite advisory](../migrations/astro-floor-for-the-vite-advisory.md).
 `@astrojs/sitemap` comes with the toolkit as a regular dependency, so you do not
 need to add it; the command below keeps it explicit, as the consumption-test
-fixture does. Pin the version you want to
-track:
+fixture does. Pin the version you want to track:
 
 ```sh
 pnpm add @open-kitty/doc-toolkit@0.8.4 astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
