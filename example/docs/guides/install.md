@@ -38,7 +38,7 @@ The toolkit declares these peers. Your project installs them:
 
 | Peer | Range the toolkit accepts |
 | --- | --- |
-| `astro` | `>=7.2.10 <8` |
+| `astro` | `>=7.4.13 <8` |
 | `@astrojs/starlight` | `>=0.42.0 <0.43.0` |
 | `@astrojs/markdown-remark` | `>=7.3.0 <8` |
 | `@astrojs/markdown-satteri` | `0.4.4` |
@@ -79,7 +79,7 @@ fallback. The status is recorded in the toolkit's
 ## 2. Install the toolkit and its peers
 
 ```sh
-pnpm add @open-kitty/doc-toolkit@0.8.4 astro@^7.4.0 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3
+pnpm add @open-kitty/doc-toolkit@0.8.4 astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3
 ```
 
 `@astrojs/sitemap` comes with the toolkit as a regular dependency, so you do
