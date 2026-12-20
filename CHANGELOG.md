@@ -1937,7 +1937,7 @@ to the tag date.)
   built-in `GITHUB_TOKEN`, so no external publish secret is needed. Prerelease
   versions publish under the `next` dist-tag. A manual dispatch is a dry-run
   rehearsal and never publishes, even on a tag ref. The runbook is
-  [`docs/ops/releasing.md`](docs/operations/releasing.md).
+  [`docs/operations/releasing.md`](docs/operations/releasing.md).
 - **The docs gates ship as package binaries** — `dockitty-validate-frontmatter`,
   `dockitty-check-links`, `dockitty-assert-no-broken-links`,
   `dockitty-check-redirect-coverage`, `dockitty-validate-catalog`,
