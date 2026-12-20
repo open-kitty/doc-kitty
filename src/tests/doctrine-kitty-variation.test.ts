@@ -59,6 +59,8 @@ describe('the Kitty Variation doctrine', () => {
     expect(policy.frontmatter_required_fields).toEqual([...CANONICAL_REQUIRED]);
     expect(policy.frontmatter_in_scope_exclusions).toContain('**/log.md');
     expect(policy.shadow_tree_nav_exemptions).toEqual([`${DEFAULT_INDEX_BASENAME}.md`, 'log.md']);
+    // open-kitty/open-packs#439: the lint's index is index.md unless the policy names README.md.
+    expect(policy.section_index_basename).toBe(`${DEFAULT_INDEX_BASENAME}.md`);
     const asset = parseYaml(read(`${PACK_DIR}/assets/kitty_variation_structural_lint.config.yaml.asset.yaml`));
     expect(asset.path).toBe('kitty_variation_structural_lint.config.yaml');
   });

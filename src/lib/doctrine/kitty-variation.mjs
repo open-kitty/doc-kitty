@@ -407,6 +407,9 @@ function lintPolicy() {
       non_content_dirs: ['_meta/'],
       root_allowlist: ['README.md', 'LICENSE', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md', 'AGENTS.md'],
       one_index_per_dir: true,
+      // A Kitty section index is README.md, not the lint's default index.md
+      // (open-kitty/open-packs#439). A lint without the option ignores the key.
+      section_index_basename: INDEX_FILE,
     },
   });
 }
