@@ -92,7 +92,7 @@ kind: Hub
 | [0078](./0078-openapi-surface-matrix.md) | ADR-0078: The OpenAPI surface matrix | Accepted | 2026-11-08 |
 | [0079](./0079-kitty-packs-through-a-charter-contract-reader.md) | ADR-0079: Kitty packs as generated pages, read through a charter-contract reader | Accepted | 2026-11-13 |
 | [0080](./0080-tom-classification-field-and-measures-catalog.md) | ADR-0080: A tom_classification field and a measures catalog | Accepted | 2026-11-22 |
-| [0081](./0081-print-and-pdf-output-from-built-html-via-chromium.md) | ADR-0081: Print and PDF output from built HTML via Chromium | Proposed | 2026-11-25 |
+| [0081](./0081-print-and-pdf-output-from-built-html-via-chromium.md) | ADR-0081: Print and PDF output from built HTML via Chromium | Proposed | 2026-12-19 |
 | [0082](./0082-missions-and-ops-through-a-mission-status-contract-reader.md) | ADR-0082: Missions and Ops as generated pages, read through a mission-status contract reader | Accepted | 2026-11-23 |
 | [0083](./0083-producer-registry-and-ownership-scopes.md) | ADR-0083: A producer registry with an ownership scope per producer | Accepted | 2026-11-23 |
 | [0084](./0084-sidebar-child-cap.md) | ADR-0084: A sidebar child cap, set per hub, section or site | Proposed | 2026-11-23 |
@@ -103,6 +103,7 @@ kind: Hub
 | [0090](./0090-plantuml-render-in-the-toolkit.md) | ADR-0090: The toolkit renders PlantUML itself, without astro-plantuml | Proposed | 2026-12-13 |
 | [0091](./0091-group-index-in-a-consumer-written-sidebar.md) | ADR-0091: A consumer-written sidebar can mark a group's index | Proposed | 2026-12-16 |
 | [0092](./0092-ship-native-skills-in-the-toolkit.md) | ADR-0092: Ship the native skills in the toolkit package | Proposed | 2026-12-19 |
+| [0093](./0093-publish-the-toolkit-docs-site.md) | ADR-0093: Publish the toolkit's own docs site | Proposed | 2026-12-19 |
 
 New ADRs copy
 [`template.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/adr/template.md)
