@@ -840,7 +840,7 @@ export function run(argv) {
     // NOTE (US2-AS5): `validate()`'s `knownSectionIds` option DELIBERATELY is
     // NOT wired into this default CLI run. doc-kitty's own corpus and the
     // example both carry real, LONG-STANDING unregistered top-level folders
-    // (`ops`, `glossary-demo`, …) that ADR-0004 explicitly tolerates — this
+    // (`glossary-demo`, …) that ADR-0004 explicitly tolerates — this
     // gate cannot distinguish "unregistered by design" from "renamed and
     // forgot to register", so wiring it here would manufacture a false-positive
     // warning on every existing gate run (an NFR-003 regression in spirit, even
