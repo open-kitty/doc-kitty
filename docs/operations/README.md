@@ -1,10 +1,13 @@
 ---
+okf_version: "0.2"
 title: Operations
 description: Running and maintaining the toolkit's repository, its CI/CD pipeline and its releases, with runbooks.
 doc_status: active
 updated: 2026-12-20T00:00:00Z
 type: Operations
 kind: Hub
+agent:
+  priority: 0.7
 ---
 
 # Operations
