@@ -1,3 +1,5 @@
+@../AGENTS.md
+
 <!-- spec-kitty:orientation -->
 **Spec Kitty v4.0.0rc9** - project: doc-kitty (healthy)
 
