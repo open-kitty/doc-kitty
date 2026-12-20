@@ -16,6 +16,9 @@ One guide per toolkit release that asks adopters to change something. Each
 lists the steps in order; the [changelog](../../CHANGELOG.md) has the full
 before and after for every entry.
 
+- [Astro floor for the Vite advisory](./astro-floor-for-the-vite-advisory.md):
+  `astro` 7.4.13 or later is required, so no site keeps a Vite release inside
+  the critical dev-server advisory. Run `pnpm update astro` on an older lockfile.
 - [Print and PDF output](./print-and-pdf.md): `print: true` turns on the print
   layer, and the PDF feature reserves `/print/`, `/pdf/` and the `site` name.
   No setting is needed to upgrade.
