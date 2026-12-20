@@ -1,0 +1,8 @@
+{
+  "event": "completed",
+  "invocation_id": "01MA9FDKVKBX9QYGVBZT0R6NM6",
+  "completed_at": "2026-12-20T15:21:59.880571+00:00",
+  "outcome": "done",
+  "closed_by": "agent",
+  "evidence_ref": "kitty-ops/landing/515.md"
+}
