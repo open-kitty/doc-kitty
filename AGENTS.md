@@ -2,6 +2,13 @@
 
 Guidance for AI agents working in this repository.
 
+## Entering work
+
+On entering new work here, orient by Open Packs' procedure
+[`orient-on-entering-work`](https://github.com/open-kitty/open-packs/blob/71814e0f1eb17c7c8dcbc2da14cd74ab1759f125/packs/foundation/procedures/orient-on-entering-work.procedure.yaml),
+in proportion to the risk of the work. It is available guidance, not a gate,
+and it hands work that already has a record to `rehydrate-an-undertaking`. The rules in this file still apply.
+
 ## Documentation
 
 All documentation about this toolkit is in `docs/`, written in **DocKitty**.
