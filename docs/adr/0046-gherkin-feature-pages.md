@@ -17,7 +17,7 @@ related:
   - adr/0009-finalize-metadata-contract
   - adr/0033-flexible-section-identity
   - adr/0035-vocabulary-core-consolidation
-  - architecture/research/qa-portal
+  - architecture/research/qa-portal-research
 ---
 
 # ADR-0046: Render Gherkin `.feature` files as Specification pages by codegen into the docs collection
@@ -47,7 +47,7 @@ consequences below anticipate.
 ## Context
 
 BDD repositories keep their most precise behavioural statements in Gherkin
-`.feature` files. The [QA portal research](../architecture/research/qa-portal.md)
+`.feature` files. The [QA portal research](../architecture/research/qa-portal-research.md)
 names "BDD living documentation" as the higher-value half of that portal, and the
 project charter selects `PARADIGM:behaviour-driven-development`,
 `TOOLGUIDE:gherkin` and `PROCEDURE:bdd-scenario-lifecycle`.
@@ -236,5 +236,5 @@ the toolkit's first injected route and needs a packed-tarball proof first.
 - [ADR-0028](./0028-glossary-frontmatter-fields.md): `glossary_context`, `glossary_autolink`.
 - [ADR-0033](./0033-flexible-section-identity.md): registry-derived types and subtypes.
 - [ADR-0035](./0035-vocabulary-core-consolidation.md): the single-source vocabulary core.
-- [QA portal research](../architecture/research/qa-portal.md).
+- [QA portal research](../architecture/research/qa-portal-research.md).
 - [Gherkin reference](https://cucumber.io/docs/gherkin/reference/).

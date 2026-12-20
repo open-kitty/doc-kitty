@@ -7,7 +7,7 @@ type: Architecture
 kind: Explanation
 tags: [markua, example, content, leanpub]
 related:
-  - architecture/research/markua-syntax-support
+  - architecture/research/markua-syntax-support-research
   - architecture/research/astro-markdown-extensions
   - adr/0004-amend-common-docs-as-extensible-variation
 ---
@@ -41,7 +41,7 @@ The first chapter alone uses, with real content:
 
 - A blurb with an icon: `{blurb, icon: pencil}`, hitting the callout and icon
   features together (including the `icon:` attribute the
-  [Markua note](./markua-syntax-support.md) rated hardest).
+  [Markua note](./markua-syntax-support-research.md) rated hardest).
 - Auto-resolving cross-references: `[#t](#types-of-rhetoric)`.
 - Footnotes: `[^^0_1]`.
 
@@ -92,5 +92,5 @@ translation.
 
 - [`stijn-dejongh/ars-rethorica`](https://github.com/stijn-dejongh/ars-rethorica)
   (CC-BY-SA-4.0; public-domain source translation).
-- [Supporting Markua syntax](./markua-syntax-support.md),
+- [Supporting Markua syntax](./markua-syntax-support-research.md),
   [Astro Markdown extensions](./astro-markdown-extensions.md).

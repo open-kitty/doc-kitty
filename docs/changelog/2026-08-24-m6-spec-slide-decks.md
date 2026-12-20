@@ -9,7 +9,7 @@ tags: [planning, presentations, reveal-js]
 related:
   - plans/features/slide-decks
   - plans/roadmap
-  - architecture/slide-decks
+  - architecture/slide-decks-design
 ---
 
 # 2026-08-24 — M6 specified: slide decks (static reveal.js from Markdown)

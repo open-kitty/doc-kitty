@@ -8,7 +8,7 @@ kind: ADR
 authors:
   - human:stijn
 related:
-  - architecture/research/packs
+  - architecture/research/packs-research
   - plans/features/packs
   - adr/0042-native-documentation-charter
   - adr/0046-gherkin-feature-pages
@@ -20,7 +20,7 @@ related:
 ## Status
 
 **Accepted** — 2026-11-13, by the operator, with the decisions as recommended. Epic #328; it is the record #329 asks for. The research
-is [Kitty packs in doc-kitty](../architecture/research/packs.md). It amends
+is [Kitty packs in doc-kitty](../architecture/research/packs-research.md). It amends
 [ADR-0046](0046-gherkin-feature-pages.md) decision 4 (D6 below).
 
 ## Context

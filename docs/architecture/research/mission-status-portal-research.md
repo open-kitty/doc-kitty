@@ -8,7 +8,7 @@ kind: Explanation
 tags: [spec-kitty, portal, status, integration]
 related:
   - architecture/research/missions-and-ops
-  - architecture/research/qa-portal
+  - architecture/research/qa-portal-research
   - adr/0006-direct-render-default-projection-deferred
 ---
 
@@ -25,7 +25,7 @@ docsite doubles as a status portal. This is a proposal, not a decision.
 > and `acceptance-matrix.json` exist in most missions; and core has no
 > `.kittify/canonical-events.jsonl`.
 
-It pairs with the [QA portal](./qa-portal.md) idea under a shared theme: doc-kitty
+It pairs with the [QA portal](./qa-portal-research.md) idea under a shared theme: doc-kitty
 as a repository portal (docs, status, and QA), not only a docsite.
 
 ## The idea

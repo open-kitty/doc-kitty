@@ -34,7 +34,7 @@ the design-readiness review flagged as MVP-blocking.
 - **Slide decks** ([ADR-0012](../adr/0012-slide-decks-static-reveal-from-markdown.md))
   — author decks in Markdown, split by headings at build time, rendered as a
   self-hosted static reveal.js deck with a mandatory no-JS / reduced-motion fallback.
-  See [slide-decks.md](../architecture/slide-decks.md).
+  See [slide-decks.md](../architecture/slide-decks-design.md).
 - **Section registry** — the `docs/_meta/sections.yaml` schema (label, order, type,
   purpose, feeds), `type`→section derivation, and `feeds` semantics; the loader and
   generators now read it instead of a hardcoded section order. See

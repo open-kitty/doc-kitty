@@ -28,7 +28,7 @@ Accepted (2026-11-02)
 service: it runs pinned by digest with `PLANTUML_SECURITY_PROFILE=SANDBOX`,
 and `dockitty-assert-plantuml-no-remote-include` proves that a remote include
 is refused. The reason for that decision lived only in
-[Diagrams](../architecture/diagrams.md).
+[Diagrams](../architecture/diagrams-design.md).
 
 The hardening is deliberately strict, and it gives operators with a real need
 no way forward. Two downstream spec-kitty issues
@@ -222,5 +222,5 @@ canary, so a behavioural check fails every correct service.
 
 - [#268](https://github.com/spec-kitty/doc-kitty/issues/268), [#256](https://github.com/spec-kitty/doc-kitty/issues/256) and [#251](https://github.com/spec-kitty/doc-kitty/issues/251)
 - [Allowing external includes](../guides/consumer-setup.md#allowing-external-includes) in the consumer guide
-- [Diagrams](../architecture/diagrams.md)
+- [Diagrams](../architecture/diagrams-design.md)
 - [ADR-0007](./0007-ci-cd-path-scoped-lanes.md) and [ADR-0072](./0072-parallel-landing-without-shared-files.md)

@@ -10,7 +10,7 @@ authors:
 related:
   - adr/0030-markua-preprocess-to-directive
   - architecture/markua
-  - architecture/slide-decks
+  - architecture/slide-decks-design
 ---
 
 # ADR-0038: Decks are Markua-capable
@@ -207,7 +207,7 @@ already has a well-defined, graceful resolution (close early at the boundary).
   this record).
 - [architecture/markua.md](../architecture/markua.md) — the Markua subset docs of
   record, updated alongside this ADR.
-- [architecture/slide-decks.md](../architecture/slide-decks.md) — the slide-deck docs
+- [architecture/slide-decks.md](../architecture/slide-decks-design.md) — the slide-deck docs
   of record, updated alongside this ADR.
 - Issue #47 ("Decks Markua-capable, option b"); PR #46 (post-markua-hardening, where
   the amendment this ADR supersedes was recorded).

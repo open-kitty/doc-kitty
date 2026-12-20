@@ -1,7 +1,7 @@
 // Package visibility check for the release workflow (#466).
 //
 // The intended visibility of each published package is recorded in
-// docs/ops/releasing.md ("Package visibility"). `PACKAGES` below mirrors that
+// docs/operations/releasing.md ("Package visibility"). `PACKAGES` below mirrors that
 // record; change both together. The release workflow runs this script with the
 // run's GITHUB_TOKEN (`packages: read`) and reads the package's `visibility`
 // from the GitHub REST API:
@@ -31,14 +31,14 @@ import { pathToFileURL } from 'node:url';
 
 export const ORG = 'open-kitty';
 
-// Recorded intent (docs/ops/releasing.md, "Package visibility"). Only packages
+// Recorded intent (docs/operations/releasing.md, "Package visibility"). Only packages
 // with a recorded decision belong here. `doc-kitty-mcp` (#408) is not listed:
 // it is expected to follow the same rule, but that is the Architect's call.
 export const PACKAGES = Object.freeze({
   'doc-toolkit': 'public',
 });
 
-const MANUAL = 'Check it by hand on the package settings page and record the date (docs/ops/releasing.md, "Package visibility").';
+const MANUAL = 'Check it by hand on the package settings page and record the date (docs/operations/releasing.md, "Package visibility").';
 
 /**
  * @param {{name:string, expected:string, missingToken?:boolean, status?:number, body?:unknown, error?:string}} input
@@ -73,7 +73,7 @@ export function decideVisibility({ name, expected, missingToken, status, body, e
   if (actual !== expected) {
     return {
       level: 'error',
-      message: `${pkg} is ${actual} on GitHub Packages, but the recorded visibility is ${expected}. An org owner must set it on the package settings page, or the record in docs/ops/releasing.md must change.`,
+      message: `${pkg} is ${actual} on GitHub Packages, but the recorded visibility is ${expected}. An org owner must set it on the package settings page, or the record in docs/operations/releasing.md must change.`,
     };
   }
   return { level: 'ok', message: `${pkg} is ${actual}, as recorded.` };

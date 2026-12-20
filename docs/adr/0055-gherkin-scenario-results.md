@@ -14,7 +14,7 @@ related:
   - adr/0014-upgrade-starlight-for-route-data-api
   - architecture/gherkin-pages
   - architecture/research/gherkin-results
-  - architecture/research/qa-portal
+  - architecture/research/qa-portal-research
   - plans/features/gherkin-scenario-results
 ---
 
@@ -25,7 +25,7 @@ related:
 Accepted. Delivers slice D of
 [issue #120](https://github.com/spec-kitty/doc-kitty/issues/120), tracked as
 [#162](https://github.com/spec-kitty/doc-kitty/issues/162), and phase 2 of the
-[QA portal research](../architecture/research/qa-portal.md).
+[QA portal research](../architecture/research/qa-portal-research.md).
 **Amends [ADR-0046](./0046-gherkin-feature-pages.md) decision 9 and
 [ADR-0051](./0051-gherkin-in-any-page.md) decisions 1, 7 and 8** (see
 [Amendments](#amendments)).

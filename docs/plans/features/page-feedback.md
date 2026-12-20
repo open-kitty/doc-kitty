@@ -10,7 +10,7 @@ moscow:
   rationale: Plan, ADR and open-pack review all need a reader feedback loop. The first slice reuses the existing repository settings.
 tags: [feedback, comments, edit-link]
 related:
-  - architecture/research/page-feedback
+  - architecture/research/page-feedback-research
 ---
 
 # Page feedback
@@ -23,7 +23,7 @@ Scope: Extended.
 **First implementation: GitHub and giscus only.** Slices 1 and 2 target
 `repository.provider: github`. Every other provider is a later slice.
 
-Design: [Page feedback](../../architecture/research/page-feedback.md).
+Design: [Page feedback](../../architecture/research/page-feedback-research.md).
 
 ## Slices
 

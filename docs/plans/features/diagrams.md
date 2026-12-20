@@ -10,7 +10,7 @@ moscow:
   rationale: High value for technical docs; the client-side, accessible, themed first slice ships self-contained, with no CDN and no build-time browser.
 tags: [diagrams, mermaid, plantuml]
 related:
-  - architecture/diagrams
+  - architecture/diagrams-design
   - adr/0023-diagram-render-and-metadata-seam
   - adr/0024-diagram-token-promotion-and-brand-wiring
 ---
@@ -60,11 +60,11 @@ added, on top of it:
   `var(--dk-diagram-*)` rewrite; accessibility and the `<figure>` treatment preserved.
 
 See [ADR-0040](../../adr/0040-build-time-diagram-render-dual-mode.md) and the
-[diagrams architecture](../../architecture/diagrams.md) for the shipped design.
+[diagrams architecture](../../architecture/diagrams-design.md) for the shipped design.
 
 ## Design
 
-The surface and its seams: [diagrams architecture](../../architecture/diagrams.md),
+The surface and its seams: [diagrams architecture](../../architecture/diagrams-design.md),
 grounded in [ADR-0023](../../adr/0023-diagram-render-and-metadata-seam.md)
 (render ownership and the `%%` → accessible-figure seam) and
 [ADR-0024](../../adr/0024-diagram-token-promotion-and-brand-wiring.md)

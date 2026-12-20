@@ -7,7 +7,7 @@ type: Changelog
 kind: Changelog
 tags: [ci, nightly, accessibility, links]
 related:
-  - architecture/ci-cd-pipeline
+  - architecture/ci-cd-pipeline-design
   - architecture/theming
 ---
 

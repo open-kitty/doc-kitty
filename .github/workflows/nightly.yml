@@ -1,6 +1,6 @@
 # Gated nightly smoke of the LIVE published site.
 #
-# Design: docs/architecture/ci-cd-pipeline.md; contract:
+# Design: docs/architecture/ci-cd-pipeline-design.md; contract:
 # kitty-specs/ci-cd-pipeline-01M0N1DZ/contracts/nightly-smoke.contract.md.
 # Requirements: FR-016 (deploy-change gate + durable git-ref marker),
 # FR-017 (live SHA from the newest SUCCESSFUL github-pages deployment),

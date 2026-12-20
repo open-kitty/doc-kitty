@@ -54,7 +54,7 @@ real decision), a new or expanded architecture doc, or a refinement.
    relationship blocks. Decks (gap 2) still need their own pass.
 2. **Slide decks. — CLOSED (2026-08-22).** The slide-splitting convention, the
    self-contained static reveal.js pipeline, and the `Presentation` layout are now
-   specified in [slide-decks.md](../architecture/slide-decks.md) and
+   specified in [slide-decks.md](../architecture/slide-decks-design.md) and
    [ADR-0012](../adr/0012-slide-decks-static-reveal-from-markdown.md), on top of
    gap 1's substrate.
 3. **Section registry (`_meta/sections.yaml`). — CLOSED (2026-08-22).** The schema,

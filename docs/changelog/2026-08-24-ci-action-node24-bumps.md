@@ -7,7 +7,7 @@ type: Changelog
 kind: Changelog
 tags: [ci]
 related:
-  - architecture/ci-cd-pipeline
+  - architecture/ci-cd-pipeline-design
 ---
 
 # 2026-08-24 — CI actions moved to the Node 24 runtime

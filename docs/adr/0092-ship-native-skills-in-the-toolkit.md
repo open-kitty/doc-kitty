@@ -87,7 +87,7 @@ MCP server.
 ### Negative
 
 - Each release updates the tag-pinned links in `src/skills/*/SKILL.md`
-  ([Releasing](../ops/releasing.md), step 1); the gate fails until it does.
+  ([Releasing](../operations/releasing.md), step 1); the gate fails until it does.
 - The skills and the doctrine say some things twice. The gate covers the
   vocabulary values, not the prose.
 

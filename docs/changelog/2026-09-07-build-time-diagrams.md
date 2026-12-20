@@ -10,7 +10,7 @@ authors:
 tags: [diagrams, mermaid, plantuml, build-time, accessibility]
 related:
   - adr/0040-build-time-diagram-render-dual-mode
-  - architecture/diagrams
+  - architecture/diagrams-design
 ---
 
 # Build-time diagram render (Mermaid + PlantUML)
@@ -29,4 +29,4 @@ in build mode.
   light/dark toggle stays pure CSS. The six-token contract is unchanged.
 - **CI/deploy** build-render both engines with a diagram cache. See
   [ADR-0040](../adr/0040-build-time-diagram-render-dual-mode.md) and the
-  [diagrams architecture](../architecture/diagrams.md).
+  [diagrams architecture](../architecture/diagrams-design.md).

@@ -11,7 +11,7 @@ related:
   - adr/0012-slide-decks-static-reveal-from-markdown
   - adr/0021-deck-routing-seam-out-of-frame-override
   - adr/0011-theme-slot-surface-and-per-kind-layouts
-  - architecture/slide-decks
+  - architecture/slide-decks-design
 ---
 
 # ADR-0022: reveal.js integration — pinned 6.0.1, core+Notes, browser-only init, `--dk-*` token theme
@@ -119,6 +119,6 @@ reveal's highlight double-processes and ships highlight.js + a CSS theme unneces
 - [ADR-0012](./0012-slide-decks-static-reveal-from-markdown.md),
   [ADR-0021](./0021-deck-routing-seam-out-of-frame-override.md),
   [ADR-0011](./0011-theme-slot-surface-and-per-kind-layouts.md).
-- [Slide decks](../architecture/slide-decks.md).
+- [Slide decks](../architecture/slide-decks-design.md).
 - reveal.js 6.0.1 (npm), reveal upgrade notes (v6 breaking changes), reveal issue #3883
   (Vite/Rolldown directive-ordering, avoided by build-time pre-render).

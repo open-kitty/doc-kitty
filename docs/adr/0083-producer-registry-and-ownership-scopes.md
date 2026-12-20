@@ -11,7 +11,7 @@ related:
   - adr/0079-kitty-packs-through-a-charter-contract-reader
   - adr/0046-gherkin-feature-pages
   - architecture/metadata-model
-  - architecture/packs
+  - architecture/packs-design
 ---
 
 # ADR-0083: A producer registry with an ownership scope per producer

@@ -7,7 +7,7 @@ type: Changelog
 kind: Changelog
 tags: [research, markua, markdown]
 related:
-  - architecture/research/markua-syntax-support
+  - architecture/research/markua-syntax-support-research
   - architecture/research/ars-rethorica-book-example
 ---
 

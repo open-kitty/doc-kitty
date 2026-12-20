@@ -9,7 +9,7 @@ authors:
   - process:claude-code
 related:
   - architecture/research/missions-and-ops
-  - architecture/research/mission-status-portal
+  - architecture/research/mission-status-portal-research
   - plans/features/mission-status-portal
   - plans/features/large-hubs
   - adr/0006-direct-render-default-projection-deferred

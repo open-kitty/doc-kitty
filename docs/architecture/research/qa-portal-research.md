@@ -7,8 +7,8 @@ type: Architecture
 kind: Explanation
 tags: [qa, testing, bdd, living-documentation, portal]
 related:
-  - architecture/research/mission-status-portal
-  - architecture/ci-cd-pipeline
+  - architecture/research/mission-status-portal-research
+  - architecture/ci-cd-pipeline-design
   - architecture/gherkin-pages
   - adr/0046-gherkin-feature-pages
 ---
@@ -17,7 +17,7 @@ related:
 
 An idea for first-class support of a repository's quality signals: render test and
 BDD results in the docsite so it also serves as a QA portal. This is a proposal,
-not a decision. It pairs with the [mission status portal](./mission-status-portal.md)
+not a decision. It pairs with the [mission status portal](./mission-status-portal-research.md)
 under the shared theme of doc-kitty as a repository portal.
 
 ## The idea
@@ -70,7 +70,7 @@ specification the reader can browse.
 ## How results arrive (open decision)
 
 - This requires **new CI wiring**, not a free fit with the current
-  [pipeline](../ci-cd-pipeline.md). The pipeline runs path-scoped, independent
+  [pipeline](../ci-cd-pipeline-design.md). The pipeline runs path-scoped, independent
   lanes: a docs-only PR skips `code-quality` entirely, so no tests run and no JUnit
   is produced, and nothing today emits or persists test artifacts. Rendering
   results means emitting JUnit from the test lane, persisting it as a run artifact,

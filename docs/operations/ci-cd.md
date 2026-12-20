@@ -9,7 +9,7 @@ authors:
   - human:stijn
 tags: [ci, cd, ops, github-actions]
 related:
-  - architecture/ci-cd-pipeline
+  - architecture/ci-cd-pipeline-design
   - adr/0007-ci-cd-path-scoped-lanes
   - adr/0093-publish-the-toolkit-docs-site
 ---
@@ -22,7 +22,7 @@ them, the pipeline runs but does not gate: it is advisory. This page is the
 checklist to make it a real gate and the notes to operate it afterwards.
 
 The mechanics behind the lanes live in the
-[CI/CD pipeline design](../architecture/ci-cd-pipeline.md) and
+[CI/CD pipeline design](../architecture/ci-cd-pipeline-design.md) and
 [ADR-0007](../adr/0007-ci-cd-path-scoped-lanes.md), amended by
 [ADR-0093](../adr/0093-publish-the-toolkit-docs-site.md); this page does not
 repeat them.
@@ -133,7 +133,7 @@ PDFs of both sites the same way, each at its own base, and publishes them with
 the sites. A print failure there fails the deploy. See
 [Printing and PDF](../guides/printing-and-pdf.md).
 
-The [lane matrix](../architecture/ci-cd-pipeline.md#lane-matrix) in the design
+The [lane matrix](../architecture/ci-cd-pipeline-design.md#lane-matrix) in the design
 doc is authoritative, including the reasons each lane runs where it does.
 
 ### The ADR index bot
@@ -177,7 +177,7 @@ compares the live Pages deployment SHA against the SHA recorded by the previous
 run, persisted in a durable git-ref marker. If the two match, the run exits
 early. Otherwise it runs the suite and updates the marker to the deployed SHA.
 See
-[nightly smoke](../architecture/ci-cd-pipeline.md#nightly-smoke--post-deploy-monitoring)
+[nightly smoke](../architecture/ci-cd-pipeline-design.md#nightly-smoke--post-deploy-monitoring)
 for the full gate and suite.
 
 ### Reading a red `ci-ok`

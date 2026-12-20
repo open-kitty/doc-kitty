@@ -8,7 +8,7 @@ kind: Explanation
 tags: [feedback, comments, giscus, edit-link, portal]
 related:
   - plans/features/page-feedback
-  - architecture/research/mission-status-portal
+  - architecture/research/mission-status-portal-research
 ---
 
 # Page feedback (edit this page and comments)

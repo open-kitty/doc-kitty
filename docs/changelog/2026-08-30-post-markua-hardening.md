@@ -8,7 +8,7 @@ kind: Changelog
 tags: [markua, accessibility, remark, rehype, testing, slide-decks, glossary]
 related:
   - architecture/markua
-  - architecture/slide-decks
+  - architecture/slide-decks-design
   - architecture/glossary
   - adr/0030-markua-preprocess-to-directive
   - adr/0025-glossary-on-this-page-block-and-remark-render-channel

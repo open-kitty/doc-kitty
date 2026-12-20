@@ -7,8 +7,8 @@ type: Changelog
 kind: Changelog
 tags: [decks, reveal, diagrams, mermaid, accessibility, slide-aware]
 related:
-  - architecture/slide-decks
-  - architecture/diagrams
+  - architecture/slide-decks-design
+  - architecture/diagrams-design
 ---
 
 # 2026-08-29 — Reveal-deck remediation (#12, #15)

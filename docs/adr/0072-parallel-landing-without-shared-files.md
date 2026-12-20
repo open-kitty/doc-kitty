@@ -10,7 +10,7 @@ authors:
 related:
   - adr/0007-ci-cd-path-scoped-lanes
   - adr/0032-adr-index-generation
-  - ops/releasing
+  - operations/releasing
 ---
 
 # ADR-0072: Land PRs in parallel without shared hand-edited files
@@ -117,4 +117,4 @@ Each decision ships as its own PR, in this order.
 - [ADR-0007](./0007-ci-cd-path-scoped-lanes.md) — the single
   required `ci-ok` check.
 - [ADR-0032](./0032-adr-index-generation.md) — the generated ADR index.
-- [Releasing](../ops/releasing.md) — the release runbook.
+- [Releasing](../operations/releasing.md) — the release runbook.

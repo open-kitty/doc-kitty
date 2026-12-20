@@ -9,7 +9,7 @@ tags: [packs, doctrine, generated-pages, charter, open-packs]
 related:
   - adr/0079-kitty-packs-through-a-charter-contract-reader
   - adr/0083-producer-registry-and-ownership-scopes
-  - architecture/research/packs
+  - architecture/research/packs-research
   - plans/features/packs
   - adr/0046-gherkin-feature-pages
   - adr/0042-native-documentation-charter
@@ -26,7 +26,7 @@ related:
 > Pack pages, the generator and the rest of the `packs` option are the target
 > design (#338 onward). [What is built](#what-is-built) lists the difference.
 > Where this page and the ADRs differ, the ADRs are authoritative. The findings behind it are in the
-> [research](./research/packs.md), and the delivery order is in the
+> [research](./research/packs-research.md), and the delivery order is in the
 > [feature plan](../plans/features/packs.md).
 
 A site lists its pack directories in config. doc-kitty reads each pack through one

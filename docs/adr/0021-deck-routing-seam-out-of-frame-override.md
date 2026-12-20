@@ -10,7 +10,7 @@ authors:
 related:
   - adr/0012-slide-decks-static-reveal-from-markdown
   - adr/0011-theme-slot-surface-and-per-kind-layouts
-  - architecture/slide-decks
+  - architecture/slide-decks-design
   - adr/0022-reveal-integration-and-token-theme
 ---
 
@@ -133,6 +133,6 @@ C-004 forbids.
 - [ADR-0012](./0012-slide-decks-static-reveal-from-markdown.md) (amended: decision 1),
   [ADR-0011](./0011-theme-slot-surface-and-per-kind-layouts.md),
   [ADR-0022](./0022-reveal-integration-and-token-theme.md).
-- [Slide decks](../architecture/slide-decks.md).
+- [Slide decks](../architecture/slide-decks-design.md).
 - `src/lib/docs-index.ts` (`collectDocEntries`), `src/lib/routes/llms-txt.ts`,
   `src/lib/routes/agent-index.ts` (URL derivation the deck route must match).

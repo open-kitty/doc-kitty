@@ -7,7 +7,7 @@ type: Architecture
 kind: Explanation
 tags: [adoption, spec-kitty, common-docs, migration, markua, leanpub, swot]
 related:
-  - architecture/research/markua-syntax-support
+  - architecture/research/markua-syntax-support-research
   - architecture/research/ars-rethorica-book-example
   - adr/0004-amend-common-docs-as-extensible-variation
   - adr/0008-swappable-theme-layer
@@ -116,7 +116,7 @@ ADR-0030) is an **export enabler** — Should/MVP on the roadmap — *not* an in
 book/manuscript content type, which is an explicit Won't ("competes with Leanpub"). A
 Markua-clean source makes a future Leanpub book or course materially easier to spin up;
 it does **not** make doc-kitty a publisher. See
-[Supporting Markua syntax](./markua-syntax-support.md) and
+[Supporting Markua syntax](./markua-syntax-support-research.md) and
 [Example content from ars-rethorica](./ars-rethorica-book-example.md).
 
 ## SWOT

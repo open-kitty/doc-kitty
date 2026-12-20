@@ -12,7 +12,7 @@ tags: [bdd, gherkin, living-documentation, glossary, agent-api]
 related:
   - adr/0046-gherkin-feature-pages
   - architecture/gherkin-pages
-  - architecture/research/qa-portal
+  - architecture/research/qa-portal-research
   - plans/features/qa-portal
   - plans/features/glossary-and-contextive
 ---

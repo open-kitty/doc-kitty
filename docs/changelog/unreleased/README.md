@@ -43,4 +43,4 @@ example site shows them as `[Unreleased]` on its release-history page.
 
 `pnpm changelog:release <x.y.z>` writes the fragments into a
 `## [x.y.z] — <date>` section, moves the compare links and deletes the released
-fragments. See [Releasing](../../ops/releasing.md).
+fragments. See [Releasing](../../operations/releasing.md).

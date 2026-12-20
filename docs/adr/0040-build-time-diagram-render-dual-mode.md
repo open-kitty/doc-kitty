@@ -11,7 +11,7 @@ related:
   - adr/0023-diagram-render-and-metadata-seam
   - adr/0024-diagram-token-promotion-and-brand-wiring
   - adr/0090-plantuml-render-in-the-toolkit
-  - architecture/diagrams
+  - architecture/diagrams-design
 ---
 
 # ADR-0040: Build-time diagram render (Mermaid + PlantUML), dual-mode
