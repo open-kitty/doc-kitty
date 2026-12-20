@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Migrations
 description: Version-to-version migration guides for adopters of the DocKitty toolkit.
 doc_status: active
-updated: 2026-11-08T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 type: Migration
 kind: Hub
 agent:
@@ -17,8 +17,9 @@ lists the steps in order; the [changelog](../../CHANGELOG.md) has the full
 before and after for every entry.
 
 - [Astro floor for the Vite advisory](./astro-floor-for-the-vite-advisory.md):
-  `astro` 7.4.13 or later is required, so no site keeps a Vite release inside
-  the critical dev-server advisory. Run `pnpm update astro` on an older lockfile.
+  `astro` 7.4.13 or later is required, so a site that meets the toolkit's
+  peers cannot resolve a Vite release inside the critical dev-server advisory.
+  Run `pnpm add astro@^7.4.13` on an older pnpm lockfile.
 - [Print and PDF output](./print-and-pdf.md): `print: true` turns on the print
   layer, and the PDF feature reserves `/print/`, `/pdf/` and the `site` name.
   No setting is needed to upgrade.

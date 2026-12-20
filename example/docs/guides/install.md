@@ -2,7 +2,7 @@
 title: Install the toolkit
 description: Install @open-kitty/doc-toolkit from GitHub Packages with its Astro 7 and Starlight 0.42 peers, wire it into a new site, and build it.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 type: Guide
 kind: How-To
 tags: [setup, install, consumer, release]
