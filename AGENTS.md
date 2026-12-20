@@ -27,7 +27,7 @@ It currently holds eight sections:
 | Decision Records | `docs/adr/` | The immutable log of architectural decisions |
 | Plans | `docs/plans/` | Roadmap, feature designs, and user journeys |
 | Guides | `docs/guides/` | Task-oriented how-tos and tutorials for authors and consumers |
-| Operations | `docs/ops/` | Releasing the toolkit and operating its CI/CD, with runbooks |
+| Operations | `docs/operations/` | Releasing the toolkit and operating its CI/CD, with runbooks |
 | Migrations | `docs/migrations/` | Version-to-version migration guides for the contract and toolkit |
 | Changelog | `docs/changelog/` | What changed and when, newest first |
 

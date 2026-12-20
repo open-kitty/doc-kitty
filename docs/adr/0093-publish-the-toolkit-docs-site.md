@@ -9,7 +9,7 @@ authors:
   - process:claude-code
 related:
   - adr/0007-ci-cd-path-scoped-lanes
-  - architecture/ci-cd-pipeline
+  - architecture/ci-cd-pipeline-design
   - guides/consumer-setup
 ---
 
@@ -109,6 +109,6 @@ Rejected by the Operator. The example is a demonstration, and links within this 
 ## References
 
 - [ADR-0007: Path-scoped CI/CD lanes](./0007-ci-cd-path-scoped-lanes.md)
-- [CI/CD Pipeline](../architecture/ci-cd-pipeline.md)
+- [CI/CD Pipeline](../architecture/ci-cd-pipeline-design.md)
 - [Consumer setup](../guides/consumer-setup.md)
 - Issue open-kitty/doc-kitty#501 and its research comment of 2026-12-19

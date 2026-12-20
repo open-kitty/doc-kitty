@@ -37,7 +37,7 @@ sections:
     type: Guide
     purpose: Task-oriented how-tos and tutorials for authors and consumers.
 
-  - id: ops
+  - id: operations
     label: Operations
     order: 100
     type: Operations
