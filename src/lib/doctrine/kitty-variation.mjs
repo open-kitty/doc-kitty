@@ -398,7 +398,10 @@ function lintPolicy() {
       point_in_time_allowlist: ['adr/**', 'plans/**', 'changelog/**', 'presentations/**'],
       frontmatter_required_fields: [...CANONICAL_REQUIRED],
       // A section index carries frontmatter in the Kitty Variation, so it is in scope.
-      frontmatter_in_scope_exclusions: ['**/log.md', '_meta/**'],
+      // `changelog/unreleased/` holds changelog fragments (ADR-0072): entries whose only
+      // frontmatter key is `section`, not pages. The docs gates already leave the folder
+      // out; the lint follows them (#520). A tree without the folder is unaffected.
+      frontmatter_in_scope_exclusions: ['**/log.md', '_meta/**', 'changelog/unreleased/**'],
       shadow_tree_nav_exemptions: [INDEX_FILE, 'log.md'],
       redirect_stub_description_prefix: 'Redirect stub:',
       guides_boundary: '`docs/guides/` is the canonical home for how-to content of either audience.',

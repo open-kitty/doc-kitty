@@ -11,7 +11,7 @@ moscow:
 tags: [portal, missions, ops, generated, kittified]
 related:
   - architecture/research/missions-and-ops
-  - architecture/research/mission-status-portal
+  - architecture/research/mission-status-portal-research
   - plans/features/large-hubs
   - plans/features/packs
 ---
@@ -27,7 +27,7 @@ section owned through the producer registry, and a `--check` drift gate.
 Scope: Extended.
 
 Design: [Missions and Ops as generated pages](../../architecture/research/missions-and-ops.md).
-The earlier [mission status portal](../../architecture/research/mission-status-portal.md)
+The earlier [mission status portal](../../architecture/research/mission-status-portal-research.md)
 research is partly superseded by it.
 
 ## Goals

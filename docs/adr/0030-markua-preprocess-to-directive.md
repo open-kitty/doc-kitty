@@ -8,7 +8,7 @@ kind: ADR
 authors:
   - human:stijn
 related:
-  - architecture/research/markua-syntax-support
+  - architecture/research/markua-syntax-support-research
   - architecture/research/astro-markdown-extensions
   - adr/0008-swappable-theme-layer
   - adr/0009-finalize-metadata-contract
@@ -29,7 +29,7 @@ Leanpub-authored page hits a handful of constructs — asides, callouts, figure
 images, crosslink ids, and callout icons — that plain Markdown ignores or renders as
 literal text. doc-kitty wants an **opt-in** subset of Markua to render as its authors
 intended, without changing base rendering and without coupling pages to MDX
-(design-readiness item 7; [`markua-syntax-support.md`](../architecture/research/markua-syntax-support.md)).
+(design-readiness item 7; [`markua-syntax-support.md`](../architecture/research/markua-syntax-support-research.md)).
 
 Two Markua constructs are not CommonMark, so remark will not parse them natively:
 
@@ -165,7 +165,7 @@ ToC-heading-exclusion demotion pass (there is no native aside-heading exclusion)
 
 ### Amendment (2026-08-30, post-markua-hardening): deck scope resolved as (a) Markua-agnostic
 
-The Positioning section of the [research note](../architecture/research/markua-syntax-support.md)
+The Positioning section of the [research note](../architecture/research/markua-syntax-support-research.md)
 scoped Markua to "docsites and presentations", but no deck fixture ever exercised
 it, and the three Markua remark passes run **before** `deckSplit` — worse than
 inert, since a `{…}` slide line could be silently spliced or a `{aside}` wrapper
@@ -204,7 +204,7 @@ asides/blurbs and targets markdown-it, not remark; the Markua tools that exist a
 
 ## References
 
-- [Supporting Markua syntax](../architecture/research/markua-syntax-support.md)
+- [Supporting Markua syntax](../architecture/research/markua-syntax-support-research.md)
 - [Astro Markdown extensions](../architecture/research/astro-markdown-extensions.md)
 - Mission block-detection contract (`normaliser-block-detection.md`), callout mapping,
   figure render, attribute-list, and icon-map contracts.

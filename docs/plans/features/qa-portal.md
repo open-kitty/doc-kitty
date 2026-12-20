@@ -10,7 +10,7 @@ moscow:
   rationale: A repository portal that depends on CI test artifacts.
 tags: [portal, qa]
 related:
-  - architecture/research/qa-portal
+  - architecture/research/qa-portal-research
 ---
 
 # QA portal
@@ -20,7 +20,7 @@ alongside the documentation.
 
 Scope: Extended.
 
-Design: [QA portal](../../architecture/research/qa-portal.md).
+Design: [QA portal](../../architecture/research/qa-portal-research.md).
 
 Delivered so far: the BDD half, as [Gherkin feature pages](./gherkin-feature-pages.md)
 and [Gherkin scenario results](./gherkin-scenario-results.md).

@@ -9,7 +9,7 @@ authors:
   - human:stijn
 tags: [release, github-packages, ops, github-actions]
 related:
-  - ops/ci-cd
+  - operations/ci-cd
   - guides/consumer-setup
 ---
 

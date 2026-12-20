@@ -8,7 +8,7 @@ kind: Changelog
 tags: [diagrams, mermaid, accessibility]
 related:
   - plans/features/diagrams
-  - architecture/diagrams
+  - architecture/diagrams-design
   - plans/roadmap
 ---
 

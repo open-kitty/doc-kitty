@@ -109,4 +109,4 @@ convention. The skills stay when open-packs ships the doctrine
 - **CI under parallel load.** `ci-ok` is the one required check, and CI runs
   on `merge_group` too, so `main` can use a merge queue. Label a PR `pr:pause-ci`
   while you are still reworking it: its lanes skip and `ci-ok` stays red until
-  you remove the label. See [Activating and operating CI/CD](./docs/ops/ci-cd.md).
+  you remove the label. See [Activating and operating CI/CD](./docs/operations/ci-cd.md).

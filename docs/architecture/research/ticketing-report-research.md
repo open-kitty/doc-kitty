@@ -7,9 +7,9 @@ type: Architecture
 kind: Explanation
 tags: [portal, ticketing, github, integration, acl]
 related:
-  - architecture/research/mission-status-portal
-  - architecture/research/qa-portal
-  - architecture/ci-cd-pipeline
+  - architecture/research/mission-status-portal-research
+  - architecture/research/qa-portal-research
+  - architecture/ci-cd-pipeline-design
   - adr/0006-direct-render-default-projection-deferred
 ---
 
@@ -17,7 +17,7 @@ related:
 
 A feature request: render a report of a repository's tickets from its tracker, so
 the docsite also serves as a ticketing portal. It joins the
-[mission status](./mission-status-portal.md) and [QA](./qa-portal.md) ideas under
+[mission status](./mission-status-portal-research.md) and [QA](./qa-portal-research.md) ideas under
 the shared theme of doc-kitty as a repository portal. Captured at FR level; it
 would become a `plans/features/` spec and an ADR when scheduled.
 

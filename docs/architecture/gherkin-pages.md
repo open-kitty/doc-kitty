@@ -21,7 +21,7 @@ related:
   - adr/0026-glossary-source-and-generation-seam
   - adr/0027-auto-link-resolution-scoping-and-term-directive
   - architecture/glossary
-  - architecture/research/qa-portal
+  - architecture/research/qa-portal-research
   - guides/authoring
   - guides/consumer-setup
   - plans/features/gherkin-feature-pages
@@ -795,7 +795,7 @@ content cache.
   winner-and-demotion. See
   [ADR-0048](../adr/0048-generated-page-names-and-empty-sources.md) and
   [ADR-0050](../adr/0050-route-collisions-and-single-index-setting.md).
-- Phase 2 of the [QA portal research](./research/qa-portal.md), pass/fail results
+- Phase 2 of the [QA portal research](./research/qa-portal-research.md), pass/fail results
   per scenario from a Cucumber report, is delivered by
   [ADR-0055](../adr/0055-gherkin-scenario-results.md); see
   [Scenario results](#scenario-results). A results summary page across features

@@ -58,7 +58,7 @@ need no access to this repository. In GitHub Actions, the workflow's own
 which would also cover pull requests from forks (they get no repository secrets).
 That has **not been verified yet**; until it is, keep a `read:packages` PAT secret
 as the fallback. See
-[Package visibility](./docs/ops/releasing.md#package-visibility) for the status.
+[Package visibility](./docs/operations/releasing.md#package-visibility) for the status.
 Map the `@open-kitty` scope to the registry in a
 project-root `.npmrc` (no secret — commit it):
 
@@ -84,7 +84,7 @@ pnpm add @open-kitty/doc-toolkit astro @astrojs/starlight @astrojs/sitemap
 The full install → configure → theme → build path is in
 [Consumer setup](./docs/guides/consumer-setup.md); GitHub's own reference is
 [Working with the npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry).
-Maintainers publishing a release follow [Releasing the toolkit](./docs/ops/releasing.md).
+Maintainers publishing a release follow [Releasing the toolkit](./docs/operations/releasing.md).
 
 The page frame is capped at 120rem by default. One line,
 `:root { --dk-width-frame: 100%; }`, keeps it full width; see

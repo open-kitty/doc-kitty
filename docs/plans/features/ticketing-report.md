@@ -10,7 +10,7 @@ moscow:
   rationale: A repository portal requiring adaptor work, with GitHub first.
 tags: [portal, ticketing]
 related:
-  - architecture/research/ticketing-report
+  - architecture/research/ticketing-report-research
 ---
 
 # Ticketing report
@@ -20,4 +20,4 @@ supports GitHub first and other trackers later.
 
 Scope: Extended.
 
-Design: [ticketing report](../../architecture/research/ticketing-report.md).
+Design: [ticketing report](../../architecture/research/ticketing-report-research.md).

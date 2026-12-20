@@ -167,7 +167,7 @@ steps:
 `pnpm/action-setup` reads the pnpm version from your `packageManager` field.
 The visibility decision, the date an org owner last verified it, and whether the
 `GITHUB_TOKEN` path is verified are recorded in
-[Releasing, Package visibility](https://github.com/open-kitty/doc-kitty/blob/main/docs/ops/releasing.md#package-visibility)
+[Releasing, Package visibility](https://github.com/open-kitty/doc-kitty/blob/main/docs/operations/releasing.md#package-visibility)
 (#466).
 
 ## 2. Install the toolkit and its peers
@@ -1545,7 +1545,7 @@ build in a container on the same network. The security profile is the
 control this guide relies on, and the check above proves it.
 
 How the two modes are built, and why, is in
-[Diagrams](../architecture/diagrams.md) and
+[Diagrams](../architecture/diagrams-design.md) and
 [ADR-0040](../adr/0040-build-time-diagram-render-dual-mode.md).
 
 #### Allowing external includes
@@ -2182,7 +2182,7 @@ one reader pinned to the charter's packs contract. Pack pages arrive with #338.
 This release ships the reader, a command that prints what it reads, and the two
 options that say which contract the packs were checked against. The design is in
 [ADR-0079](../adr/0079-kitty-packs-through-a-charter-contract-reader.md) and
-[Kitty packs](../architecture/packs.md).
+[Kitty packs](../architecture/packs-design.md).
 
 ### Inspect a pack
 

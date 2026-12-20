@@ -1,6 +1,6 @@
 # Path-scoped CI — detect-changes → 5 path-scoped lanes (incl. plantuml-allowlist) → ci-ok gate.
 #
-# Design: docs/architecture/ci-cd-pipeline.md; contracts under
+# Design: docs/architecture/ci-cd-pipeline-design.md; contracts under
 # kitty-specs/ci-cd-pipeline-01M0N1DZ/contracts/. The single required status check
 # is `ci-ok` (branch protection; documented by WP07). Everything else is a lane
 # that may skip — a skipped lane must never leave the required check pending.

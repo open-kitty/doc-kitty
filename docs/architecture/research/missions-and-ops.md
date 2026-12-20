@@ -9,8 +9,8 @@ tags: [missions, ops, generated, hubs, sidebar, scale, kittified]
 related:
   - plans/features/mission-status-portal
   - plans/features/large-hubs
-  - architecture/research/mission-status-portal
-  - architecture/research/packs
+  - architecture/research/mission-status-portal-research
+  - architecture/research/packs-research
   - adr/0079-kitty-packs-through-a-charter-contract-reader
 ---
 
@@ -25,7 +25,7 @@ proposal, not a decision. The plans are
 [Missions and Ops pages](../../plans/features/mission-status-portal.md) and the
 generic [Large hubs](../../plans/features/large-hubs.md) feature it depends on.
 
-It updates the earlier [mission status portal](./mission-status-portal.md)
+It updates the earlier [mission status portal](./mission-status-portal-research.md)
 research, which predates core's current mission layout.
 
 ## What core holds

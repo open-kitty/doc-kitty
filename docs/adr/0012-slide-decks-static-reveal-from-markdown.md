@@ -8,7 +8,7 @@ kind: ADR
 authors:
   - human:stijn
 related:
-  - architecture/slide-decks
+  - architecture/slide-decks-design
   - adr/0021-deck-routing-seam-out-of-frame-override
   - adr/0011-theme-slot-surface-and-per-kind-layouts
   - adr/0004-amend-common-docs-as-extensible-variation
@@ -22,7 +22,7 @@ Accepted. Builds on [ADR-0011](./0011-theme-slot-surface-and-per-kind-layouts.md
 (the `Presentation` route and the mandatory fallback) and
 [ADR-0004](./0004-amend-common-docs-as-extensible-variation.md) (the
 `presentations/` section). The full design is in
-[slide-decks.md](../architecture/slide-decks.md).
+[slide-decks.md](../architecture/slide-decks-design.md).
 
 Decision 1's "anywhere" is amended by
 [ADR-0021](./0021-deck-routing-seam-out-of-frame-override.md): the switch is
@@ -110,6 +110,6 @@ question here.
 
 ## References
 
-- [Slide decks](../architecture/slide-decks.md).
+- [Slide decks](../architecture/slide-decks-design.md).
 - [ADR-0011](./0011-theme-slot-surface-and-per-kind-layouts.md),
   [ADR-0004](./0004-amend-common-docs-as-extensible-variation.md).

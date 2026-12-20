@@ -10,7 +10,7 @@ moscow:
   rationale: The stated near-term focus and Leanpub compatibility, but the base renders without it, so not a Must.
 tags: [markua, markdown]
 related:
-  - architecture/research/markua-syntax-support
+  - architecture/research/markua-syntax-support-research
   - architecture/research/astro-markdown-extensions
 ---
 
@@ -21,5 +21,5 @@ correctly, using Astro's Markdown extension mechanisms.
 
 Scope: MVP.
 
-Design: [Markua syntax support](../../architecture/research/markua-syntax-support.md)
+Design: [Markua syntax support](../../architecture/research/markua-syntax-support-research.md)
 and [Astro Markdown extensions](../../architecture/research/astro-markdown-extensions.md).

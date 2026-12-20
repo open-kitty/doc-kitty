@@ -8,7 +8,7 @@ kind: Planning
 authors:
   - human:stijn
 related:
-  - architecture/ci-cd-pipeline
+  - architecture/ci-cd-pipeline-design
   - adr/0010-planning-kinds-and-moscow
 ---
 
@@ -48,7 +48,7 @@ features and JUnit results remain QA-portal design.
 
 Regardless of feature order, a working, path-efficient CI/CD pipeline is the
 primary concern (tests, doc sanity, example deployment). See
-[CI/CD Pipeline](../architecture/ci-cd-pipeline.md). It shapes the repo layout and
+[CI/CD Pipeline](../architecture/ci-cd-pipeline-design.md). It shapes the repo layout and
 every feature's definition of done.
 
 ## Decisions

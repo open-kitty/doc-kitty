@@ -12,8 +12,8 @@ related:
   - adr/0030-markua-preprocess-to-directive
   - adr/0038-decks-markua-capable
   - architecture/theming
-  - architecture/slide-decks
-  - architecture/research/markua-syntax-support
+  - architecture/slide-decks-design
+  - architecture/research/markua-syntax-support-research
 ---
 
 # Markua subset
@@ -192,7 +192,7 @@ Instead, the wrapper closes at the boundary and the build emits a warning —
 the boundary itself is never consumed. The decision, the composition with
 `deckSplit`, and the full rationale live in
 [ADR-0038](../adr/0038-decks-markua-capable.md); the authoring convention and
-slide-splitting rules are in [Slide decks](./slide-decks.md).
+slide-splitting rules are in [Slide decks](./slide-decks-design.md).
 
 ## Graceful degradation
 

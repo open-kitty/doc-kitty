@@ -8,7 +8,7 @@ kind: Changelog
 tags: [markua, slide-decks, accessibility, remark, rehype]
 related:
   - architecture/markua
-  - architecture/slide-decks
+  - architecture/slide-decks-design
   - adr/0038-decks-markua-capable
   - adr/0030-markua-preprocess-to-directive
 ---
@@ -59,7 +59,7 @@ supersedes the [ADR-0030](../adr/0030-markua-preprocess-to-directive.md)
 2026-08-30 amendment that made decks Markua-agnostic; that amendment stays in
 place as history, cross-referenced rather than deleted.
 [architecture/markua.md](../architecture/markua.md) and
-[architecture/slide-decks.md](../architecture/slide-decks.md) describe the
+[architecture/slide-decks.md](../architecture/slide-decks-design.md) describe the
 shipped behaviour and the wrapper-boundary/hero-exclusion seams.
 
 ## Scope

@@ -7,7 +7,7 @@ type: Changelog
 kind: Changelog
 tags: [markua, markdown, remark, rehype, callouts, asides, figures, accessibility]
 related:
-  - architecture/research/markua-syntax-support
+  - architecture/research/markua-syntax-support-research
   - architecture/markua
   - adr/0030-markua-preprocess-to-directive
 ---

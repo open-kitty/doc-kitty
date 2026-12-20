@@ -316,7 +316,7 @@ not build a book or document pipeline; that would compete with Leanpub. See
 > positioning was never implemented and has been superseded: decks
 > (`kind: Presentation`) are currently **Markua-agnostic** — all five Markua
 > passes no-op on deck pages ([ADR-0030](../../adr/0030-markua-preprocess-to-directive.md)
-> Consequences, decision (a)) — and [slide-decks.md](../slide-decks.md) is the
+> Consequences, decision (a)) — and [slide-decks.md](../slide-decks-design.md) is the
 > docs of record for deck scope. Deck-Markua support remains a tracked, deferred
 > follow-up (b); read this paragraph as the original research framing, not the
 > shipped behaviour.

@@ -7,7 +7,7 @@ type: Architecture
 kind: Explanation
 tags: [qa, testing, bdd, gherkin, cucumber, living-documentation]
 related:
-  - architecture/research/qa-portal
+  - architecture/research/qa-portal-research
   - architecture/gherkin-pages
   - adr/0046-gherkin-feature-pages
   - adr/0051-gherkin-in-any-page
@@ -297,4 +297,4 @@ against `cucumber-jvm.json`.
   `retry`, `examples-tables`, `rules-backgrounds`, `all-statuses`, `empty`.
 - [WCAG 2.2 Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
   and [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
-- [QA portal research](./qa-portal.md), where results were first proposed.
+- [QA portal research](./qa-portal-research.md), where results were first proposed.

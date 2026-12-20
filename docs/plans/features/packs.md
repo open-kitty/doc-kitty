@@ -10,7 +10,7 @@ moscow:
   rationale: open-packs, the charter and core all build their docs with doc-kitty, and open-packs keeps its own pack-page generator until doc-kitty replaces it.
 tags: [packs, doctrine, generated, charter, open-packs]
 related:
-  - architecture/research/packs
+  - architecture/research/packs-research
   - adr/0079-kitty-packs-through-a-charter-contract-reader
 ---
 
@@ -24,7 +24,7 @@ kittified repository's active charter.
 
 Scope: Extended.
 
-Design: [Kitty packs in doc-kitty](../../architecture/research/packs.md) and
+Design: [Kitty packs in doc-kitty](../../architecture/research/packs-research.md) and
 [ADR-0079](../../adr/0079-kitty-packs-through-a-charter-contract-reader.md).
 
 ## Goals
@@ -207,7 +207,7 @@ open.
 
 ## Risks
 
-See the [research](../../architecture/research/packs.md#risks) and
+See the [research](../../architecture/research/packs-research.md#risks) and
 [ADR-0079](../../adr/0079-kitty-packs-through-a-charter-contract-reader.md#risks).
 The main ones are contract churn, open-packs lagging the contract, a second
 implementation of the file classification, and links that lose meaning when a

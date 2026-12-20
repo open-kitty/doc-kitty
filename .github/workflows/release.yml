@@ -1,6 +1,6 @@
 # Release — publish @open-kitty/doc-toolkit (src/) to GitHub Packages on a version tag.
 #
-# Runbook: docs/ops/releasing.md. Tag convention matches the existing v0.1.0 tag:
+# Runbook: docs/operations/releasing.md. Tag convention matches the existing v0.1.0 tag:
 # `v<semver>`. Three jobs:
 #
 #   verify  — read-only. Fails closed unless the tag equals `src/package.json`
@@ -163,7 +163,7 @@ jobs:
         run: npm publish ./release/*.tgz --access public --tag "$DIST_TAG"
 
   # Package visibility (#466). The recorded visibility lives in
-  # docs/ops/releasing.md ("Package visibility") and in PACKAGES in the script.
+  # docs/operations/releasing.md ("Package visibility") and in PACKAGES in the script.
   # Runs after a real publish, and after verify on a rehearsal. Fails on a read
   # that shows the wrong visibility, a 404 or a missing token; if the token is
   # refused (401/403) it warns loudly and the manual checklist item in

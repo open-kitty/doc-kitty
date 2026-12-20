@@ -14,7 +14,7 @@ related:
   - adr/0040-build-time-diagram-render-dual-mode
   - adr/0090-plantuml-render-in-the-toolkit
   - architecture/theming
-  - architecture/slide-decks
+  - architecture/slide-decks-design
   - plans/features/diagrams
 ---
 
@@ -118,7 +118,7 @@ The transform and the render owner are shared; two shells host them.
   mirroring the deck's `reveal-init` pattern. The `--dk-diagram-*` tokens already
   ride the deck's base-token link, so no extra deck token wiring is needed, and
   the demonstrator diagram sits on the active first slide (reveal hides later
-  slides, which Mermaid cannot size). See [slide decks](./slide-decks.md).
+  slides, which Mermaid cannot size). See [slide decks](./slide-decks-design.md).
 
 ## Content-Security-Policy note for consumers
 

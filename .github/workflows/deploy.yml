@@ -3,7 +3,7 @@
 # example (example/, base /doc-kitty/example) under example/. Pages serves one
 # artifact per repository.
 #
-# Design: docs/architecture/ci-cd-pipeline.md; contracts under
+# Design: docs/architecture/ci-cd-pipeline-design.md; contracts under
 # kitty-specs/ci-cd-pipeline-01M0N1DZ/contracts/. Requirements: FR-013 (path-gated
 # mainline deploy), FR-014 (no redeploy for repo_meta-only; ADR-0093 deploys repo_docs), FR-015 (reuse the ONE
 # build definition), FR-020 (base-repo-only trigger), C-003 (mainline only),

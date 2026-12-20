@@ -56,7 +56,7 @@ page:
   forking: the theme surface, layering, and the default-vs-brand split.
 - [Spec Kitty brand theme](./theming-spec-kitty-brand.md) — the first brand theme's
   derived `--dk-*` values and atomic-design chrome, self-contained.
-- [Slide decks](./slide-decks.md) — how a Markdown-authored deck becomes a static
+- [Slide decks](./slide-decks-design.md) — how a Markdown-authored deck becomes a static
   reveal.js presentation: the splitting convention, the build pipeline, the fallback.
 - [Gherkin feature pages](./gherkin-pages.md) — how the opt-in `gherkin` preset
   generates `Specification` pages from `.feature` files: the codegen seam,
@@ -65,13 +65,13 @@ page:
   materialises spec versions once and projects them onto every surface: the
   source registry, the raw-document publisher, the synthetic agent entries,
   and the gates that pin them.
-- [Kitty packs (target design)](./packs.md) — the envisioned shape of pack pages
+- [Kitty packs (target design)](./packs-design.md) — the envisioned shape of pack pages
   per ADR-0079: the charter-contract reader, `PackModel`, the generator and its
   per-directory ownership, contract pinning, and what each slice builds.
 
 ## Build and delivery
 
-- [CI/CD Pipeline](./ci-cd-pipeline.md) — path-scoped tests, doc sanity checks,
+- [CI/CD Pipeline](./ci-cd-pipeline-design.md) — path-scoped tests, doc sanity checks,
   and the example-site deployment; the design behind
   [ADR-0007](../adr/0007-ci-cd-path-scoped-lanes.md).
 

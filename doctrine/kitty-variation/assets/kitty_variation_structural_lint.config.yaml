@@ -29,6 +29,7 @@ structural_lint_config:
   frontmatter_in_scope_exclusions:
     - "**/log.md"
     - _meta/**
+    - changelog/unreleased/**
   shadow_tree_nav_exemptions:
     - README.md
     - log.md

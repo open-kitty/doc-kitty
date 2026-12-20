@@ -12,7 +12,7 @@ related:
   - adr/0081-print-and-pdf-output-from-built-html-via-chromium
   - architecture/section-registry
   - guides/consumer-setup
-  - ops/ci-cd
+  - operations/ci-cd
 ---
 
 # Printing and PDF
@@ -251,4 +251,4 @@ accept a link to a PDF the build expects, and still fail any other `/pdf/` link.
 The `pdf` lane prints the example's PDFs from the drafts-off build, then runs
 the gate and the determinism check. It is advisory, so a red run does not block
 a merge. The deploy on `main` prints the PDFs and publishes them with the site.
-See [Activating and operating CI/CD](../ops/ci-cd.md).
+See [Activating and operating CI/CD](../operations/ci-cd.md).

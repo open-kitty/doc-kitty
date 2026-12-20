@@ -9,7 +9,7 @@ authors:
   - process:claude-code
 related:
   - adr/0040-build-time-diagram-render-dual-mode
-  - architecture/diagrams
+  - architecture/diagrams-design
   - guides/consumer-setup
 ---
 
@@ -122,4 +122,4 @@ code the toolkit does not run.
 ## References
 
 - [ADR-0040](./0040-build-time-diagram-render-dual-mode.md)
-- [Diagrams architecture](../architecture/diagrams.md)
+- [Diagrams architecture](../architecture/diagrams-design.md)

@@ -10,7 +10,7 @@ moscow:
   rationale: The harness every feature lands on and the stated primary concern of the roadmap.
 tags: [ci-cd, delivery]
 related:
-  - architecture/ci-cd-pipeline
+  - architecture/ci-cd-pipeline-design
   - adr/0007-ci-cd-path-scoped-lanes
 ---
 
@@ -21,5 +21,5 @@ example-site deployment, and shapes every feature's definition of done.
 
 Scope: MVP.
 
-Design: [CI/CD pipeline](../../architecture/ci-cd-pipeline.md) and
+Design: [CI/CD pipeline](../../architecture/ci-cd-pipeline-design.md) and
 [ADR-0007](../../adr/0007-ci-cd-path-scoped-lanes.md).
