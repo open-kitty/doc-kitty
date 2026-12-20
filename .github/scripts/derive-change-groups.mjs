@@ -47,6 +47,9 @@ export const GROUP_GLOBS = {
     // The toolkit site's accessibility smoke and its config.
     'tests/a11y-site/**',
     'playwright.site.config.ts',
+    // The a11y lanes' shared server and the example's Playwright config.
+    'tests/a11y/**',
+    'playwright.config.ts',
     'package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',

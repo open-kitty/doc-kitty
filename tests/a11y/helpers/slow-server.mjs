@@ -8,7 +8,7 @@
 // the tail. A raw `http` server writes the first chunk, waits, then ends the
 // response; Chromium parses (and may paint) the first chunk in the meantime.
 //
-// Like `serve-dist.mjs`, it mounts dist under the site base `/doc-kitty` and 404s
+// Like `serve-dist.mjs`, it mounts dist under the example's base `/doc-kitty/example` and 404s
 // anything outside it. It is started in-process by the spec on its own port, so it
 // never collides with the lane's `webServer`. Node built-ins only.
 //
