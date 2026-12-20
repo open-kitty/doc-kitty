@@ -24,7 +24,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **The Kitty Variation doctrine validates against Charter's packs contract, and ships as files for open-packs' `writing` pack (#503).** Before, `doctrine/kitty-variation/` staged a pack of its own (1.0.0, shipped in 0.8.0), and Charter's contract refused its styleguide. The styleguide carried `applies_to_languages` and an inline `anti_patterns` list: `contract-packs-v0.1.0-rc.2` refused three anti-patterns that had no examples, and `rc.3` has neither field. Now the directory holds only the files open-packs copies into `writing`, whose version governs their release. The pack's `pack.yaml`, manifest and README are gone. Each anti-pattern is its own file, `anti_patterns/<id>.anti-pattern.yaml`, with a severity and examples. The styleguide drops both fields. The guidance is the same. Before a release that changes these files, a maintainer checks them with Charter's tools. See [`doctrine/README.md`](doctrine/README.md#qualifying-against-the-charter-contract).
 - **A Kitty structural-lint policy (#503).** Before, `writing`'s structural lint failed a conforming Kitty tree under its default policy: it did not sanction `presentations/` and did not exempt `log.md`. Now `doctrine/kitty-variation/assets/kitty_variation_structural_lint.config.yaml` holds a policy derived from the Kitty vocabulary. Pass it to the lint with `--styleguide`. See [`doctrine/README.md`](doctrine/README.md#the-structural-lint).
-- **The packs reader uses the charter's `contract-packs-v0.1.0-rc.3` (#503).** Before, doc-kitty vendored `rc.2`. Now it classifies pack files by rc.3's letter-case rules, and passes all of rc.3's conformance cases. A file whose lower-case spelling belongs to a retired layout, such as `Mission-Steps/plan/specify.md`, is now reported `retired`, not `unmodelled`. A file whose lower-case spelling a `files` rule takes now gets that kind. Anti-pattern files are read. A site that pins its own contract with `packs.contract` is unaffected. See [the packs architecture](docs/architecture/packs.md).
+- **The packs reader uses the charter's `contract-packs-v0.1.0-rc.3` (#503).** Before, doc-kitty vendored `rc.2`. Now it classifies pack files by rc.3's letter-case rules, and passes all of rc.3's conformance cases. A file whose lower-case spelling belongs to a retired layout, such as `Mission-Steps/plan/specify.md`, is now reported `retired`, not `unmodelled`. A file whose lower-case spelling a `files` rule takes now gets that kind. Anti-pattern files are read. A site that pins its own contract with `packs.contract` is unaffected. See [the packs architecture](docs/architecture/packs-design.md).
 
 - **The link gate no longer reports a link to a sibling site on the same
   GitHub Pages origin.** Before, with `--site`, every same-origin absolute URL
@@ -262,7 +262,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Before, nothing built or checked a PDF. Now an advisory `pdf` lane prints the
   example's PDFs from the drafts-off build, then checks them and proves two
   prints are identical. The deploy on `main` publishes them at `/pdf/`. The lane
-  is not part of `ci-ok` yet. See [Activating and operating CI/CD](docs/ops/ci-cd.md).
+  is not part of `ci-ok` yet. See [Activating and operating CI/CD](docs/operations/ci-cd.md).
 
 - **`dockitty-export-okf` carries the evidence index, and its conformance check
   resolves links to non-Markdown files (#401).** Before, the export ignored a
@@ -294,7 +294,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   A manifest with no `manifest_hash`, which verified before, now reads as
   unverified too, with a `manifest-own-hash-missing` warning.
   `packManifestHash` is exported. See
-  [the packs architecture page](docs/architecture/packs.md).
+  [the packs architecture page](docs/architecture/packs-design.md).
 
 - **The vendored packs contract moves to `contract-packs-v0.1.0-rc.2` (#418).**
   Before, doc-kitty read packs with the charter's rc.1 contract, which does not
@@ -321,7 +321,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   GitHub Actions to create and approve pull requests*, and its summary links
   the compare page. Its permissions moved from the workflow to its one job:
   `contents`, `pull-requests` and `actions`, each `write`. See
-  [Activating and operating CI/CD](docs/ops/ci-cd.md).
+  [Activating and operating CI/CD](docs/operations/ci-cd.md).
 
 ### Fixed
 
@@ -407,7 +407,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   stated in the install guides (#466).** Before, nothing recorded whether
   `@spec-kitty/doc-toolkit` was public or private on GitHub Packages, and the
   install guides said a reader might need access to `spec-kitty/doc-kitty`.
-  Now [Releasing](docs/ops/releasing.md#package-visibility) records it as
+  Now [Releasing](docs/operations/releasing.md#package-visibility) records it as
   public (decided 2026-12-12, and verified by an org owner the same day). A
   new `visibility` job in the release workflow reads the visibility with the run's token and fails on a mismatch, or warns that it
   could not verify and points at the manual check. The README, the consumer
@@ -418,7 +418,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   The MCP package's visibility (#408) is not decided yet.
 
 - **The release runbook records that the visibility check reads the setting
-  (#466).** Before, [Releasing](docs/ops/releasing.md#package-visibility) said
+  (#466).** Before, [Releasing](docs/operations/releasing.md#package-visibility) said
   the release workflow's `GITHUB_TOKEN` might be refused when it reads the
   package's visibility. Now it records that a non-publishing rehearsal on
   2026-12-12 read `@spec-kitty/doc-toolkit` as public with that token, so the
@@ -1904,7 +1904,7 @@ is the first installable release. The rename below is breaking only for anyone w
 built from a source checkout; no registry consumer exists under either name.
 Installing from GitHub Packages needs a GitHub token with `read:packages` — see
 [consumer setup](docs/guides/consumer-setup.md). (The heading date is the
-release-prep date; the [releasing runbook](docs/ops/releasing.md) has you update it
+release-prep date; the [releasing runbook](docs/operations/releasing.md) has you update it
 to the tag date.)
 
 ### 💥 Breaking
@@ -1937,7 +1937,7 @@ to the tag date.)
   built-in `GITHUB_TOKEN`, so no external publish secret is needed. Prerelease
   versions publish under the `next` dist-tag. A manual dispatch is a dry-run
   rehearsal and never publishes, even on a tag ref. The runbook is
-  [`docs/ops/releasing.md`](docs/ops/releasing.md).
+  [`docs/ops/releasing.md`](docs/operations/releasing.md).
 - **The docs gates ship as package binaries** — `dockitty-validate-frontmatter`,
   `dockitty-check-links`, `dockitty-assert-no-broken-links`,
   `dockitty-check-redirect-coverage`, `dockitty-validate-catalog`,
