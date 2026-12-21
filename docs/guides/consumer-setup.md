@@ -347,6 +347,33 @@ are left out of a build that sets `DK_PUBLISH_DRAFTS=off` (step 7). A site that
 loads `docs` another way builds its drafts with that setting too, and gets a
 warning at the end of the build.
 
+### Docs outside the site project
+
+The docs tree can sit next to the site project rather than inside it, for
+example a repository with `site/` (the Astro project) and `docs/` at its root.
+Point every path at the sibling folder, relative to the site project:
+
+- `docsDir: '../docs'` in `defineDocKittyIntegrations`.
+- `docKittyDocsLoader({ base: '../docs' })` in `src/content.config.ts`.
+- `docKittyBibliographyLoader({ path: '../docs/_meta/bibliography.yaml' })` and
+  `docKittyToolsLoader({ path: '../docs/_meta/tools.yaml' })`, whose default
+  paths assume `docs/` inside the site.
+- For edit links, a Starlight `editLink.baseUrl` that ends in the site's folder,
+  such as `https://github.com/my-org/my-repo/edit/main/site/`. The `../` in the
+  page's path then leads to `docs/…` in the repository.
+- For source links, `repository.siteDir: 'site'`.
+
+Run the gates from the site project and name its config, because none
+sits next to `docs/`:
+
+```sh
+pnpm --dir site exec dockitty-check-links ../docs --strict --astro-config astro.config.mjs
+```
+
+Without `--astro-config` the gates warn that they found no site config and
+assume `README` as the index name. The consumption test
+`tests/consumption/docs-outside-site.test.ts` builds this layout.
+
 ## 5. `src/pages/*` — add the route endpoints
 
 The feeds and agent-API are Astro route endpoints you own, each delegating to a
@@ -693,6 +720,23 @@ commit a `.env.production` file containing `DK_PUBLISH_DRAFTS=off`, which
 put the file there; if you build with `--mode <name>`, name it `.env.<name>`. The
 gates take `--mode` and `--env-dir` for the same cases. The values, the env-file
 order and a deployment check are in [Draft publication](./draft-publication.md).
+
+### Build warnings
+
+A build prints two content warnings that come from Starlight, not from
+DocKitty, and need no action:
+
+```text
+[WARN] [content] The collection "i18n" does not exist or is empty. ...
+[WARN] [content] Entry docs → 404 was not found.
+```
+
+The first is Starlight reading its optional `i18n` collection. The second is
+Starlight looking for a `404` page before it uses its built-in one. Don't add a
+`docs/404.md` to silence it: the build then warns about a route conflict, and
+the page is listed in `llms.txt` and the agent index
+([#523](https://github.com/open-kitty/doc-kitty/issues/523)). Any other
+`[WARN] [content]` line is worth reading.
 
 ### Run the gates on your tree
 
