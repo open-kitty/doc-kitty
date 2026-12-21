@@ -73,7 +73,7 @@ the packages' visibility on that registry.
 | Package | Visibility | Decided | Reason |
 | --- | --- | --- | --- |
 | `@open-kitty/doc-toolkit` | **public** | 2026-12-12, by the Architect (#466), for `@spec-kitty/doc-toolkit`; carried to the new name when the Architect ratified the rename on 2026-12-16 | Any GitHub token with `read:packages` can install it, so consumers' CI, including pull requests from forks, can install it without access to this repository. |
-| `@open-kitty/doc-kitty-mcp` | not decided | — | Publishable since #408; first published by the first tag after it. It is expected to follow the same rule as the toolkit, but that is the Architect's decision. Until it is recorded here and in the script, the `visibility` job does not check it. |
+| `@open-kitty/doc-kitty-mcp` | **public** | 2026-12-21, by the Architect, recorded by the Operator in the doc-kitty Lander session when #499 landed (#408) | The same rule as the toolkit: any GitHub token with `read:packages` can install it. |
 
 Public on GitHub Packages still needs a token to install: GitHub Packages never
 serves npm packages anonymously. Publishing to the public npm registry as well
