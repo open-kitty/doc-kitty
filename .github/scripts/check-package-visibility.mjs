@@ -45,18 +45,19 @@ export const PACKAGES = Object.freeze({
 // Packages not published yet. On a rehearsal (nothing published) a 404 for one
 // of these is a warning: it does not exist before its first publish. Every
 // other package stays fail-closed. Remove a name once its first release is out.
-export const FIRST_PUBLISH_PENDING = Object.freeze(new Set(['doc-kitty-mcp']));
+// doc-kitty-mcp left it on 2026-12-21, published by v0.9.0 (run 50843708826).
+export const FIRST_PUBLISH_PENDING = Object.freeze(new Set());
 
 const MANUAL = 'Check it by hand on the package settings page and record the date (docs/operations/releasing.md, "Package visibility").';
 
 /**
- * @param {{name:string, expected:string, missingToken?:boolean, status?:number, body?:unknown, error?:string, published?:boolean}} input
+ * @param {{name:string, expected:string, missingToken?:boolean, status?:number, body?:unknown, error?:string, published?:boolean, pending?:ReadonlySet<string>}} input
  *   `missingToken` is true when no token was supplied; `status`/`body` are the
  *   API response; `error` is a request failure message. `published` is false
  *   on a rehearsal, where this run published nothing (default true).
  * @returns {{level:'ok'|'error'|'warning', message:string}}
  */
-export function decideVisibility({ name, expected, missingToken, status, body, error, published = true }) {
+export function decideVisibility({ name, expected, missingToken, status, body, error, published = true, pending = FIRST_PUBLISH_PENDING }) {
   const pkg = `@${ORG}/${name}`;
   if (missingToken) {
     return { level: 'error', message: `${pkg}: no GITHUB_TOKEN was supplied to the visibility check. This is a workflow configuration bug; pass the token in the job's env.` };
@@ -64,7 +65,7 @@ export function decideVisibility({ name, expected, missingToken, status, body, e
   if (error) {
     return { level: 'warning', message: `${pkg}: could not query package metadata (${error}). Visibility NOT verified. ${MANUAL}` };
   }
-  if (status === 404 && !published && FIRST_PUBLISH_PENDING.has(name)) {
+  if (status === 404 && !published && pending.has(name)) {
     // A rehearsal publishes nothing, so a package before its first publish is
     // not there yet. That is not a pass either: say it was not verified.
     return {
