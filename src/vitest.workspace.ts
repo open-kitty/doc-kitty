@@ -93,6 +93,9 @@ const BUILD_SUITES = [
   // Sub-processor catalog (ADR-0086): builds the chrome fixture without and with
   // a catalog, and with an invalid one. Real Astro runs, so serialized here.
   'tests/subprocessors-build.test.ts',
+  // The operating-model preset end to end (#451): scaffolds it into a fixture
+  // site (`example/.dk-test-om-preset/`) and builds it.
+  'tests/operating-model-preset-build.test.ts',
   // MCP served-site conformance lane (doc-kitty-mcp-server WP08, FR-001
   // anti-fake): builds example/ once into its own DK_OUTDIR
   // (dist-wp08-mcp-lane), serves that fresh build statically over 127.0.0.1, spawns the freshly `tsc`-built

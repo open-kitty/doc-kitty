@@ -10,20 +10,25 @@
  * default, and a tree that never uses `tom_classification` costs one `stat`.
  *
  * Bare-Node safe (no Astro), so the `validate-catalog.mjs` gate and the build
- * routes share it. YAML is parsed with the `yaml` package the toolkit already
- * depends on, directly rather than through a frontmatter wrapper: a file that
- * opens with the `---` document marker parses, a byte order mark is ignored, and
- * a second document is an error instead of silently dropped records.
+ * routes share it. The file is read by the shared catalog reader
+ * (`./yaml-catalog.mjs`): a file that opens with the `---` document marker
+ * parses, a byte order mark is ignored, and a second document is an error, named
+ * in author language, instead of silently dropped records.
+ *
+ * An empty, `---`-only or comment-only consumer file is valid but replaces the
+ * shipped default with nothing, so every measure id then fails as unknown. The
+ * read reports that as a warning, which the gate prints and the build logs
+ * before any page is resolved (#439).
  *
  * @module measures-loader
  */
 
-import { readFileSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { parse as parseYaml } from 'yaml';
 import { MEASURES_TAG, buildMeasuresIndex, parseMeasuresCatalog } from './measures-core.mjs';
 import { DEFAULT_MEASURES } from './measures-default.mjs';
+import { readYamlCatalog } from './yaml-catalog.mjs';
 
 /** @typedef {import('./measures-core.mjs').MeasureRecord} MeasureRecord */
 
@@ -37,6 +42,7 @@ export const DEFAULT_MEASURES_SOURCE = 'the shipped default catalog';
  * @typedef {object} MeasuresCatalogRead
  * @property {MeasureRecord[]} records
  * @property {string[]} problems
+ * @property {string[]} warnings advice that does not fail the gate or the build
  * @property {string} source the catalog's name in messages
  * @property {boolean} isDefault
  */
@@ -78,18 +84,26 @@ export function readMeasuresCatalog(docsRoot) {
   const consumer = path.join(docsRoot, MEASURES_REGISTRY_RELPATH);
   if (stampOf(consumer) === 'default') {
     // The default is validated like any catalog, so a bad edit to it fails loudly.
-    return { ...parseMeasuresCatalog(DEFAULT_MEASURES, DEFAULT_MEASURES_SOURCE), source: DEFAULT_MEASURES_SOURCE, isDefault: true };
+    return {
+      ...parseMeasuresCatalog(DEFAULT_MEASURES, DEFAULT_MEASURES_SOURCE),
+      warnings: [],
+      source: DEFAULT_MEASURES_SOURCE,
+      isDefault: true,
+    };
   }
   const isDefault = false;
   const source = (path.relative(process.cwd(), consumer) || consumer).split(path.sep).join('/');
-  let data;
-  try {
-    data = parseYaml(readFileSync(consumer, 'utf8').replace(/^\uFEFF/, ''));
-  } catch (err) {
-    const reason = err instanceof Error ? err.message.split('\n')[0] : String(err);
-    return { records: [], problems: [`${MEASURES_TAG} ${source}: cannot be parsed (${reason})`], source, isDefault };
+  const read = readYamlCatalog(consumer);
+  if (read.problem) {
+    return { records: [], problems: [`${MEASURES_TAG} ${source}: ${read.problem}`], warnings: [], source, isDefault };
   }
-  return { ...parseMeasuresCatalog(data, source), source, isDefault };
+  const warnings = read.empty
+    ? [
+        `${MEASURES_TAG} ${source}: has no records. A consumer catalog replaces ${DEFAULT_MEASURES_SOURCE}, ` +
+          'so no measure id resolves. Add records, or delete the file to use the default.',
+      ]
+    : [];
+  return { ...parseMeasuresCatalog(read.data, source), warnings, source, isDefault };
 }
 
 /**
@@ -105,8 +119,10 @@ export function loadMeasuresCatalog(docsRoot) {
   const stamp = stampOf(path.join(key, MEASURES_REGISTRY_RELPATH));
   const hit = cache.get(key);
   if (hit && hit.stamp === stamp) return hit.catalog;
-  const { records, problems, source, isDefault } = readMeasuresCatalog(key);
+  const { records, problems, warnings, source, isDefault } = readMeasuresCatalog(key);
   if (problems.length > 0) throw new Error(problems.join('\n'));
+  // Logged once per version of the file: the cache below holds it until it changes.
+  for (const warning of warnings) console.warn(`warning: ${warning}`);
   const catalog = { index: buildMeasuresIndex(records), records, source, isDefault };
   cache.set(key, { stamp, catalog });
   return catalog;

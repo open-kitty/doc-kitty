@@ -7,6 +7,7 @@
  */
 import { SCAFFOLD_PRODUCER, toolkitVersion } from '../lib/generator-stamp.mjs';
 import { formatInstant } from '../lib/vocabulary-core.mjs';
+import { stringify } from 'yaml';
 
 /**
  * The frontmatter lines shared by every scaffolded page: `updated`, `authors`
@@ -26,4 +27,16 @@ export function scaffoldMeta(now = new Date()) {
     `  by: ${SCAFFOLD_PRODUCER}/${toolkitVersion()}`,
     `  at: ${instant}`,
   ].join('\n');
+}
+
+/**
+ * A frontmatter value as YAML: plain when YAML reads it back as the same text,
+ * quoted otherwise (a `: ` inside it, a leading `#`, `&`, backtick …), so a page
+ * a stub tool writes always parses (#480).
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+export function yamlValue(value) {
+  return stringify(value, { lineWidth: 0 }).trimEnd();
 }

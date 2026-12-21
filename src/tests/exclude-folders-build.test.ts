@@ -8,8 +8,10 @@
  *  1. The site builds, and no built file of any kind (pages, sitemap, rss.xml,
  *     llms.txt, the agent API, the search index) carries a sentinel or an
  *     excluded route. The ADR Hub lists the published ADR only.
- *  2. `dockitty-validate-frontmatter` and `dockitty-check-links --strict` pass:
- *     they skip the excluded folders, reading the list from the site config.
+ *  2. `dockitty-validate-frontmatter`, `dockitty-check-links --strict` and
+ *     `dockitty-validate-catalog` pass: they skip the excluded folders, reading
+ *     the list from the site config. (The excluded pages also carry an unknown
+ *     measure id and citation key, #436.)
  *  3. A published page that links into an excluded folder fails
  *     `check-links` (relative link, folder link, root-absolute link and
  *     `related:` ref), the build (the `related:` ref) and
@@ -42,8 +44,19 @@ const page = (fm: Record<string, string>, body: string) =>
     .join('\n')}\n---\n\n${body}\n`;
 const published = (title: string, kind: string, body = '', extra: Record<string, string> = {}) =>
   page({ title: JSON.stringify(title), description: 'Fixture page.', doc_status: 'active', updated: '2026-10-31T00:00:00Z', kind, ...extra }, `# ${title}\n\n${body}`);
-/** An excluded page: no title or description (fails the schema), a dangling link, the sentinel. */
-const hidden = (name: string) => page({ doc_status: 'active' }, `# ${SENTINEL} ${name}\n\n[nowhere](./does-not-exist.md)`);
+/**
+ * An excluded page: no title or description (fails the schema), a dangling link,
+ * an unknown measure id and citation key (fail the catalog gate), the sentinel.
+ */
+const hidden = (name: string) =>
+  page(
+    {
+      doc_status: 'active',
+      tom_classification: '\n  - no-such-measure',
+      external_references: '\n  - type: biblio\n    id: no-such-source',
+    },
+    `# ${SENTINEL} ${name}\n\n[nowhere](./does-not-exist.md)`,
+  );
 
 const FILES: Record<string, string> = {
   'astro.config.mjs': `import { defineConfig } from 'astro/config';
@@ -181,6 +194,9 @@ describe('excluded folders in a real build (ADR-0070)', () => {
       const links = script('check-links.mjs', 'docs', '--strict');
       expect(links.status, links.output).toBe(0);
       expect(links.output).toContain('excluded folders: archive, reports, plans/engineering-notes, adr/archive');
+      const catalog = script('validate-catalog.mjs', 'docs');
+      expect(catalog.status, catalog.output).toBe(0);
+      expect(catalog.output).toContain('docs: excluded folders: archive, reports, plans/engineering-notes, adr/archive (from astro.config.mjs)');
       const built404 = script('assert-no-broken-links.mjs', 'dist', '--base', '/site', '--site', 'https://example.test', '--docs', 'docs');
       expect(built404.status, built404.output).toBe(0);
       const adrIndex = script('generate-adr-index.mjs', '--docs', 'docs', '--dir', 'docs/adr', '--check');

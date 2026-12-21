@@ -14,9 +14,14 @@
  *   node scripts/scaffold.mjs docs --preset operating-model   # #402
  *
  * `--preset operating-model` writes only that preset: an `operating-model/`
- * section index (a Hub, type Operations) and the 12 operating-model template
- * pages, with preset measures and authoring prompts. It is refused with
- * `--sections` (exit 2), as is an unknown preset. Existing files are skipped.
+ * section index (a Hub, type Operations), a section index for each other folder
+ * its pages go into (`operating-model/roles/`, `operations/`,
+ * `operations/runbooks/`; #451) and the 12 operating-model template pages, with
+ * preset measures and authoring prompts. It is refused with `--sections`
+ * (exit 2), as is an unknown preset. Existing files are skipped.
+ *
+ * `--flag value` and `--flag=value` are the same; an unknown flag, an empty
+ * value or a second base folder exits 2 and writes nothing (#450).
  *
  * The index names are read from the site's astro.config.* next to the docs folder;
  * with none, they are README and a warning says so. `--astro-config <path>` names a
@@ -30,14 +35,10 @@ import { dirname, join, sep } from 'node:path';
 // `presentations` → `Presentation`, which this tool's old switch omitted — an
 // additive alignment with the canonical map (NFR-002).
 import { expectedDocType } from '../lib/vocabulary-core.mjs';
-import { scaffoldMeta } from './scaffold-meta.mjs';
+import { scaffoldMeta, yamlValue } from './scaffold-meta.mjs';
+import { StubArgError, parseStubArgs } from './stub-args.mjs';
 import { announceIndexNames, resolveSiteIndexBasenames } from './site-index-names.mjs';
 import { OPERATING_MODEL_TEMPLATES, renderTemplatePage, siteDocType } from '../lib/operating-model-templates.mjs';
-
-const argv = process.argv.slice(2);
-// Flags that take a value: their value is not the base folder.
-const VALUE_FLAGS = new Set(['--sections', '--index-basename', '--astro-config', '--preset']);
-const base = argv.find((a, i) => !a.startsWith('--') && !VALUE_FLAGS.has(argv[i - 1])) ?? 'docs';
 
 /** An argument error: say why, write nothing, exit 2. */
 function argumentError(message) {
@@ -45,36 +46,38 @@ function argumentError(message) {
   process.exit(2);
 }
 
-// `--preset=x` / `--sections=x` would be read as the base folder and silently
-// fall through to the default tree, so refuse the `=` form outright.
-for (const flag of ['--preset', '--sections']) {
-  if (argv.some((a) => a.startsWith(`${flag}=`))) argumentError(`${flag}=... is not supported; use \`${flag} <${flag === '--preset' ? 'id' : 'ids'}>\``);
+// One parser for both stub tools (#450): `--flag value` and `--flag=value` are
+// the same, and an unknown flag or an empty value exits 2 instead of being read
+// as the base folder.
+let parsed;
+try {
+  parsed = parseStubArgs(process.argv.slice(2), { values: ['sections', 'index-basename', 'astro-config', 'preset'] });
+} catch (err) {
+  if (!(err instanceof StubArgError)) throw err;
+  argumentError(err.message);
 }
+const { positional, flags } = parsed;
+if (positional.length > 1) argumentError(`expected one base folder, got ${positional.length}: ${positional.join(' ')}`);
+const base = positional[0] ?? 'docs';
 
 // `--preset <id>` (#402). Only `operating-model` exists.
 const PRESETS = ['operating-model'];
 const presetFlag = (() => {
-  const i = argv.indexOf('--preset');
-  if (i === -1) return null;
-  const id = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : '';
-  if (argv.includes('--sections')) argumentError('--preset writes only its own pages; do not combine --preset with --sections');
+  if (flags.preset === undefined) return null;
+  if (flags.sections !== undefined) argumentError('--preset writes only its own pages; do not combine --preset with --sections');
+  const id = String(flags.preset);
   if (!PRESETS.includes(id)) argumentError(`unknown preset "${id}". Known presets: ${PRESETS.join(', ')}`);
   return id;
 })();
-const sectionsFlag = (() => {
-  const i = argv.indexOf('--sections');
-  return i !== -1 && argv[i + 1] ? argv[i + 1].split(',').map((s) => s.trim()) : null;
-})();
+const sectionsFlag = typeof flags.sections === 'string' ? flags.sections.split(',').map((s) => s.trim()) : null;
 // FR-001/FR-007: the basename this tool scaffolds section indexes as. An
 // existing site's config decides (its first name); a new tree has no config, so
 // `--index-basename index` picks `index.md`, and `README` is the default
 // (NFR-003). A flag that is not one of a configured site's names is an error.
 const indexBasename = (() => {
-  const i = argv.indexOf('--index-basename');
-  const flag = i !== -1 && argv[i + 1] ? argv[i + 1] : undefined;
+  const flag = typeof flags['index-basename'] === 'string' ? flags['index-basename'] : undefined;
   try {
-    const ci = argv.indexOf('--astro-config');
-    const configPath = ci !== -1 && argv[ci + 1] ? argv[ci + 1] : undefined;
+    const configPath = typeof flags['astro-config'] === 'string' ? flags['astro-config'] : undefined;
     const resolved = resolveSiteIndexBasenames(base, { tool: 'scaffold', configPath });
     announceIndexNames(resolved);
     const { names, fromConfig } = resolved;
@@ -128,7 +131,9 @@ const SECTIONS = {
   changelog: [],
 };
 
-const RUNBOOKS = ['deploy.md', 'rollback.md', 'scale.md', 'incident.md'];
+// `incident-response.md` is also the operating-model preset's incident runbook,
+// so the two never write two incident runbooks side by side (#451).
+const RUNBOOKS = ['deploy.md', 'rollback.md', 'scale.md', 'incident-response.md'];
 
 const meta = scaffoldMeta();
 
@@ -138,9 +143,9 @@ function titleize(name) {
 
 function leafFrontmatter(relPath, title) {
   const type = expectedDocType(relPath.split(sep).join('/'));
-  const typeLine = type ? `type: ${type}\n` : '';
+  const typeLine = type ? `type: ${yamlValue(type)}\n` : '';
   return `---
-title: ${title}
+title: ${yamlValue(title)}
 description: TODO one sentence describing what this document contains.
 doc_status: draft
 ${typeLine}kind: ${expectedKind(relPath, false)}
@@ -155,10 +160,10 @@ TODO write this page.
 
 function indexFrontmatter(relPath, title, blurb, typeOverride) {
   const type = typeOverride ?? expectedDocType(relPath.split(sep).join('/'));
-  const typeLine = type ? `type: ${type}\n` : '';
+  const typeLine = type ? `type: ${yamlValue(type)}\n` : '';
   return `---
-title: ${title}
-description: ${blurb}
+title: ${yamlValue(title)}
+description: ${yamlValue(blurb)}
 doc_status: draft
 okf_version: "0.2"
 ${typeLine}kind: ${expectedKind(relPath, true)}
@@ -184,13 +189,24 @@ function write(relPath, content) {
   written.push(relPath);
 }
 
+/**
+ * The folders the operating-model templates go into, besides `operating-model/`
+ * itself: `[folder, title, blurb, type when the site's registry derives none]`.
+ * Every folder that holds a template is one of these (a test checks it).
+ */
+const PRESET_FOLDER_INDEXES = [
+  ['operating-model/roles', 'Roles', 'The accountable roles of the organisation, one page per role.', 'Operations'],
+  ['operations', 'Operations', 'How the system is run day to day, with its runbooks.', undefined],
+  ['operations/runbooks', 'Runbooks', 'Step-by-step procedures for operating the system and responding to incidents.', undefined],
+];
+
 if (presetFlag === 'operating-model') {
   // The section is opt-in (its sections.yaml entry is a documented snippet).
   // Types follow the site's registry when it has one, as the gate derives them;
   // without an entry for the section, the index is Operations and each page
   // keeps its template's default.
   const sectionIndex = join('operating-model', indexFilename);
-  const typeOf = (relPath, fallback) => siteDocType(relPath.split(sep).join('/'), base) ?? fallback;
+  const typeOf = (relPath, fallback) => siteDocType(relPath.split(sep).join('/'), base, fallback) ?? undefined;
   // Render every page before writing any, so a failed template read leaves
   // nothing half-written.
   const pages = [
@@ -203,6 +219,12 @@ if (presetFlag === 'operating-model') {
         typeOf(sectionIndex, 'Operations'),
       ),
     ],
+    // A section index for every other folder the templates go into (#451), so
+    // a site built from the preset has no section without a landing page.
+    ...PRESET_FOLDER_INDEXES.map(([folder, title, blurb, fallbackType]) => {
+      const rel = join(folder, indexFilename);
+      return [rel, indexFrontmatter(rel, title, blurb, typeOf(rel, fallbackType))];
+    }),
     ...OPERATING_MODEL_TEMPLATES.map((record) => [
       `${record.path}.md`,
       renderTemplatePage(record, { type: typeOf(`${record.path}.md`, record.defaultType) }),

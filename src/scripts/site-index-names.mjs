@@ -39,6 +39,25 @@ function siteExclusionFor(root, evaluatedConfig) {
   return exclude;
 }
 
+/**
+ * The excluded folders (ADR-0070) of the docs folder `root`, for a gate that
+ * needs only those and not the index names (`validate-catalog`). Evaluates the
+ * site config as {@link resolveSiteIndexBasenames} does and registers the list
+ * with the shared walk. No config: no exclusion, and no warning.
+ *
+ * @param {string} root
+ * @param {{ configPath?: string, siteDir?: string, tool?: string, timeoutMs?: number }} [options]
+ * @returns {{ exclude: string[], excludeSource?: string }}
+ * @throws {Error} a config that exists and cannot be evaluated
+ */
+export function resolveSiteExclusions(root, options = {}) {
+  const { tool = 'dk-validate-catalog', timeoutMs = EVALUATE_TIMEOUT_MS } = options;
+  const siteDir = resolve(options.siteDir ?? dirname(resolve(root)));
+  const { configPath, config } = evaluateSiteConfig({ siteRoot: siteDir, astroConfig: options.configPath, tool, timeoutMs });
+  const exclude = siteExclusionFor(root, config);
+  return exclude.length ? { exclude, excludeSource: `excluded folders: ${exclude.join(', ')} (from ${shown(configPath)})` } : { exclude };
+}
+
 /** The same set of names, ignoring order and case (matching is case-insensitive). */
 function sameNames(a, b) {
   const key = (names) => [...new Set(names.map((n) => n.toLowerCase()))].sort().join('\0');

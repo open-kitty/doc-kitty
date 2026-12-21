@@ -2,7 +2,7 @@
 title: Documenting your operating model
 description: Start the pages that describe how your organisation runs, from twelve templates with preset measures, and record accountable roles with the Role kind.
 doc_status: active
-updated: 2026-11-24T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Guide
 kind: How-To
 authors:
@@ -42,7 +42,9 @@ pnpm exec dockitty-new-doc --template role operating-model/roles/dpo --title "Da
 ```
 
 The tool never overwrites a file that already exists. It refuses with exit 1
-and leaves the file as it was.
+and leaves the file as it was. A slug that names a section index, such as
+`operating-model/roles/README`, is refused for any template that is not a Hub:
+a section index is a Hub page.
 
 The template fixes the page's kind, so `--template` cannot be combined with
 `--kind` or `--section`. A title must fit on one line: a title with a newline
@@ -50,8 +52,10 @@ or another control character is refused.
 
 ## Start the whole set
 
-`scaffold --preset operating-model` writes an `operating-model/` section index
-and all twelve template pages. It writes nothing else.
+`scaffold --preset operating-model` writes all twelve template pages and a
+section index for each folder they go into: `operating-model/`,
+`operating-model/roles/`, `operations/` and `operations/runbooks/`. It writes
+nothing else.
 
 ```bash
 pnpm exec dockitty-scaffold docs --preset operating-model
@@ -83,7 +87,12 @@ Each template presets its `tom_classification` entries at
 | `assurance-audits` | Assurance and audits | Reference | `testing-evaluation`, `certification-assurance` |
 
 The incident and continuity pages go to `operations/runbooks/`, so their `type`
-is `Runbook`. The other pages go to `operating-model/`.
+is `Runbook`. The other pages go to `operating-model/`. The type follows your
+site as the frontmatter gate derives it: your section registry, then your
+vocabulary override, so a `Runbook` your vocabulary aliases is written as its
+replacement. The default `scaffold` tree's incident runbook is the same file,
+`operations/runbooks/incident-response.md`, so the two never write two incident
+runbooks.
 
 Keep the preset measures that your page evidences, and remove the rest. If you
 replace the measures catalog with your own `docs/_meta/measures.yaml`, a preset

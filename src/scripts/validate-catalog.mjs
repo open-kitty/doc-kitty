@@ -20,8 +20,17 @@
  * than importing the toolkit (which pulls Astro and cannot run in bare Node);
  * parity between the two is the contract (contracts/catalog-and-citation.contract.md)
  * and is asserted by src/tests/catalog.test.ts. `gray-matter` (the same YAML
- * engine the sibling validate-frontmatter.mjs gate uses) parses frontmatter and
- * the catalog files — no ad-hoc YAML re-implementation.
+ * engine the sibling validate-frontmatter.mjs gate uses) parses page
+ * frontmatter. The catalog files are read by the shared catalog reader
+ * (`../lib/yaml-catalog.mjs`), with the parser the build's `file()` loader
+ * uses, so a leading `---`, a BOM or CRLF reads as it does in the build, and a
+ * second YAML document is an error rather than silently lost records (#435).
+ *
+ * Folders the site leaves out of the build (ADR-0070, `exclude` in
+ * `defineDocKittyIntegrations`) are not checked either (#436): the gate reads
+ * the list from the site config next to each root (or `--astro-config <path>`),
+ * as `validate-frontmatter` does, and registers it with the shared docs walk.
+ * A site config that exists but cannot be evaluated fails the root.
  *
  * It also resolves each page's `tom_classification` (ADR-0080) against the root's
  * measures catalog: `<root>/_meta/measures.yaml` when present, else the shipped
@@ -31,7 +40,8 @@
  * (NFR-002, pinned by measures-parity.test.ts). The message is the same too,
  * except that the gate names a page from the repository root
  * (`example/docs/x.md`) and the build from the docs root (`x.md`). A malformed
- * consumer catalog is reported even when no page uses it.
+ * consumer catalog is reported even when no page uses it. An empty consumer
+ * measures catalog is a warning, printed before any problem (#439).
  *
  * It also checks the root's optional sub-processor catalog,
  * `<root>/_meta/subprocessors.yaml` (ADR-0086). This does NOT re-implement
@@ -40,8 +50,11 @@
  * the two report the same problems in the same words. Only the catalog's name in
  * a message differs: the gate names it from the repository root. A root without
  * the file adds nothing.
+ *
+ * Usage:
+ *   node src/scripts/validate-catalog.mjs [--astro-config <path>] [<root> ...]
  */
-import { readdirSync, statSync, readFileSync, existsSync, realpathSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, realpathSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { walkMarkdownPaths } from '../lib/docs-walk.mjs';
 import { pathToFileURL } from 'node:url';
@@ -49,6 +62,8 @@ import matter from 'gray-matter';
 import { buildMeasuresIndex, classificationProblems } from '../lib/measures-core.mjs';
 import { readMeasuresCatalog } from '../lib/measures-loader.mjs';
 import { checkSubprocessorCatalog } from '../lib/subprocessors-loader.mjs';
+import { readYamlCatalog } from '../lib/yaml-catalog.mjs';
+import { resolveSiteExclusions } from './site-index-names.mjs';
 
 /** The two catalog collections and the field that keys each record. */
 const CATALOG_TYPES = ['biblio', 'tool'];
@@ -64,21 +79,21 @@ function walk(dir) {
 }
 
 /**
- * Parse a top-level YAML sequence file (a catalog registry) via gray-matter's
- * YAML engine by wrapping it as a frontmatter block. Returns `[]` for a missing
- * file so a root without that catalog simply has no records (and any citation
- * into it then reports as an unresolved id — the correct, build-fatal verdict).
+ * Read a catalog registry file (a top-level YAML list) with the shared catalog
+ * reader. Returns `[]` for a missing or empty file, so a root without that
+ * catalog simply has no records (and any citation into it then reports as an
+ * unresolved id — the correct, build-fatal verdict). Throws on a file that
+ * cannot be read or is not a list.
  */
 function loadCatalogFile(path) {
   if (!existsSync(path)) return [];
-  const raw = readFileSync(path, 'utf8');
-  const parsed = matter(['---', raw, '---', ''].join('\n'));
-  const data = parsed.data;
-  if (data == null) return [];
-  if (!Array.isArray(data)) {
-    throw new Error(`catalog file must be a YAML list of records, got ${typeof data}`);
+  const read = readYamlCatalog(path);
+  if (read.problem) throw new Error(read.problem);
+  if (read.empty || read.data == null) return [];
+  if (!Array.isArray(read.data)) {
+    throw new Error(`catalog file must be a YAML list of records, got ${typeof read.data}`);
   }
-  return data;
+  return read.data;
 }
 
 /**
@@ -156,14 +171,29 @@ function resolveEntry(entry, catalog) {
  * `root`'s catalogs, and `root`'s sub-processor catalog. Returns how many
  * references, classified pages and sub-processor records it checked.
  *
+ * Pages in a folder the site excludes (ADR-0070) are not checked: the list is
+ * read from the site config next to `root` (or `options.astroConfig`).
+ *
  * @param {string} root
  * @param {string[]} problems collects every problem
+ * @param {{ warnings?: string[], astroConfig?: string, log?: (line: string) => void }} [options]
+ *   `warnings` collects advice that does not fail the gate; `log` receives the
+ *   line naming the excluded folders, when there are any
  * @returns {{ citations: number, measures: number, subprocessors: number }}
  */
-export function validateRoot(root, problems) {
+export function validateRoot(root, problems, options = {}) {
+  const { warnings = [], astroConfig, log = () => {} } = options;
+  try {
+    const { excludeSource } = resolveSiteExclusions(root, { configPath: astroConfig, tool: 'dk-validate-catalog' });
+    if (excludeSource) log(`${root}: ${excludeSource}`);
+  } catch (err) {
+    problems.push(`${root}: ${err.message}`);
+    return { citations: 0, measures: 0, subprocessors: 0 };
+  }
   const catalog = loadCatalog(root, problems);
   const measuresCatalog = readMeasuresCatalog(resolve(root));
   problems.push(...measuresCatalog.problems);
+  warnings.push(...measuresCatalog.warnings);
   const measures = buildMeasuresIndex(measuresCatalog.records);
   const subprocessorCatalog = checkSubprocessorCatalog(
     resolve(root),
@@ -214,27 +244,47 @@ export function validateRoot(root, problems) {
 
 /** CLI entry point: validate each given root (default `docs` + `example/docs`). */
 export function run(argv) {
-  const roots = argv.slice(2);
+  const args = argv.slice(2);
+  let astroConfig;
+  const roots = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--astro-config' || arg.startsWith('--astro-config=')) {
+      const value = arg === '--astro-config' ? args[++i] : arg.slice('--astro-config='.length);
+      if (!value || value.startsWith('--')) {
+        console.error('✖ --astro-config needs a value: --astro-config <path>');
+        process.exit(2);
+      }
+      astroConfig = value;
+    } else if (arg.startsWith('--')) {
+      console.error(`✖ unknown option ${arg}. Usage: validate-catalog [--astro-config <path>] [<root> ...]`);
+      process.exit(2);
+    } else {
+      roots.push(arg);
+    }
+  }
   if (roots.length === 0) roots.push('docs', 'example/docs');
 
   const problems = [];
+  const warnings = [];
   let total = 0;
   let classifiedTotal = 0;
   let subprocessorTotal = 0;
   for (const root of roots) {
-    const { citations, measures, subprocessors } = validateRoot(root, problems);
+    const { citations, measures, subprocessors } = validateRoot(root, problems, { warnings, astroConfig, log: (line) => console.log(line) });
     total += citations;
     classifiedTotal += measures;
     subprocessorTotal += subprocessors;
   }
 
+  for (const w of warnings) console.warn(`⚠ ${w}`);
   if (problems.length) {
     console.error(`✖ catalog validation failed (${problems.length} problem(s)):`);
     for (const p of problems) console.error(`    - ${p}`);
     process.exit(1);
   }
   console.log(
-    `✓ ${total} external reference(s), ${classifiedTotal} TOM classification(s) and ${subprocessorTotal} sub-processor record(s) resolve across ${roots.length} root(s): ${roots.join(', ')}.`,
+    `✓ ${total} external reference(s), ${classifiedTotal} TOM classification(s) and ${subprocessorTotal} sub-processor record(s) resolve across ${roots.length} root(s): ${roots.join(', ')}${warnings.length ? ` (${warnings.length} warning(s))` : ''}.`,
   );
 }
 

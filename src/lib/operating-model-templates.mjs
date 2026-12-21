@@ -19,7 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { stringify } from 'yaml';
 import { expectedDocType } from './vocabulary-core.mjs';
-import { loadSectionRegistry, sectionSubtypes, sectionTypes } from './vocabulary-loader.mjs';
+import { loadSectionRegistry, resolveGovernance, sectionSubtypes, sectionTypes } from './vocabulary-loader.mjs';
 import { scaffoldMeta } from '../scripts/scaffold-meta.mjs';
 
 /**
@@ -90,23 +90,41 @@ export function templateBody(record) {
  * The `type` a page at `relPath` is expected to carry on this site, derived the
  * way the frontmatter gate derives it: from the site's section registry
  * (`<docsRoot>/_meta/sections.yaml`) when there is one, else from the frozen
- * section map. `null` when the section has no type. An unreadable registry falls
- * back to the frozen map, as the gate does.
+ * section map; then through the site's vocabulary override (the charter's
+ * `types` axis, else `_meta/vocabulary.yaml`), as the gate resolves it (#450).
+ * An aliased type comes back as its replacement. `fallback` stands in when the
+ * path derives no type, and is resolved the same way.
+ *
+ * `null` when there is no type, or the type is forbidden with no replacement.
+ * An unreadable registry falls back to the frozen map, and an unreadable charter
+ * or vocabulary to no override, as the gate's lenient readers do.
  *
  * @param {string} relPath page path under the docs root, with `/` separators
  * @param {string} docsRoot
+ * @param {string} [fallback] the type when the path derives none
  * @returns {string | null}
  */
-export function siteDocType(relPath, docsRoot) {
+export function siteDocType(relPath, docsRoot, fallback) {
   let registry = null;
   try {
     registry = loadSectionRegistry(docsRoot);
   } catch {
     registry = null;
   }
-  return registry
-    ? expectedDocType(relPath, sectionTypes(registry), sectionSubtypes(registry))
-    : expectedDocType(relPath);
+  const derived =
+    (registry
+      ? expectedDocType(relPath, sectionTypes(registry), sectionSubtypes(registry))
+      : expectedDocType(relPath)) ??
+    fallback ??
+    null;
+  if (derived === null) return null;
+  let governance;
+  try {
+    governance = resolveGovernance(docsRoot, { emitDeprecation: false });
+  } catch {
+    return derived;
+  }
+  return governance.resolveType(derived).effective ?? null;
 }
 
 /**
@@ -116,7 +134,7 @@ export function siteDocType(relPath, docsRoot) {
  * The `type` is the explicit one, else the one the record's path derives from
  * the frozen section map (`Runbook` under `operations/runbooks/`), else the
  * record's default. A caller writing into a site should pass
- * `siteDocType(path, docsRoot) ?? record.defaultType`, so the page follows the
+ * `siteDocType(path, docsRoot, record.defaultType)`, so the page follows the
  * site's section registry, as the stub tools do. A Role page gets
  * non-empty `role` and `responsibilities` placeholders, so it passes the gate
  * (ADR-0085) while it is a draft.

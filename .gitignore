@@ -132,6 +132,8 @@ example/.dk-test-tom-annex-bare/
 # Excluded-folders fixture site (ADR-0070, transient) —
 # src/tests/exclude-folders-build.test.ts builds it, then removes it.
 example/.dk-test-exclude-folders/
+# operating-model-preset-build.test.ts (#451) fixture site.
+example/.dk-test-om-preset/
 
 # Legacy .html redirects fixture site (ADR-0071, transient) —
 # src/tests/legacy-html-redirects-build.test.ts builds it, then removes it.
