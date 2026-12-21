@@ -286,16 +286,15 @@ function indexLinks(site: URL | undefined, indexPath: string, declared: Declared
     // ADR-0086: served only when the site has a sub-processor catalog.
     ...(declared.subprocessors ? { subprocessors: { href: absolute(site, '/api/subprocessors.json') } } : {}),
     ...(declared.subprocessorFeed ? { subprocessorFeed: { href: absolute(site, '/subprocessors.xml') } } : {}),
-    // FR-009: the opt-in MCP wiring pointer. #307: the package is not
-    // published (#408), so `href` points at the build-from-source steps
-    // rather than an `npm:` name nothing can install, and `title` says so.
-    // `usage` is the launch line once built; no `npx`/registry form until
-    // the package ships.
+    // FR-009: the opt-in MCP wiring pointer. #408: `title` names the package
+    // GitHub Packages serves; `href` keeps the build-from-source steps (an
+    // anchor earlier sites baked in), which need no registry token. `usage` is
+    // the launch line of the installed bin.
     ...(declared.mcp
       ? {
           mcp: {
             href: MCP_BUILD_FROM_SOURCE_URL,
-            title: 'Doc-Kitty MCP server (not published yet: build it from source, see href)',
+            title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: see href)',
             usage: mcpLaunchUsage(site),
           },
         }

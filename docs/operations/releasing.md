@@ -108,7 +108,10 @@ setup guide.
   runs after a publish and on a rehearsal. A read that shows a different
   visibility from this table fails the job, and so does a missing token or an
   HTTP 404 (the package exists after a publish, so a 404 means it is invisible to
-  the token). The run's `GITHUB_TOKEN` can read this endpoint: the 2026-12-12
+  the token). One exception: on a rehearsal, which publishes nothing, a 404 for a
+  package not published yet (`FIRST_PUBLISH_PENDING` in the script) is a
+  warning, "not verified". Remove the package from that list once its first
+  release is out. The run's `GITHUB_TOKEN` can read this endpoint: the 2026-12-12
   [rehearsal](https://github.com/open-kitty/doc-kitty/actions/runs/48987572371)
   logged `@spec-kitty/doc-toolkit is public, as recorded.`, although GitHub
   documents the endpoint for classic tokens only. If the token is ever refused
@@ -197,7 +200,8 @@ setup guide.
   server's publish then fails, that toolkit version is out and cannot be
   republished, so a re-run of the tag fails on it. Publish the verified MCP
   tarball from the run's `npm-tarball` artifact by hand
-  (`npm publish ./open-kitty-doc-kitty-mcp-<version>.tgz`, with a token that has
+  (`npm publish ./open-kitty-doc-kitty-mcp-<version>.tgz --tag <dist-tag>`, with
+  `latest`, or `next` for a version with a `-`, and a token that has
   `write:packages`), or release the next patch for both.
 - **Published by mistake.** A published version number cannot be reused. Delete
   the bad version from the repository's Packages page and release the next patch

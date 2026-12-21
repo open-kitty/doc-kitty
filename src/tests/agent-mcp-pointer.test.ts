@@ -3,10 +3,9 @@
  * the machine index carries `_links.mcp` and llms.txt gains its one-line
  * mention; the default (`mcp` unset or false) emits neither, byte-compatibly.
  *
- * #307: `@open-kitty/doc-kitty-mcp` is not published (publishing is #408), so
- * neither surface may present it as installable. The `href` points at the
- * build-from-source instructions, not an `npm:` name, and both the title and
- * the llms.txt line say plainly that the server must be built from source.
+ * #307/#408: both surfaces name `@open-kitty/doc-kitty-mcp` on GitHub Packages
+ * and keep the build-from-source link (a stable anchor), never an `npm:` URL
+ * form: the registry needs a token, so the link stays the no-token path.
  * Route-level unit tests with a mocked collection — the example site itself
  * ships with the knob OFF.
  */
@@ -71,7 +70,7 @@ describe('links.mcp (FR-009)', () => {
     const index = await getIndex({ mcp: true });
     expect(index._links.mcp).toEqual({
       href: BUILD_FROM_SOURCE,
-      title: 'Doc-Kitty MCP server (not published yet: build it from source, see href)',
+      title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: see href)',
       usage: 'doc-kitty-mcp --site https://docs.example/docs',
     });
 
@@ -79,8 +78,8 @@ describe('links.mcp (FR-009)', () => {
     expect(llms).not.toContain('npm:');
     const mcpLines = llms.split('\n').filter((line) => line.startsWith('MCP server'));
     expect(mcpLines).toEqual([
-      'MCP server (not published yet, build it from source: ' + BUILD_FROM_SOURCE + '): ' +
-        'once built, doc-kitty-mcp --site https://docs.example/docs serves the machine index ' +
+      'MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: ' + BUILD_FROM_SOURCE + '): ' +
+        'once installed, doc-kitty-mcp --site https://docs.example/docs serves the machine index ' +
         '(https://docs.example/docs/api/index.json) to MCP clients',
     ]);
   });
