@@ -251,6 +251,20 @@ describe('consumption packaging-gap self-test (C-2/C-4, INV-15) — two-arm', ()
     );
     expect(readFileSync(path.join(dist, 'okf', 'index.md'), 'utf8')).toContain('okf_version: "0.2"');
     expect(checkOkfBundle(path.join(dist, 'okf'))).toEqual([]);
+    // #479: the toolkit adds no `[WARN] [content]` line to a consumer build.
+    // The two Starlight emits itself are allowed, by name: its read of the
+    // optional `i18n` collection, and its 404 page's lookup of a `404` entry a
+    // site without its own 404 page lacks (consumer-setup.md, "Build warnings";
+    // a supported 404 page is #523).
+    const STARLIGHT_OWN = [
+      'The collection "i18n" does not exist or is empty.',
+      'Entry docs → 404 was not found.',
+    ];
+    const contentWarnings = build.output
+      .split(/\r?\n|(?=\d\d:\d\d:\d\d \[WARN\])/)
+      .filter((line) => line.includes('[WARN] [content]'))
+      .filter((line) => !STARLIGHT_OWN.some((own) => line.includes(own)));
+    expect(contentWarnings).toEqual([]);
   }, 600_000);
 
   it('T022 (ARM 2 — fail-closed): removing the derived module FAILS the build, naming the specifier', () => {

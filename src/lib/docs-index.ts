@@ -19,7 +19,7 @@ import type {
   IndexBasenameOption,
   ToolRecord,
 } from './metadata.js';
-import { buildCatalog } from './catalog.js';
+import { buildCatalog, citedCatalogs } from './catalog.js';
 import { resolveClassification, type MeasureNature, type MeasureRecord } from './measures-core.mjs';
 import {
   resolveCitation,
@@ -79,11 +79,17 @@ export async function collectDocEntries(
 /**
  * Load the citation catalog (`bibliography` + `tools` collections) the External-references
  * block resolves against. Same structural-cast posture as {@link collectDocEntries}.
+ * Only the collections the given pages cite are read (#479), so a site without
+ * a `bibliography` or `tools` collection gets no Astro warning.
  */
-export async function collectCitationCatalog(): Promise<CitationCatalog> {
+export async function collectCitationCatalog(entries: readonly DocEntry[]): Promise<CitationCatalog> {
+  const cited = citedCatalogs(entries.flatMap((entry) => entry.data.external_references ?? []));
   const records = async <T>(name: 'bibliography' | 'tools'): Promise<T[]> =>
     ((await getCollection(name)) as ReadonlyArray<{ data: unknown }>).map((e) => e.data as T);
-  return buildCatalog(await records<BibliographyRecord>('bibliography'), await records<ToolRecord>('tools'));
+  return buildCatalog(
+    cited.bibliography ? await records<BibliographyRecord>('bibliography') : [],
+    cited.tools ? await records<ToolRecord>('tools') : [],
+  );
 }
 
 /**

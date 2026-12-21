@@ -24,7 +24,7 @@ import { getCollection } from 'astro:content';
 import type { Props as StarlightRoute } from '@astrojs/starlight/props';
 import ReferenceItem from '../../themes/spec-kitty/components/molecules/ReferenceItem.astro';
 import MetadataBlock from './MetadataBlock.astro';
-import { buildCatalog } from '../../lib/catalog.js';
+import { buildCatalog, citedCatalogs } from '../../lib/catalog.js';
 import {
   resolveCitation,
   type DocKittyFrontmatter,
@@ -47,9 +47,12 @@ const refs = data.external_references ?? [];
 
 let rows: ReferenceRow[] = [];
 if (refs.length > 0) {
+  // Only the catalogs the page cites are read (#479): a site without them
+  // gets no "collection does not exist" warning for inline references.
+  const cited = citedCatalogs(refs);
   const catalog = buildCatalog(
-    (await getCollection('bibliography')).map((e) => e.data as BibliographyRecord),
-    (await getCollection('tools')).map((e) => e.data as ToolRecord),
+    cited.bibliography ? (await getCollection('bibliography')).map((e) => e.data as BibliographyRecord) : [],
+    cited.tools ? (await getCollection('tools')).map((e) => e.data as ToolRecord) : [],
   );
 
   rows = refs.map((ref) => {
