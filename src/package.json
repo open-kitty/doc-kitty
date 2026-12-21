@@ -91,7 +91,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:packs-corpus": "DK_PACKS_CORPUS=1 vitest run --project packs-corpus",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node tests/tsc-ratchet/ratchet.mjs",
     "lint": "tsc --noEmit"
   },
   "peerDependencies": {
