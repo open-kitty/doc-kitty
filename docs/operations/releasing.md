@@ -195,10 +195,16 @@ setup guide.
    created for the tag: titled "DocKitty <version>", with the CHANGELOG
    section as its notes, marked latest only when it is the newest stable
    version. The job runs only after a successful publish; a rehearsal prints
-   what it would create (the "GitHub Release rehearsal" step) and creates
-   nothing. If the job failed, create the release by hand with the same
-   title and notes (`node .github/scripts/github-release.mjs --version
-   <version>` writes them to `release-notes.md`).
+   what it would create (the "GitHub Release plan" step, which also runs
+   before a tag's publish) and creates nothing. If the job failed, create the
+   release by hand with the same title, notes and latest flag:
+   `node .github/scripts/github-release.mjs --version <version>` writes the
+   notes to `release-notes.md` and prints `latest: …` and `prerelease: …`;
+   then run `gh release create v<version> --verify-tag --title "DocKitty
+   <version>" --notes-file release-notes.md --latest=<the printed value>`,
+   adding `--prerelease` for a version with a `-`. Do not leave `--latest`
+   out: GitHub would otherwise mark an older backfilled version latest. A
+   re-run of the job after that finds the release and stops green.
 9. **Check the visibility.** Read the `visibility` job of the release run. If it
    read the value, it passed. If it warned that the visibility was not verified,
    do the [manual check](#how-it-is-checked) and record the date. This applies to

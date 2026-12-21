@@ -64,7 +64,10 @@ test('release.yml creates the Release only after a publish, with contents: write
   assert.match(job, /needs\.publish\.result == 'success'/);
   assert.match(job, /contents: write/);
   assert.match(job, /gh release create/);
+  assert.match(job, /gh release view "\$TAG"[^\n]*\n[^\n]*exit 0|already exists/, 'a re-run after a manual release stops green');
   assert.match(yml, /github-release\.mjs --version "\$VERSION" --dry-run/);
+  const plan = yml.slice(yml.indexOf('GitHub Release plan'), yml.indexOf('Upload the verified tarballs'));
+  assert.doesNotMatch(plan, /if: github\.event_name/, 'the plan runs before a tag publish too');
 });
 
 test('the real CHANGELOG has notes for every tagged 0.8+ release it records', () => {
