@@ -82,6 +82,11 @@ describe('the install guide: docs/guides/consumer-setup.md', () => {
     for (const [, version] of guide.matchAll(/@open-kitty\/doc-toolkit@(\d+\.\d+\.\d+)/g)) {
       expect(version).toBe(toolkit.version);
     }
+    // #408: the MCP server ships at the toolkit's version, so a pinned install
+    // of it in the guide moves with each release too.
+    for (const [, version] of guide.matchAll(/@open-kitty\/doc-kitty-mcp@(\d+\.\d+\.\d+)/g)) {
+      expect(version).toBe(toolkit.version);
+    }
   });
 
   it('names every required peer with its own declared range', () => {

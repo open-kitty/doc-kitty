@@ -24,9 +24,9 @@ VS Code, opencode...).
 
 ## Install from GitHub Packages
 
-From the release that ships it (with `@open-kitty/doc-toolkit`, #408), the
-server is published to the GitHub Packages npm registry as
-`@open-kitty/doc-kitty-mcp`. The package is public, but GitHub Packages never
+From 0.9.0 (#408), the server is published to the GitHub Packages npm
+registry as `@open-kitty/doc-kitty-mcp`, with `@open-kitty/doc-toolkit` and at
+the same version. The package is public, but GitHub Packages never
 serves a package anonymously: map the scope in your project's `.npmrc`
 (`@open-kitty:registry=https://npm.pkg.github.com`) and put a token with
 `read:packages` in your user-level `~/.npmrc`, as the
@@ -87,22 +87,22 @@ build-time baked origin (override with `--link-base <uri>`).
 Pass `links: { mcp: true }` to `agentIndexRoute` (and to `llmsTxtRoute` for
 the human-facing line). It is opt-in and defaults to off.
 
-Because the server is not published yet, neither surface claims it can be
-installed. Both send the reader to [Build from source](#build-from-source)
-first:
+Both surfaces name the package, `@open-kitty/doc-kitty-mcp` on GitHub
+Packages, and link [Build from source](#build-from-source), which needs no
+registry token:
 
 - `/api/index.json` carries `_links.mcp` with `href` set to this page's
-  build-from-source section, a `title` that says the server is not published
-  yet, and `usage` set to the launch line for your site
+  build-from-source section, a `title` that names the package on GitHub
+  Packages, and `usage` set to the launch line for your site
   (`doc-kitty-mcp --site <your site URL>`), which works once the server is
-  built.
-- `llms.txt` gains one line: `MCP server (not published yet, build it from
-  source: <link>): once built, doc-kitty-mcp --site <your site URL> serves the
-  machine index (...) to MCP clients`.
+  installed.
+- `llms.txt` gains one line: `MCP server (@open-kitty/doc-kitty-mcp on GitHub
+  Packages, or build it from source: <link>): once installed, doc-kitty-mcp
+  --site <your site URL> serves the machine index (...) to MCP clients`.
 
-With `mcp` unset or `false`, neither surface mentions the server. When the
-package is published ([#408](https://github.com/open-kitty/doc-kitty/issues/408)),
-the pointer moves to the registry form.
+With `mcp` unset or `false`, neither surface mentions the server. Sites built
+with a toolkit before 0.9.0 still say "not published yet"; rebuilding with
+0.9.0 or later updates the pointer.
 
 ## What you get
 

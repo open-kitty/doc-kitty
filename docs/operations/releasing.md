@@ -138,7 +138,8 @@ setup guide.
    value in `mcp/package.json`; the workflow fails if they differ. Under `0.x`, use
    the minor number for breaking changes and the patch number for everything else.
    The version also appears in places that CI checks against it. Update the
-   `pnpm add @open-kitty/doc-toolkit@<version>` lines in
+   `pnpm add @open-kitty/doc-toolkit@<version>` lines and the
+   `@open-kitty/doc-kitty-mcp@<version>` install line in
    `docs/guides/consumer-setup.md` (the only install guide), and the
    version in the shipped skills, `src/skills/*/SKILL.md`, in two places: each
    tag-pinned link (`https://github.com/open-kitty/doc-kitty/blob/v<version>/…`)
