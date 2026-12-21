@@ -3,6 +3,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { restoreInternalEnv } from './helpers/restore-internal-env';
 import type { DocKittyTheme } from '../lib/theme.js';
+import type { StarlightUserConfig } from '@astrojs/starlight/types';
 import { PINNED_INTEGRATION_ORDER } from './helpers/integration-names.js';
 
 /**
@@ -535,7 +536,8 @@ describe('Starlight markdown options (#144: B5 processedDirs, B7 headingLinks)',
 // `starlight` escape hatch is spread over them. The two lists are now merged:
 // the toolkit's entries first, the consumer's after, an exact duplicate once.
 describe('Starlight head entries (#295: merged, not replaced)', () => {
-  type HeadEntry = { tag: string; attrs?: Record<string, unknown>; content?: string };
+  // Starlight's own head entry type, so a test entry is typed as a consumer's is.
+  type HeadEntry = NonNullable<StarlightUserConfig['head']>[number];
   const headOf = (integrations: unknown[]) => {
     const entry = integrations.find(
       (i): i is { __starlightConfig: { head?: HeadEntry[] } } =>
