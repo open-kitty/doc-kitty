@@ -146,10 +146,11 @@ jobs:
           for pkg in doc-toolkit doc-kitty-mcp; do
             npm publish "$RUNNER_TEMP/release/open-kitty-$pkg-$VERSION.tgz" --dry-run --access public --tag "$DIST_TAG"
           done
-      # Rehearses the GitHub Release the `github-release` job creates after a
-      # real publish: the same script, notes and latest decision, created nowhere.
-      - name: GitHub Release rehearsal (dry run, creates nothing)
-        if: github.event_name != 'push'
+      # Plans the GitHub Release the `github-release` job creates after a real
+      # publish: the same script, notes and latest decision, created nowhere.
+      # Runs on a tag push too, so a missing or empty CHANGELOG section fails
+      # here, before anything is published.
+      - name: GitHub Release plan (dry run, creates nothing)
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: node .github/scripts/github-release.mjs --version "$VERSION" --dry-run --notes-file "$RUNNER_TEMP/release-notes.md"
@@ -263,6 +264,12 @@ jobs:
           LATEST: ${{ steps.plan.outputs.latest }}
           PRERELEASE: ${{ steps.plan.outputs.prerelease }}
         run: |
+          # A re-run after the release was made by hand (the runbook's fallback)
+          # finds it and stops green instead of failing on "already exists".
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::GitHub Release $TAG already exists; nothing to create."
+            exit 0
+          fi
           args=(--verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md" --latest="$LATEST")
           if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
           gh release create "$TAG" "${args[@]}" --repo "$GITHUB_REPOSITORY"
