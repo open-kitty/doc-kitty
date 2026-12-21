@@ -16,7 +16,7 @@
     "preview": "pnpm --filter example preview",
     "preview:site": "pnpm --filter site preview",
     "test": "pnpm --filter @open-kitty/doc-toolkit --filter @spec-kitty/doc-kitty-mcp test",
-    "typecheck": "pnpm --filter example typecheck && pnpm --filter @spec-kitty/doc-kitty-mcp typecheck",
+    "typecheck": "pnpm --filter example typecheck && pnpm --filter @spec-kitty/doc-kitty-mcp typecheck && pnpm --filter @open-kitty/doc-toolkit typecheck",
     "lint": "eslint src && pnpm --filter @spec-kitty/doc-kitty-mcp lint",
     "validate": "pnpm --filter example run validate",
     "validate:docs": "node src/scripts/validate-frontmatter.mjs docs --exclude docs/changelog/unreleased && pnpm validate:docs-published",
