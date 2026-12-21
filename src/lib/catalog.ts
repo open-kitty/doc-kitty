@@ -14,6 +14,7 @@
  */
 import {
   resolveCitation,
+  type ExternalReference,
   type BibliographyRecord,
   type ToolRecord,
   type CitationCatalog,
@@ -60,6 +61,24 @@ export function buildCatalog(
     bibliography: indexById(bibliography, 'bibliography'),
     tools: indexById(tools, 'tool'),
   };
+}
+
+/**
+ * Which catalogs a page's `external_references` cite (#479). Inline references
+ * need neither, so a page that has only those reads no collection, and a site
+ * without a `bibliography` or `tools` collection gets no Astro warning. A
+ * reference of an unknown type marks both, so resolving it still fails the
+ * build with `resolveCitation`'s own error.
+ */
+export function citedCatalogs(refs: readonly ExternalReference[]): { bibliography: boolean; tools: boolean } {
+  const cited = { bibliography: false, tools: false };
+  for (const ref of refs) {
+    if ('url' in ref) continue;
+    if (ref.type === 'biblio') cited.bibliography = true;
+    else if (ref.type === 'tool') cited.tools = true;
+    else return { bibliography: true, tools: true };
+  }
+  return cited;
 }
 
 /** Current schema version of the `/api/bibliography.json` projection. */

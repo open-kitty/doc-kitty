@@ -50,7 +50,7 @@ const memo = new Map<string, Promise<SiteGraph>>();
 
 async function build({ docsDir, indexBasename }: SiteGraphOptions): Promise<SiteGraph> {
   const entries = await collectDocEntries();
-  const catalog = await collectCitationCatalog();
+  const catalog = await collectCitationCatalog(entries);
   const docsRoot = path.resolve(process.cwd(), docsDir);
   const { index, records, source, isDefault } = loadMeasuresCatalog(docsRoot);
   // The same walk the loader and the draft rule use, so ids and routes agree with both.

@@ -51,7 +51,7 @@ import { buildDocsIndex, collectDocEntries } from '../../lib/docs-index.js';
 import ReferenceItem from '../../themes/spec-kitty/components/molecules/ReferenceItem.astro';
 import RelatedCard from '../../themes/spec-kitty/components/molecules/RelatedCard.astro';
 import MetadataBlock from './MetadataBlock.astro';
-import { buildCatalog } from '../../lib/catalog.js';
+import { buildCatalog, citedCatalogs } from '../../lib/catalog.js';
 import {
   resolveCitation,
   resolveRelated,
@@ -145,9 +145,12 @@ const data = route.entry.data as unknown as DocKittyFrontmatter & {
 const refs = data.external_references ?? [];
 let referenceRows: ReferenceRow[] = [];
 if (refs.length > 0) {
+  // Only the catalogs the page cites are read (#479): a site without them
+  // gets no "collection does not exist" warning for inline references.
+  const cited = citedCatalogs(refs);
   const catalog = buildCatalog(
-    (await getCollection('bibliography')).map((e) => e.data as BibliographyRecord),
-    (await getCollection('tools')).map((e) => e.data as ToolRecord),
+    cited.bibliography ? (await getCollection('bibliography')).map((e) => e.data as BibliographyRecord) : [],
+    cited.tools ? (await getCollection('tools')).map((e) => e.data as ToolRecord) : [],
   );
 
   referenceRows = refs.map((ref) => {

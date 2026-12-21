@@ -5,8 +5,11 @@
  *
  * The entry comes from the collection, not from the route. Starlight gives a 404 or a
  * `StarlightPage` (OpenAPI) route a made-up entry whose `filePath` looks like a real
- * file, so the collection is the only way to tell them from a page.
+ * file, so the collection is the only way to tell them from a page. An entry
+ * whose file does not exist is one of those, and is not looked up, so Astro
+ * does not warn (#479).
  */
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { getEntry } from 'astro:content';
@@ -23,9 +26,23 @@ export interface CurrentPageLinks {
   head: HeadAlternate[];
 }
 
-export async function currentPageLinks(routeEntry: { id: string }): Promise<CurrentPageLinks> {
+/**
+ * True for an entry Starlight makes up rather than takes from the collection:
+ * its 404 page when the site has none, and each `StarlightPage` route (print,
+ * paged hub, OpenAPI pages). Starlight points such an entry at a file under
+ * its content folder that does not exist. Looking it up in the collection makes
+ * Astro warn "Entry docs → <id> was not found", twice per page (#479). An entry
+ * without a `filePath` is looked up as before.
+ */
+function isMadeUpEntry(routeEntry: { filePath?: string }): boolean {
+  return routeEntry.filePath !== undefined && !existsSync(path.resolve(process.cwd(), routeEntry.filePath));
+}
+
+export async function currentPageLinks(routeEntry: { id: string; filePath?: string }): Promise<CurrentPageLinks> {
   // A route's entry has `''` for the root, whose collection id is `index`.
-  const entry = (await getEntry('docs', routeEntry.id || ROOT_ENTRY_ID)) as unknown as PageEntry | undefined;
+  const entry = isMadeUpEntry(routeEntry)
+    ? undefined
+    : ((await getEntry('docs', routeEntry.id || ROOT_ENTRY_ID)) as unknown as PageEntry | undefined);
   const surfaces = servedSurfaces();
   const options = chromeOptions();
   const base = import.meta.env.BASE_URL;
