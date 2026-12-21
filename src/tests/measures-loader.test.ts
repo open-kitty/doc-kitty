@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -95,7 +95,60 @@ describe('consumer catalog parsing', () => {
   it('rejects a second YAML document instead of dropping its records', () => {
     const { problems } = readMeasuresCatalog(rootWith(`${RECORD}---\n${RECORD.replace('a-b', 'c-d')}`));
     expect(problems).toHaveLength(1);
-    expect(problems[0]).toMatch(/cannot be parsed/);
+    expect(problems[0]).toMatch(/^\[dk-measures\] .*_meta\/measures\.yaml: holds more than one YAML document/);
+  });
+
+  // #438: a frontmatter-style file (closed with `---`) is named in author
+  // language, with the line, not the library's parseAllDocuments() hint.
+  it('names a frontmatter-style catalog in author language, with the line (#438)', () => {
+    const { problems } = readMeasuresCatalog(rootWith(`---\n${RECORD}---\n`));
+    const lines = RECORD.split('\n').length - 1;
+    expect(problems).toEqual([
+      expect.stringMatching(
+        new RegExp(`^\\[dk-measures\\] .*measures\\.yaml: holds more than one YAML document \\(a second one starts at line ${lines + 2}\\)\\. .*remove the \`---\` at line ${lines + 2}`),
+      ),
+    ]);
+    expect(problems.join('\n')).not.toMatch(/parseAllDocuments/);
+  });
+
+  it('the build fails with the same message (#438)', () => {
+    expect(() => loadMeasuresCatalog(rootWith(`---\n${RECORD}---\n`))).toThrow(/holds more than one YAML document/);
+  });
+});
+
+// #439: a consumer file replaces the default wholesale, so an empty one is worth a word.
+describe('an empty consumer catalog', () => {
+  for (const [name, text] of [
+    ['empty', ''],
+    ['`---` only', '---\n'],
+    ['comment only', '# measures to come\n'],
+  ] as const) {
+    it(`warns that it replaces the default with nothing (${name})`, () => {
+      const read = readMeasuresCatalog(rootWith(text));
+      expect(read.problems).toEqual([]);
+      expect(read.records).toEqual([]);
+      expect(read.warnings).toEqual([
+        expect.stringMatching(/^\[dk-measures\] .*measures\.yaml: has no records\. A consumer catalog replaces the shipped default catalog/),
+      ]);
+    });
+  }
+
+  it('the build logs the warning once per version of the file', () => {
+    const root = rootWith('');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      loadMeasuresCatalog(root);
+      loadMeasuresCatalog(root);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]![0]).toMatch(/^warning: \[dk-measures\] .*has no records/);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('a non-empty consumer catalog and the default warn nothing (positive control)', () => {
+    expect(readMeasuresCatalog(rootWith(RECORD)).warnings).toEqual([]);
+    expect(readMeasuresCatalog(fixture('no-catalog')).warnings).toEqual([]);
   });
 
   it('reads a file with a UTF-8 byte order mark', () => {

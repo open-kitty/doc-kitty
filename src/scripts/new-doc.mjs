@@ -33,7 +33,7 @@
  *   node scripts/new-doc.mjs --template role operating-model/roles/dpo --title "Data Protection Officer"
  */
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join, sep } from 'node:path';
+import { basename, dirname, join, sep } from 'node:path';
 // Single source of truth (#49 IC-02/NFR-001): the section→type derivation lives
 // in `vocabulary-core.mjs`. This bare-Node scaffolder imports it (the core is
 // fs-free `.mjs`, so it resolves under plain `node`) instead of carrying its own
@@ -44,20 +44,8 @@ import { expectedDocType } from '../lib/vocabulary-core.mjs';
 import { scaffoldMeta } from './scaffold-meta.mjs';
 import { announceIndexNames, resolveSiteIndexBasenames } from './site-index-names.mjs';
 import { TEMPLATE_IDS, renderTemplatePage, siteDocType, templateById } from '../lib/operating-model-templates.mjs';
-
-function parseArgs(argv) {
-  const args = { _: [], flags: {} };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a.startsWith('--')) {
-      const key = a.slice(2);
-      const next = argv[i + 1];
-      if (next && !next.startsWith('--')) { args.flags[key] = next; i++; }
-      else args.flags[key] = true;
-    } else args._.push(a);
-  }
-  return args;
-}
+import { StubArgError, parseStubArgs } from './stub-args.mjs';
+import { yamlValue } from './scaffold-meta.mjs';
 
 /**
  * A sensible `kind` placeholder for a new page (ADR-0009 vocabulary). A section
@@ -76,14 +64,27 @@ function expectedKind(relPath, isSection) {
   }
 }
 
-const { _: positional, flags } = parseArgs(process.argv.slice(2));
-const slug = positional[0];
-
 /** An argument error: say why, write nothing, exit 2. */
 function argumentError(message) {
   console.error(`✖ ${message}`);
   process.exit(2);
 }
+
+// One parser for both stub tools (#450): `--flag value` and `--flag=value` are
+// the same, an unknown flag or an empty value exits 2, and `--section` never
+// takes the next argument as its value.
+let parsed;
+try {
+  parsed = parseStubArgs(process.argv.slice(2), {
+    values: ['title', 'type', 'kind', 'base', 'template', 'index-basename', 'astro-config'],
+    booleans: ['section'],
+  });
+} catch (err) {
+  if (!(err instanceof StubArgError)) throw err;
+  argumentError(err.message);
+}
+const { positional, flags } = parsed;
+const slug = positional[0];
 
 // A title is one frontmatter line and the page's `# ` heading; a control
 // character (a newline, a tab, or a C1 control such as U+0085, which YAML also
@@ -95,7 +96,6 @@ if (typeof flags.title === 'string' && CONTROL_CHARACTERS.test(flags.title)) {
 
 // Guards shared by plain and template mode: nothing is written on a bad call.
 if (positional.length > 1) argumentError(`expected one slug, got ${positional.length}: ${positional.join(' ')}`);
-if (flags.title === true) argumentError('--title needs a value');
 if (slug !== undefined && slug.split(/[\\/]/).includes('..')) {
   argumentError(`the slug must not contain a ".." segment: ${slug}`);
 }
@@ -113,21 +113,20 @@ else writePlainStub();
 function writeTemplatePage() {
   if (flags.kind !== undefined) argumentError('--template fixes the kind; do not combine --template with --kind');
   if (flags.section !== undefined) argumentError('--template writes a page, not a section index; do not combine --template with --section');
-  for (const flag of ['base', 'type']) {
-    if (flags[flag] === true) argumentError(`--${flag} needs a value`);
-  }
   const id = typeof flags.template === 'string' ? flags.template : '';
   const record = templateById(id);
   if (!record) argumentError(`unknown template "${id}". Known templates: ${TEMPLATE_IDS.join(', ')}`);
 
   const base = flags.base ?? 'docs';
   const relPath = `${slug ?? record.path}.md`;
+  // A section index is a Hub: a template of another kind must not take its name (#450).
+  if (record.kind !== 'Hub') refuseIndexName(relPath, base, record.kind, 'pass a slug with another file name');
   const target = join(base, relPath);
   if (existsSync(target)) {
     console.error(`✖ refusing to overwrite existing file: ${target}`);
     process.exit(1);
   }
-  const type = flags.type ?? siteDocType(relPath.split(sep).join('/'), base) ?? record.defaultType;
+  const type = flags.type ?? siteDocType(relPath.split(sep).join('/'), base, record.defaultType) ?? record.defaultType;
   const page = renderTemplatePage(record, {
     title: typeof flags.title === 'string' ? flags.title : undefined,
     type,
@@ -155,10 +154,7 @@ function writePlainStub() {
   const indexFlag = typeof flags['index-basename'] === 'string' ? flags['index-basename'] : undefined;
   const indexBasename = (() => {
     try {
-      const configPath = typeof flags['astro-config'] === 'string' ? flags['astro-config'] : undefined;
-      const resolved = resolveSiteIndexBasenames(base, { tool: 'new-doc', configPath });
-      announceIndexNames(resolved);
-      const { names, fromConfig } = resolved;
+      const { names, fromConfig } = siteIndexNames(base, true);
       if (indexFlag === undefined) return names[0];
       if (!fromConfig) return indexFlag;
       const match = names.find((n) => n.toLowerCase() === indexFlag.toLowerCase());
@@ -178,6 +174,8 @@ function writePlainStub() {
   const target = join(base, relPath);
   const type = flags.type ?? expectedDocType(relPath.split(sep).join('/'));
   const kind = flags.kind ?? expectedKind(relPath, Boolean(flags.section));
+  // A page named like a section index is one: only a Hub may take the name (#450).
+  if (kind !== 'Hub') refuseIndexName(relPath, base, kind, `use \`${slug.split('/').slice(0, -1).join('/') || '.'} --section\` to write the section index`);
 
   if (existsSync(target)) {
     console.error(`✖ refusing to overwrite existing file: ${target}`);
@@ -185,12 +183,13 @@ function writePlainStub() {
   }
 
   const meta = scaffoldMeta();
-  const extraLines = (flags.section ? 'okf_version: "0.2"\n' : '') + (type ? `type: ${type}\n` : '');
+  // Values a person typed are quoted when YAML would misread them (#480).
+  const extraLines = (flags.section ? 'okf_version: "0.2"\n' : '') + (type ? `type: ${yamlValue(type)}\n` : '');
   const frontmatter = `---
-title: ${title}
+title: ${yamlValue(title)}
 description: TODO one sentence describing what this document contains.
 doc_status: draft
-${extraLines}kind: ${kind}
+${extraLines}kind: ${yamlValue(kind)}
 ${meta}
 ---
 
@@ -202,4 +201,43 @@ TODO write this page.
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, frontmatter, 'utf8');
   console.log(`✓ created ${target}${type ? ` (type: ${type}, kind: ${kind})` : ` (kind: ${kind})`}`);
+}
+
+/**
+ * The site's index names for `base` (the config's, else `--index-basename`,
+ * else README). Exits 2 when the config cannot be read.
+ *
+ * @param {string} base
+ * @param {boolean} [announce] print where the names came from
+ * @returns {{ names: string[], fromConfig: boolean }}
+ */
+function siteIndexNames(base, announce = false) {
+  try {
+    const configPath = typeof flags['astro-config'] === 'string' ? flags['astro-config'] : undefined;
+    const resolved = resolveSiteIndexBasenames(base, { tool: 'new-doc', configPath });
+    if (announce) announceIndexNames(resolved);
+    if (!resolved.fromConfig && typeof flags['index-basename'] === 'string') {
+      return { names: [flags['index-basename'], ...resolved.names], fromConfig: false };
+    }
+    return resolved;
+  } catch (err) {
+    console.error(`✖ ${err.message}`);
+    process.exit(2);
+  }
+}
+
+/**
+ * Refuse to write a page of `kind` (not a Hub) under a section-index file name:
+ * the site's index names, matched without regard to case.
+ *
+ * @param {string} relPath
+ * @param {string} base
+ * @param {string} kind
+ * @param {string} fix
+ */
+function refuseIndexName(relPath, base, kind, fix) {
+  const stem = basename(relPath, '.md').toLowerCase();
+  const { names } = siteIndexNames(base);
+  if (!names.some((n) => n.toLowerCase() === stem)) return;
+  argumentError(`${relPath} is a section index file name, and a section index is a Hub, not a ${kind} page; ${fix}`);
 }

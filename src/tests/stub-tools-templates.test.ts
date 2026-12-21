@@ -39,8 +39,10 @@ function fm(path: string): Record<string, unknown> {
   return { ...(matter(readFileSync(path, 'utf8')).data as Record<string, unknown>) };
 }
 
-/** The 13 files the preset writes: the section index plus the 12 templates. */
-const PRESET_FILES = ['operating-model/README.md', ...OPERATING_MODEL_TEMPLATES.map((t) => `${t.path}.md`)].sort();
+/** The section indexes the preset writes: its own, and one per other folder its pages go into (#451). */
+const PRESET_INDEXES = ['operating-model/README.md', 'operating-model/roles/README.md', 'operations/README.md', 'operations/runbooks/README.md'];
+/** The 16 files the preset writes: the 4 section indexes plus the 12 templates. */
+const PRESET_FILES = [...PRESET_INDEXES, ...OPERATING_MODEL_TEMPLATES.map((t) => `${t.path}.md`)].sort();
 
 let root: string;
 let docs: string;
@@ -55,7 +57,10 @@ describe('runs without --template or --preset are unchanged (FR-014)', () => {
   // this mission's changes: paths sorted, each file masked for its clock lines
   // and the toolkit version. When the default scaffold output changes on
   // purpose, regenerate this digest in the same change and say why.
-  const PINNED = { files: 53, sha256: '3a0816c98bf398688cc7ba84687e2ccd419c160b947a5b5d52a3c0cad9338686' };
+  // #451: the default tree's `operations/runbooks/incident.md` is now
+  // `incident-response.md`, the preset's incident runbook, so the two never
+  // write two incident runbooks side by side. Nothing else changed.
+  const PINNED = { files: 53, sha256: '79bf4edae5cf345ec1062e46cf7b562f8b333593263909270b4ad8b763df37af' };
   const mask = (s: string) =>
     s
       .replace(/^updated: .*$/gm, 'updated: <T>')
@@ -122,10 +127,10 @@ describe('never overwrite (FR-009)', () => {
     expect(existsSync(join(docs, 'operating-model/data-lifecycle.md'))).toBe(true);
   });
 
-  it('scaffold --preset into an empty tree writes the index and the 12 templates', () => {
+  it('scaffold --preset into an empty tree writes the section indexes and the 12 templates', () => {
     const res = run(scaffold, [docs, '--preset', 'operating-model']);
     expect(res.status, res.stderr).toBe(0);
-    expect(res.stdout).toContain(`✓ scaffolded 13 file(s) under ${docs}/`);
+    expect(res.stdout).toContain(`✓ scaffolded 16 file(s) under ${docs}/`);
     expect(files(docs)).toEqual(PRESET_FILES);
   });
 
@@ -135,7 +140,7 @@ describe('never overwrite (FR-009)', () => {
     const res = run(scaffold, [docs, '--preset', 'operating-model']);
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('✓ scaffolded 0 file(s)');
-    expect(res.stdout).toContain('(skipped 13 existing file(s))');
+    expect(res.stdout).toContain('(skipped 16 existing file(s))');
     expect(snapshot(docs)).toEqual(before);
   });
 
@@ -147,7 +152,7 @@ describe('never overwrite (FR-009)', () => {
     }
     const res = run(scaffold, [docs, '--preset', 'operating-model']);
     expect(res.status).toBe(0);
-    expect(res.stdout).toContain('✓ scaffolded 11 file(s)');
+    expect(res.stdout).toContain('✓ scaffolded 14 file(s)');
     expect(res.stdout).toContain('(skipped 2 existing file(s))');
     for (const rel of kept) expect(readFileSync(join(docs, rel), 'utf8')).toBe(`SENTINEL ${rel}\n`);
     expect(files(docs)).toEqual(PRESET_FILES);
@@ -173,7 +178,7 @@ describe('scaffold --preset operating-model (FR-008)', () => {
     expect(run(scaffold, [docs, '--preset', 'operating-model']).status).toBe(0);
     const res = run(gate, [docs]);
     expect(res.status, `${res.stdout}\n${res.stderr}`).toBe(0);
-    expect(res.stdout).toMatch(/✓ 13 file\(s\) valid/);
+    expect(res.stdout).toMatch(/✓ 16 file\(s\) valid/);
     // The preset writes only its own pages, not the default tree.
     expect(existsSync(join(docs, 'README.md'))).toBe(false);
     expect(existsSync(join(docs, 'guides'))).toBe(false);
@@ -189,8 +194,11 @@ describe('conflicts and unknown ids exit 2 and write nothing (D5)', () => {
     ['a slug with a .. segment', 'new-doc', ['--template', 'people', '../escape'], /\.\./],
     ['--preset with --sections', 'scaffold', ['--preset', 'operating-model', '--sections', 'guides'], /--preset .*--sections/],
     ['an unknown preset', 'scaffold', ['--preset', 'nope'], /unknown preset "nope"/],
-    ['--preset=<id> (the = form)', 'scaffold', ['--preset=operating-model'], /use `--preset <id>`/],
-    ['--sections=<ids> (the = form)', 'scaffold', ['--sections=guides'], /use `--sections <ids>`/],
+    ['an unknown flag (#450)', 'scaffold', ['--foo', 'bar'], /unknown option --foo/],
+    ['a second base folder (#450)', 'scaffold', ['other'], /expected one base folder/],
+    ['an empty --preset (#450)', 'scaffold', ['--preset='], /--preset needs a value/],
+    ['new-doc: an unknown flag (#450)', 'new-doc', ['guides/x', '--foo', 'bar'], /unknown option --foo/],
+    ['--section with a value (#450)', 'new-doc', ['guides', '--section=yes'], /--section takes no value/],
   ];
   for (const [name, tool, args, message] of cases) {
     it(name, () => {
@@ -304,6 +312,121 @@ describe('flag values are checked before writing (R24 squad)', () => {
       expect(res.stderr).toMatch(new RegExp(`✖ ${flag} needs a value`));
       expect(res.stderr).not.toMatch(/TypeError|at /);
       expect(files(root)).toEqual([]);
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// #450: one argument parser for both tools, the index-name rule, and the
+// vocabulary override. #451: the preset's section indexes. #480: quoting.
+// ---------------------------------------------------------------------------
+
+describe('flags: --flag=value is --flag value (#450)', () => {
+  it('scaffold --preset=operating-model writes the preset', () => {
+    const res = run(scaffold, [docs, '--preset=operating-model']);
+    expect(res.status, res.stderr).toBe(0);
+    expect(files(docs)).toEqual(PRESET_FILES);
+  });
+
+  it('scaffold --sections=guides writes only that section', () => {
+    expect(run(scaffold, [docs, '--sections=guides']).status).toBe(0);
+    expect(files(docs).every((f) => f === 'README.md' || f.startsWith('guides/'))).toBe(true);
+  });
+
+  it('new-doc --title=… and --base=… are read as values', () => {
+    expect(run(newDoc, ['guides/x', '--title=Zed', `--base=${docs}`]).status).toBe(0);
+    expect(fm(join(docs, 'guides/x.md')).title).toBe('Zed');
+  });
+
+  it('an empty --title is refused, in both forms', () => {
+    for (const args of [['--title', ''], ['--title=']]) {
+      const res = run(newDoc, ['guides/x', ...args, '--base', docs]);
+      expect(res.status).toBe(2);
+      expect(res.stderr).toMatch(/--title needs a value/);
+    }
+    expect(files(docs)).toEqual([]);
+  });
+
+  it('--section does not take the next argument as its value', () => {
+    expect(run(newDoc, ['--section', 'guides', '--base', docs]).status).toBe(0);
+    expect(fm(join(docs, 'guides/README.md')).kind).toBe('Hub');
+  });
+});
+
+describe('a page named like a section index must be a Hub (#450)', () => {
+  it('new-doc refuses a plain page at <folder>/README', () => {
+    const res = run(newDoc, ['guides/README', '--base', docs]);
+    expect(res.status).toBe(2);
+    expect(res.stderr).toMatch(/guides\/README\.md is a section index file name.*not a How-To page; use `guides --section`/);
+    expect(files(docs)).toEqual([]);
+  });
+
+  it('new-doc --template refuses a Role page under an index file name, in any letter case', () => {
+    for (const slug of ['operating-model/roles/README', 'operating-model/roles/readme']) {
+      const res = run(newDoc, ['--template', 'role', slug, '--base', docs]);
+      expect(res.status).toBe(2);
+      expect(res.stderr).toMatch(/is a section index file name.*not a Role page/);
+    }
+    expect(files(docs)).toEqual([]);
+  });
+
+  it('a Hub may take the name: --kind Hub, --section, and the Hub template (positive controls)', () => {
+    expect(run(newDoc, ['guides/README', '--kind', 'Hub', '--base', docs]).status).toBe(0);
+    expect(run(newDoc, ['plans', '--section', '--base', docs]).status).toBe(0);
+    expect(run(newDoc, ['--template', 'policy-index', 'operating-model/README', '--base', docs]).status).toBe(0);
+  });
+});
+
+describe('siteDocType follows the vocabulary override (#450)', () => {
+  /** A docs root whose `_meta/vocabulary.yaml` aliases `Runbook` to `Operations`. */
+  function withAlias(): void {
+    mkdirSync(join(docs, '_meta'), { recursive: true });
+    writeFileSync(join(docs, '_meta/vocabulary.yaml'), 'types:\n  aliases:\n    Runbook: Operations\n', 'utf8');
+  }
+
+  it('an aliased type is written as its replacement, and the gate agrees', () => {
+    withAlias();
+    expect(run(scaffold, [docs, '--preset', 'operating-model']).status).toBe(0);
+    expect(fm(join(docs, 'operations/runbooks/incident-response.md')).type).toBe('Operations');
+    const res = run(gate, [docs]);
+    expect(res.status, `${res.stdout}\n${res.stderr}`).toBe(0);
+    expect(`${res.stdout}\n${res.stderr}`).not.toMatch(/incident-response\.md.*`type/);
+  });
+
+  it('new-doc --template follows it too; without the override the type is Runbook (positive control)', () => {
+    expect(run(newDoc, ['--template', 'business-continuity', '--base', docs]).status).toBe(0);
+    expect(fm(join(docs, 'operations/runbooks/business-continuity.md')).type).toBe('Runbook');
+    withAlias();
+    expect(run(newDoc, ['--template', 'incident-response', '--base', docs]).status).toBe(0);
+    expect(fm(join(docs, 'operations/runbooks/incident-response.md')).type).toBe('Operations');
+  });
+});
+
+describe('the preset writes a section index for every folder it fills (#451)', () => {
+  it('each folder holding a template has an index, and each index is a Hub', () => {
+    expect(run(scaffold, [docs, '--preset', 'operating-model']).status).toBe(0);
+    const folders = new Set(OPERATING_MODEL_TEMPLATES.map((t) => dirname(t.path)));
+    for (const folder of folders) {
+      expect(existsSync(join(docs, folder, 'README.md')), `${folder}/README.md`).toBe(true);
+    }
+    for (const index of PRESET_INDEXES) {
+      expect(fm(join(docs, index)).kind, index).toBe('Hub');
+      expect(fm(join(docs, index)).okf_version, index).toBe('0.2');
+    }
+  });
+
+  it('the preset and the default tree together hold one incident runbook', () => {
+    expect(run(scaffold, [docs]).status).toBe(0);
+    expect(run(scaffold, [docs, '--preset', 'operating-model']).status).toBe(0);
+    expect(readdirSync(join(docs, 'operations/runbooks')).filter((f) => f.includes('incident'))).toEqual(['incident-response.md']);
+  });
+});
+
+describe('the stub tools quote values YAML would misread (#480)', () => {
+  for (const title of ['Spec Kitty: the instrument', '#1 rule', '`code` first', '&anchor-like', 'Yes: no']) {
+    it(`new-doc --title ${JSON.stringify(title)} writes a page that parses back to the same title`, () => {
+      expect(run(newDoc, ['guides/x', '--title', title, '--base', docs]).status).toBe(0);
+      expect(fm(join(docs, 'guides/x.md')).title).toBe(title);
     });
   }
 });

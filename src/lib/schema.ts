@@ -56,6 +56,7 @@ import {
   statusFieldProblem,
 } from './vocabulary-core.mjs';
 import { retiredStampProblem } from './generator-stamp.mjs';
+import { descriptionLengthMessage, withQuotingHint } from './frontmatter-hints.mjs';
 import { resolveGovernance } from './vocabulary-loader.mjs';
 import { PRODUCER_REGISTRY, type OwnershipScope } from './producers.mjs';
 import { publishDraftsInForce } from './draft-publication.mjs';
@@ -196,7 +197,10 @@ export const docKittyFields = {
   // `title` and `description` come from Starlight's own schema; description is
   // re-declared required to match the convention, with the same >180 upper bound
   // the standalone validator enforces (parity test guards the two agree).
-  description: z.string().max(DESCRIPTION_MAX),
+  description: z.string().max(DESCRIPTION_MAX, {
+    error: (issue) =>
+      typeof issue.input === 'string' ? descriptionLengthMessage(issue.input.length, DESCRIPTION_MAX) : undefined,
+  }),
   // Charter-aware lifecycle status (documentation-charter WP03, C-004/FR-005).
   // The canonical `STATUSES` are the shipped defaults, but the charter's
   // `statuses.add` axis is EXTEND-ONLY — an adopter may add lifecycle values, so
@@ -608,7 +612,12 @@ function createGherkinTracker() {
       // `glob()` reads (`getRenderFunction`, `contentModuleTypes`) still hold.
       const wrapped: EntryType = Object.create(entryType);
       wrapped.getEntryInfo = async (params: { fileUrl: URL; contents: string }) => {
-        const info = await getEntryInfo.call(entryType, params);
+        let info;
+        try {
+          info = await getEntryInfo.call(entryType, params);
+        } catch (err) {
+          throw withQuotingHint(err, params.contents);
+        }
         // The body is what the remark stage renders (frontmatter removed), so
         // the sources come from it rather than from the raw contents.
         const body = typeof info.body === 'string' ? info.body : params.contents;

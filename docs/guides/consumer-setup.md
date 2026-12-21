@@ -2,7 +2,7 @@
 title: Consumer setup — build a docsite from the published toolkit
 description: The install → configure → theme → build path for a net-new adopter, using only the published @open-kitty/doc-toolkit surface.
 doc_status: active
-updated: 2026-12-20T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Guide
 kind: How-To
 tags: [adoption, setup, consumer, theming, release]
@@ -291,8 +291,10 @@ skip them too. You do not edit the files, and you do not mark them as drafts.
   run `dockitty-check-links --strict` to have it named as excluded.
 - `_meta/` stays reserved, as before; you do not list it.
 
-The gates read `exclude` from `astro.config.mjs`, like the index names, and print
-the list:
+The gates (`dockitty-validate-frontmatter`, `dockitty-check-links` and
+`dockitty-validate-catalog`) read `exclude` from `astro.config.mjs`, like the
+index names, and print the list. Pass `--astro-config <path>` when the config
+does not sit next to the docs folder:
 
 ```text
 excluded folders: archive, reports, plans/engineering-notes (from astro.config.mjs)
@@ -1030,6 +1032,11 @@ A malformed catalog fails the build and `pnpm validate:catalog`, naming the file
 and the record. This holds even when no page uses the catalog yet: a duplicate id,
 a missing field or an unknown `nature` is reported. An unknown measure id on a
 page fails both as well, naming the page and the id.
+
+A catalog is one YAML list. It may open with `---`, but a closing `---` starts a
+second YAML document, which fails both with the line to remove. An empty or
+comment-only `measures.yaml` is valid, but it replaces the shipped default with
+nothing, so both warn that the file has no records.
 
 ## Sub-processor catalog
 
