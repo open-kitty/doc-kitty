@@ -97,6 +97,7 @@ kind: Hub
 | [0083](./0083-producer-registry-and-ownership-scopes.md) | ADR-0083: A producer registry with an ownership scope per producer | Accepted | 2026-11-23 |
 | [0084](./0084-sidebar-child-cap.md) | ADR-0084: A sidebar child cap, set per hub, section or site | Proposed | 2026-11-23 |
 | [0085](./0085-role-kind.md) | ADR-0085: A Role kind for accountable functions | Accepted | 2026-11-24 |
+| [0086](./0086-subprocessor-catalog.md) | ADR-0086: A sub-processor catalog | Proposed | 2026-11-25 |
 | [0087](./0087-generated-section-contract.md) | ADR-0087: A generated-section contract: one stamp, one drift gate, registry ownership | Accepted | 2026-11-24 |
 | [0088](./0088-required-fields-when-status.md) | ADR-0088: Require a field when a page has a given status | Accepted | 2026-12-12 |
 | [0089](./0089-paged-hub-listing.md) | ADR-0089: Paged hub listings, included in every surface but the feeds | Proposed | 2026-11-25 |
