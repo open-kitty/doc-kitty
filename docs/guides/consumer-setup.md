@@ -1309,9 +1309,10 @@ The `<head>` carries the same feed links as the footer.
 `<link rel="alternate">` tags for RSS and `llms.txt` follow what the site
 serves. A site that sets `starlight.head` gets these links as well, because the
 toolkit no longer puts them in the config's `head`. If that site added its own
-RSS alternate, the page now has two. Setting `starlight.head` also replaces the
-toolkit's own head entries, including the table-of-contents no-flash script and
-the theme's font links, so copy those over or leave `head` alone.
+RSS alternate, the page now has two. Entries in `starlight.head` are added
+after the toolkit's own head entries (the table-of-contents no-flash script and
+the theme's font links); they don't replace them. An entry identical to one of
+the toolkit's is listed once.
 
 A feed served as a static file, such as `public/rss.xml` or `public/llms.txt`,
 isn't a route, so it gets no footer or head link and no `_links` entry. Serve it

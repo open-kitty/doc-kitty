@@ -529,3 +529,61 @@ describe('Starlight markdown options (#144: B5 processedDirs, B7 headingLinks)',
     ]);
   });
 });
+
+// #295: a consumer's `starlight.head` used to REPLACE the toolkit's head entries
+// (the TOC rail's pre-paint script, a theme's font links), because the
+// `starlight` escape hatch is spread over them. The two lists are now merged:
+// the toolkit's entries first, the consumer's after, an exact duplicate once.
+describe('Starlight head entries (#295: merged, not replaced)', () => {
+  type HeadEntry = { tag: string; attrs?: Record<string, unknown>; content?: string };
+  const headOf = (integrations: unknown[]) => {
+    const entry = integrations.find(
+      (i): i is { __starlightConfig: { head?: HeadEntry[] } } =>
+        typeof i === 'object' && i !== null && '__starlightConfig' in i,
+    );
+    return entry?.__starlightConfig.head ?? [];
+  };
+  const isPrePaint = (e: HeadEntry) => e.tag === 'script' && typeof e.content === 'string' && !e.attrs?.src;
+
+  it('keeps the pre-paint script and appends the consumer entry', () => {
+    const consumer: HeadEntry = { tag: 'link', attrs: { rel: 'preconnect', href: 'https://cdn.example' } };
+    const head = headOf(
+      defineDocKittyIntegrations({ title: 'Docs', docsDir: 'docs', starlight: { head: [consumer] } }),
+    );
+    expect(head.some(isPrePaint)).toBe(true);
+    expect(head.at(-1)).toEqual(consumer);
+  });
+
+  it('keeps a theme font link alongside a consumer entry', () => {
+    const font = 'https://fonts.example/face.css';
+    const head = headOf(
+      defineDocKittyIntegrations({
+        title: 'Docs',
+        docsDir: 'docs',
+        theme: { name: 'font-theme', assets: { fonts: [font] } } as DocKittyTheme,
+        starlight: { head: [{ tag: 'meta', attrs: { name: 'x-consumer', content: '1' } }] },
+      }),
+    );
+    expect(head.filter((e) => e.tag === 'link' && e.attrs?.href === font)).toHaveLength(1);
+    expect(head.some((e) => e.attrs?.name === 'x-consumer')).toBe(true);
+  });
+
+  it('lists an entry the consumer repeats from the toolkit only once', () => {
+    const font = 'https://fonts.example/face.css';
+    const head = headOf(
+      defineDocKittyIntegrations({
+        title: 'Docs',
+        docsDir: 'docs',
+        theme: { name: 'font-theme', assets: { fonts: [font] } } as DocKittyTheme,
+        starlight: { head: [{ tag: 'link', attrs: { href: font, rel: 'stylesheet' } }] },
+      }),
+    );
+    expect(head.filter((e) => e.attrs?.href === font)).toHaveLength(1);
+  });
+
+  it('is unchanged when the consumer sets no head', () => {
+    const head = headOf(defineDocKittyIntegrations({ title: 'Docs', docsDir: 'docs' }));
+    expect(head).toHaveLength(1);
+    expect(isPrePaint(head[0])).toBe(true);
+  });
+});

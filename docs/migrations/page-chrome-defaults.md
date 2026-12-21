@@ -2,7 +2,7 @@
 title: Page chrome defaults
 description: What changes in your built site with no config change after the page-chrome release, and the two settings that restore the old sidebar and metadata blocks.
 doc_status: active
-updated: 2026-11-06T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Migration
 kind: How-To
 authors:
@@ -125,9 +125,9 @@ RSS alternate, the page now has two. Remove yours.
   isn't a route. It gets no footer or head link and no `_links` entry. The head
   link to it used to be emitted unconditionally and now disappears. To get the
   links and the entry, serve the feed from a route.
-- Setting `starlight.head` replaces the toolkit's own head entries, including the
-  table-of-contents no-flash script and the theme's font links. Copy them over if
-  you set it, or leave `head` alone.
+- Setting `starlight.head` replaced the toolkit's own head entries, including the
+  table-of-contents no-flash script and the theme's font links. Since #295 your
+  entries are added after them instead, so copies you made can go.
 - A Starlight plugin that overrides `Head` also loses the RSS and `llms.txt` links
   and the new format alternates, because they render through the toolkit's `Head`.
   Render them from your own `Head`.

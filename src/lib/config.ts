@@ -684,6 +684,29 @@ function plantumlExternalNotice(
   return diagramsOn ? text : `${text} (diagrams are off, so nothing is rendered)`;
 }
 
+type HeadEntry = NonNullable<StarlightUserConfig['head']>[number];
+
+/** One identity per head entry: its tag, its attributes in key order, its content. */
+function headKey(entry: HeadEntry): string {
+  const attrs = Object.entries(entry.attrs ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify([entry.tag, attrs, entry.content ?? '']);
+}
+
+/**
+ * The toolkit's head entries, then the consumer's (#295). A consumer entry that
+ * repeats one already listed (same tag, attributes and content) is dropped, so
+ * a site that also names a theme's font link does not load it twice.
+ */
+function mergeHead(toolkit: HeadEntry[], consumer: HeadEntry[] | undefined): HeadEntry[] {
+  const seen = new Set<string>();
+  return [...toolkit, ...(consumer ?? [])].filter((entry) => {
+    const key = headKey(entry);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function defineDocKittyIntegrations(options: DocKittyOptions) {
   // First, before anything can throw: a config starts from no internal handoffs,
   // so nothing an earlier config in this process wrote leaks into this one.
@@ -955,22 +978,31 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     // `faviconHref` maps the theme's package asset to the one path
     // `docKittyFavicon` emits below (Starlight applies `base` itself).
     ...(faviconPath ? { favicon: faviconPath } : {}),
-    head: [
-      ...fontHead,
-      // No-flash pre-paint (FR-005/NFR-001, contract C-1/C-5): a Starlight
-      // `head[]` entry with `content` renders as a SYNCHRONOUS CLASSIC inline
-      // `<script>` (no `type=module`/`defer`/`async`), so it executes during
-      // `<head>` parse — BEFORE `<body>` — and sets `data-toc-collapsed` on
-      // `<html>` for a returning reader with a collapsed preference, so the
-      // outline never flashes expanded then collapses. The SOURCE lives in
-      // WP01's `toc-rail/pre-paint` (blocked-storage-safe `try/catch`).
-      { tag: 'script', content: PRE_PAINT_SCRIPT },
-      // The current-sidebar-entry reveal (FR-022) is not a head entry: the
-      // `Sidebar` carrier ships it right after Starlight's sidebar, so it runs
-      // before the sidebar is first painted (FR-004, ADR-0063).
-    ],
     customCss,
     ...overrides,
+    // Head entries are MERGED, not replaced (#295): the toolkit's (font links,
+    // the pre-paint script above) come first and the consumer's
+    // `starlight.head` after them, so a site that adds a `<link>` keeps the
+    // TOC rail's no-flash script. An entry the consumer repeats exactly is
+    // listed once. Applied after `...overrides` for the same reason as
+    // `routeMiddleware`.
+    head: mergeHead(
+      [
+        ...fontHead,
+        // No-flash pre-paint (FR-005/NFR-001, contract C-1/C-5): a Starlight
+        // `head[]` entry with `content` renders as a SYNCHRONOUS CLASSIC inline
+        // `<script>` (no `type=module`/`defer`/`async`), so it executes during
+        // `<head>` parse — BEFORE `<body>` — and sets `data-toc-collapsed` on
+        // `<html>` for a returning reader with a collapsed preference, so the
+        // outline never flashes expanded then collapses. The SOURCE lives in
+        // WP01's `toc-rail/pre-paint` (blocked-storage-safe `try/catch`).
+        { tag: 'script', content: PRE_PAINT_SCRIPT },
+        // The current-sidebar-entry reveal (FR-022) is not a head entry: the
+        // `Sidebar` carrier ships it right after Starlight's sidebar, so it runs
+        // before the sidebar is first painted (FR-004, ADR-0063).
+      ],
+      overrides?.head,
+    ),
     // Starlight's own Markdown options (#144), merged so a consumer override
     // keeps its keys. Applied after `...overrides` for the same reason as
     // `routeMiddleware`.
