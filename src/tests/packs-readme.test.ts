@@ -34,6 +34,12 @@ describe('parsePackDocument', () => {
     expect(parsePackDocument('')).toEqual({ preamble: '', sections: [], problems: [] });
   });
 
+  it('drops only leading lines of spaces and tabs: a NBSP-only or U+2028-only line is kept (#422)', () => {
+    expect(parsePackDocument('# T\n\n \t\n\u00a0\nText.\n').preamble).toBe('\u00a0\nText.');
+    expect(parsePackDocument('# T\n\n## S\n\t\n\u2028\nBody.\n').sections).toEqual([{ title: 'S', content: '\u2028\nBody.' }]);
+    expect(parsePackDocument('# T\n\n  \n\t\nText.\n').preamble).toBe('Text.');
+  });
+
   it('does not split on a heading inside a fenced code block', () => {
     const doc = parsePackDocument('# T\n\n## Real\n\n```md\n## Not real\n```\n');
     expect(doc.sections).toEqual([{ title: 'Real', content: '```md\n## Not real\n```' }]);

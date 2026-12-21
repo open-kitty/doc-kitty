@@ -107,6 +107,19 @@ jobs:
         run: pnpm lint
       - name: Unit tests
         run: pnpm test
+      # A test run must not write into the source tree either (#448): no
+      # restamped generated page, no bin mode flip, no stray fixture. Test
+      # output belongs in a temp dir or a gitignored path.
+      - name: Assert the tests left the working tree clean
+        run: |
+          dirty="$(git status --porcelain)"
+          if [ -n "$dirty" ]; then
+            echo "::error::pnpm test changed the working tree (#448):"
+            echo "$dirty"
+            git diff --summary
+            git diff | head -200
+            exit 1
+          fi
       # The CI helpers (change classifier, ci-ok decision) carry node:test suites.
       - name: CI helper tests
         run: node --test .github/scripts/*.test.mjs

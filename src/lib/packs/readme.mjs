@@ -69,8 +69,21 @@ function splitFrontmatter(text) {
  */
 function trimBlock(s) {
   let start = 0;
-  for (let nl = s.indexOf('\n'); nl !== -1 && s.slice(start, nl).trim() === ''; nl = s.indexOf('\n', start)) start = nl + 1;
+  for (let nl = s.indexOf('\n'); nl !== -1 && isAsciiBlank(s, start, nl); nl = s.indexOf('\n', start)) start = nl + 1;
   return s.slice(start).trimEnd();
+}
+
+/**
+ * Whether `s[from, to)` holds only spaces and tabs: the old `^(?:[ \t]*\n)+` rule
+ * (#422). `String.prototype.trim()` would also drop a line of NBSP or U+2028.
+ *
+ * @param {string} s
+ * @param {number} from
+ * @param {number} to
+ */
+function isAsciiBlank(s, from, to) {
+  for (let i = from; i < to; i++) if (s[i] !== ' ' && s[i] !== '\t') return false;
+  return true;
 }
 
 /**

@@ -72,7 +72,14 @@ class FakeWatcher extends EventEmitter {
 }
 
 let root: string;
-const store = new Map<string, StoredEntry>();
+/**
+ * The store of the CURRENT test, a new Map per test (#449). A watcher `change`
+ * starts `glob()`'s `onChange` sync, which nothing awaits: it can store a page
+ * after its test ended. With one shared Map, a late `guide` from the previous
+ * test's (deleted) root landed in the next test's store. Each context now keeps
+ * the store it was created with, so late work writes only to its own test's.
+ */
+let store = new Map<string, StoredEntry>();
 
 function write(rel: string, contents: string) {
   const abs = path.join(root, rel);
@@ -83,22 +90,23 @@ const abs = (rel: string) => path.join(root, rel);
 const page = (body: string) => ['---', 'title: T', 'doc_status: published', '---', '', body, ''].join('\n');
 
 function fakeContext(watcher?: FakeWatcher, entryType: object = markdownEntryType) {
+  const own = store;
   return {
     collection: 'docs',
     store: {
-      keys: () => store.keys(),
-      values: () => store.values(),
-      entries: () => store.entries(),
-      get: (id: string) => store.get(id),
-      has: (id: string) => store.has(id),
+      keys: () => own.keys(),
+      values: () => own.values(),
+      entries: () => own.entries(),
+      get: (id: string) => own.get(id),
+      has: (id: string) => own.has(id),
       set: (entry: StoredEntry) => {
-        store.set(entry.id, entry);
+        own.set(entry.id, entry);
         return true;
       },
       delete: (id: string) => {
-        store.delete(id);
+        own.delete(id);
       },
-      clear: () => store.clear(),
+      clear: () => own.clear(),
       addModuleImport: () => {},
       addAssetImports: () => {},
     },
@@ -132,7 +140,7 @@ const FENCED = page('# Fenced\n\n```markdown\n::gherkin{src="features/a.feature"
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'dk-loader-includes-'));
-  store.clear();
+  store = new Map();
   // `src` resolves against the cwd, as in the remark stage (the site root in a build).
   vi.spyOn(process, 'cwd').mockReturnValue(root);
   write('docs/README.md', page('# Home'));

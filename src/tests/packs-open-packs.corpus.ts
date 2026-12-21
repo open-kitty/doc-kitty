@@ -18,6 +18,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { readPack } from '../lib/packs/index.mjs';
+import { checkedOutCommit } from './helpers/git-head';
 
 const PIN = JSON.parse(readFileSync(new URL('./fixtures/packs-corpus/open-packs.pin.json', import.meta.url), 'utf8')) as {
   repository: string;
@@ -29,21 +30,6 @@ const HOW =
 /** The warnings, with their counts, an open-packs pack carries at the pin (see the header). */
 const EXPECTED_WARNINGS = { 'charter-lock-mismatch': 1 };
 const ULID = /^[0-9A-HJKMNP-TV-Z]{26}$/;
-
-/**
- * The commit a checkout has at HEAD, read from its `.git` files (a detached
- * HEAD, a loose ref or a packed ref), so the test runs no command.
- */
-function checkedOutCommit(root: string): string {
-  const gitDir = path.join(root, '.git');
-  const head = readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim();
-  const ref = /^ref: (.+)$/.exec(head)?.[1];
-  if (ref === undefined) return head;
-  const loose = path.join(gitDir, ref);
-  if (existsSync(loose)) return readFileSync(loose, 'utf8').trim();
-  const packed = readFileSync(path.join(gitDir, 'packed-refs'), 'utf8');
-  return packed.split('\n').find((line) => line.endsWith(` ${ref}`))?.split(' ')[0] ?? '';
-}
 
 describe('every open-packs pack at the pinned commit', () => {
   const root = process.env.DK_OPEN_PACKS_DIR;
