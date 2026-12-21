@@ -364,6 +364,22 @@ import { llmsTxtRoute } from '@open-kitty/doc-toolkit/routes';
 export const GET = llmsTxtRoute({ title: 'My Docs', description: 'What this documentation set is.' });
 ```
 
+To add free text to `llms.txt`, such as which version the docs describe or
+where older pages live, pass `preamble`. It's written right after the
+`> description` line and before the index. Give the Markdown inline, or
+`{ file }` with a path relative to the site root:
+
+```ts
+export const GET = llmsTxtRoute({
+  title: 'My Docs',
+  description: 'What this documentation set is.',
+  preamble: { file: 'llms-preamble.md' },
+});
+```
+
+A missing preamble file fails the build. Without `preamble`, the output is
+unchanged.
+
 ```ts
 // src/pages/api/index.json.ts
 import { agentIndexRoute } from '@open-kitty/doc-toolkit/routes';

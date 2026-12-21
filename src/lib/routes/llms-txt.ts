@@ -9,6 +9,8 @@
  *   import { llmsTxtRoute } from '@open-kitty/doc-toolkit/routes';
  *   export const GET = llmsTxtRoute({ title: 'My Docs', description: '…' });
  */
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import type { APIRoute } from 'astro';
 import {
@@ -62,6 +64,36 @@ export interface LlmsTxtRouteOptions {
    * `slug` shape, not a raw filename — so no other change is needed here.
    */
   indexBasename?: IndexBasenameOption;
+  /**
+   * Free Markdown written right after the `>` summary and before the rest of
+   * the index (#265), where the llmstxt.org format allows prose: a version
+   * stance, where older pages live, which command starts the workflow. Give
+   * the text inline, or `{ file }` with a path read relative to the site root
+   * (the directory the build runs from). A missing file fails the build.
+   * Leading and trailing whitespace is trimmed; a blank preamble writes
+   * nothing, so the output is unchanged.
+   */
+  preamble?: string | { file: string };
+}
+
+/** The preamble text, trimmed, or undefined when there is none. */
+function resolvePreamble(preamble: LlmsTxtRouteOptions['preamble']): string | undefined {
+  if (preamble === undefined) return undefined;
+  let text: string;
+  if (typeof preamble === 'string') {
+    text = preamble;
+  } else {
+    const file = path.resolve(process.cwd(), preamble.file);
+    try {
+      text = readFileSync(file, 'utf8');
+    } catch (error) {
+      throw new Error(
+        `[dk-routes] llms.txt preamble: cannot read ${preamble.file} (resolved to ${file}): ${(error as Error).message}`,
+      );
+    }
+  }
+  const trimmed = text.trim();
+  return trimmed === '' ? undefined : trimmed;
 }
 
 export function llmsTxtRoute(options: LlmsTxtRouteOptions): APIRoute {
@@ -107,6 +139,8 @@ export function llmsTxtRoute(options: LlmsTxtRouteOptions): APIRoute {
 
     const lines: string[] = [`# ${options.title}`, ''];
     if (options.description) lines.push(`> ${options.description}`, '');
+    const preamble = resolvePreamble(options.preamble);
+    if (preamble) lines.push(preamble, '');
     lines.push(`Full machine index: ${absolute(site, '/api/index.json')}`, '');
     // FR-009 (WP01/T005): the opt-in MCP wiring mention — one line naming the
     // capability and pointing at the machine index it serves. #307: the
