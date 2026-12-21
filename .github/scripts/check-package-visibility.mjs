@@ -32,27 +32,37 @@ import { pathToFileURL } from 'node:url';
 export const ORG = 'open-kitty';
 
 // Recorded intent (docs/operations/releasing.md, "Package visibility"). Only packages
-// with a recorded decision belong here. `doc-kitty-mcp` (#408) is not listed:
-// it is expected to follow the same rule, but that is the Architect's call.
+// with a recorded decision belong here. `doc-kitty-mcp`'s was recorded when
+// #499 published it (#408).
 export const PACKAGES = Object.freeze({
   'doc-toolkit': 'public',
+  'doc-kitty-mcp': 'public',
 });
 
 const MANUAL = 'Check it by hand on the package settings page and record the date (docs/operations/releasing.md, "Package visibility").';
 
 /**
- * @param {{name:string, expected:string, missingToken?:boolean, status?:number, body?:unknown, error?:string}} input
+ * @param {{name:string, expected:string, missingToken?:boolean, status?:number, body?:unknown, error?:string, published?:boolean}} input
  *   `missingToken` is true when no token was supplied; `status`/`body` are the
- *   API response; `error` is a request failure message.
+ *   API response; `error` is a request failure message. `published` is false
+ *   on a rehearsal, where this run published nothing (default true).
  * @returns {{level:'ok'|'error'|'warning', message:string}}
  */
-export function decideVisibility({ name, expected, missingToken, status, body, error }) {
+export function decideVisibility({ name, expected, missingToken, status, body, error, published = true }) {
   const pkg = `@${ORG}/${name}`;
   if (missingToken) {
     return { level: 'error', message: `${pkg}: no GITHUB_TOKEN was supplied to the visibility check. This is a workflow configuration bug; pass the token in the job's env.` };
   }
   if (error) {
     return { level: 'warning', message: `${pkg}: could not query package metadata (${error}). Visibility NOT verified. ${MANUAL}` };
+  }
+  if (status === 404 && !published) {
+    // A rehearsal publishes nothing, so a package before its first publish is
+    // not there yet. That is not a pass either: say it was not verified.
+    return {
+      level: 'warning',
+      message: `${pkg}: the API answered HTTP 404 and this run published nothing, so the package may not exist yet. Visibility NOT verified; the release run that publishes it checks it. ${MANUAL}`,
+    };
   }
   if (status === 404) {
     return {
@@ -114,7 +124,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const levels = [];
   for (const [name, expected] of Object.entries(PACKAGES)) {
     const result = token ? await query(name, token) : { missingToken: true };
-    const { level, message } = decideVisibility({ name, expected, ...result });
+    const published = process.env.DK_PUBLISHED !== 'false';
+    const { level, message } = decideVisibility({ name, expected, published, ...result });
     levels.push(level);
     if (level === 'ok') process.stdout.write(`${message}\n`);
     else process.stdout.write(`::${level}::${message}\n`);

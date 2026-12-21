@@ -215,4 +215,7 @@ jobs:
       - name: Check package visibility matches the record
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 'false' on a rehearsal: a package before its first publish then
+          # answers 404 as a warning, not an error.
+          DK_PUBLISHED: ${{ needs.publish.result == 'success' }}
         run: node .github/scripts/check-package-visibility.mjs

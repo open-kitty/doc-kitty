@@ -35,6 +35,14 @@ test('fails closed: missing token and 404 are errors, and only errors exit 1', (
   assert.equal(exitCode(['ok', 'warning']), 0);
 });
 
+test('HTTP 404 on a rehearsal (nothing published) → warning; after a publish → error', () => {
+  const base = { name: 'doc-kitty-mcp', expected: 'public', status: 404, body: { message: 'Not Found' } };
+  assert.equal(decideVisibility({ ...base, published: false }).level, 'warning');
+  assert.match(decideVisibility({ ...base, published: false }).message, /NOT verified/);
+  assert.equal(decideVisibility({ ...base, published: true }).level, 'error');
+  assert.equal(decideVisibility(base).level, 'error');
+});
+
 test('request failure → warning', () => {
   const r = decideVisibility({ ...base, error: 'ECONNRESET' });
   assert.equal(r.level, 'warning');
