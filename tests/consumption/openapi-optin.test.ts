@@ -30,7 +30,6 @@ import {
   readdirSync,
   realpathSync,
   rmSync,
-  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -48,6 +47,7 @@ import {
   registryArgs,
   useNoopImageService,
 } from './crafted-fixture';
+import { diffDist as diffBuilds, listFiles } from '../../src/tests/helpers/diff-dist';
 
 const PEERS = ['starlight-openapi', '@astrojs/markdown-satteri'];
 const PEER_PINS = ['starlight-openapi@0.27.0', '@astrojs/markdown-satteri@0.4.4'];
@@ -116,37 +116,9 @@ function normalize(bytes: Buffer, versions: string[], relpath: string): string {
   return text;
 }
 
-function listFiles(root: string): string[] {
-  const out: string[] = [];
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const full = path.join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
-      else out.push(path.relative(root, full).split(path.sep).join('/'));
-    }
-  };
-  walk(root);
-  return out.sort();
-}
-
 /** Differences between two build outputs once the listed differences are removed. */
 function diffDist(a: string, b: string, versions: string[] = []): string[] {
-  const left = new Set(listFiles(a));
-  const right = new Set(listFiles(b));
-  const problems: string[] = [];
-  for (const k of left) if (!right.has(k)) problems.push(`only in A: ${k}`);
-  for (const k of right) if (!left.has(k)) problems.push(`only in B: ${k}`);
-  for (const k of left) {
-    if (!right.has(k)) continue;
-    const x = normalize(readFileSync(path.join(a, k)), versions, k);
-    const y = normalize(readFileSync(path.join(b, k)), versions, k);
-    if (x !== y) {
-      let at = 0;
-      while (x[at] === y[at]) at++;
-      problems.push(`bytes differ: ${k} @${at} A=${JSON.stringify(x.slice(at, at + 50))} B=${JSON.stringify(y.slice(at, at + 50))}`);
-    }
-  }
-  return problems;
+  return diffBuilds(a, b, (bytes, relpath) => normalize(bytes, versions, relpath));
 }
 
 /**

@@ -48,6 +48,12 @@ const GOLDEN_FEATURE = fileURLToPath(new URL('./fixtures/gherkin/render/book-con
 const GOLDEN_EXPECTED = path.join(FIXTURE, 'expected', 'behaviour');
 /** The clock and `by` value the golden files were written with. */
 const GOLDEN_NOW = new Date('2026-10-18T09:30:00Z');
+/**
+ * The clock every helper run uses unless a test passes its own `now` (#449, #296).
+ * Two runs that compare their output must never read the wall clock: a run that
+ * crosses a second boundary would stamp a different `generated.at`.
+ */
+const FIXED_NOW = new Date('2026-01-01T00:00:00Z');
 const GOLDEN_BY = 'doc-kitty-gherkin/0.0.0-golden';
 /** The example docs root: READ-ONLY (ADR listing + section registry). */
 const EXAMPLE_DOCS = fileURLToPath(new URL('../../example/docs/', import.meta.url));
@@ -148,6 +154,7 @@ function gen(site: Site, opts: GenOpts = {}) {
     docsRoot: site.docsRoot,
     outDir: site.outDir,
     sourceRoot: site.root,
+    now: FIXED_NOW,
     warn,
     ...rest,
   });
@@ -165,6 +172,7 @@ function plan(site: Site, opts: GenOpts = {}) {
   const out = planFeaturePages(model, {
     docsRoot: site.docsRoot,
     sourceRoot: site.root,
+    now: FIXED_NOW,
     warn,
     ...rest,
   });
@@ -1197,7 +1205,7 @@ describe('draft-only directories and sections (final review #2, #124)', () => {
       'features/b/one.feature': feature('One', { tags: '@wip' }),
     });
     const model = loadFeatures({ sources: ['features'], root: site.root });
-    const plan = () => [...planFeaturePages(model, { docsRoot: site.docsRoot, sourceRoot: site.root })];
+    const plan = () => [...planFeaturePages(model, { docsRoot: site.docsRoot, sourceRoot: site.root, now: FIXED_NOW })];
     const saved = process.env.DK_PUBLISH_DRAFTS;
     try {
       process.env.DK_PUBLISH_DRAFTS = 'on';
@@ -1369,7 +1377,7 @@ describe('the resolved gherkin.lint option reaches the renderer (#196 plumbing)'
     const lint: NonNullable<Parameters<typeof planFeaturePages>[1]['lint']> = {
       imperativeSteps: { verbs: undefined, extend: [], keywords: ['context', 'action'] },
     };
-    const opts = { docsRoot: site.docsRoot, sourceRoot: site.root, now: new Date('2026-01-01T00:00:00Z') };
+    const opts = { docsRoot: site.docsRoot, sourceRoot: site.root, now: FIXED_NOW };
     const linted = fresh.planFeaturePages(model, { ...opts, lint });
     const plain = fresh.planFeaturePages(model, opts);
     expect(seen).toEqual([lint, undefined]);

@@ -94,8 +94,10 @@ describe('generateGlossaryPages', () => {
   it('is deterministic: same index → byte-identical files + identical relative paths (NFR-004)', () => {
     const a = makeOutDir();
     const b = makeOutDir();
-    const writtenA = generateGlossaryPages(indexFrom(VALID_TWO_CONTEXT), a, SITE_INDEX_NAMES);
-    const writtenB = generateGlossaryPages(indexFrom(VALID_TWO_CONTEXT), b, SITE_INDEX_NAMES);
+    // One injected clock for both runs: the wall clock can cross a second between them (#449).
+    const now = new Date('2026-10-18T09:30:00Z');
+    const writtenA = generateGlossaryPages(indexFrom(VALID_TWO_CONTEXT), a, SITE_INDEX_NAMES, undefined, now);
+    const writtenB = generateGlossaryPages(indexFrom(VALID_TWO_CONTEXT), b, SITE_INDEX_NAMES, undefined, now);
 
     expect(writtenA.map((p) => relative(a, p))).toEqual(writtenB.map((p) => relative(b, p)));
     for (const rel of listRelative(a)) {

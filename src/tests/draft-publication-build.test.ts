@@ -26,6 +26,7 @@
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { clearInternalEnv } from '../lib/internal-env.mjs';
+import { diffDist, listFiles } from './helpers/diff-dist';
 import { spawnSync } from 'node:child_process';
 import { stripVTControlCharacters } from 'node:util';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -481,6 +482,16 @@ describe('WP05 — draft publication in the built example', () => {
     expect(diffSurfaces(abs('off', ''), abs('offRepeat', ''), [], ['**/*.html'])).toEqual([]);
   });
 
+  it('two drafts-off builds produce a byte-identical dist, every file and nothing masked (#300)', () => {
+    // The surfaces above are the ones readers and agents use; this is the rest of
+    // the promise: bundles, assets, the OpenAPI raw documents and their `.sha256`
+    // sidecars. The example pins its dates, so no build-clock field is masked.
+    const files = listFiles(abs('off', ''));
+    expect(files.length).toBeGreaterThan(100);
+    expect(files.some((f) => f.endsWith('.sha256'))).toBe(true);
+    expect(diffDist(abs('off', ''), abs('offRepeat', ''))).toEqual([]);
+  });
+
   describe('the machine-surface comparison fails when it should (positive controls)', () => {
     it('reports an injected difference in page HTML, naming exactly that page', () => {
       const tmp = mkdtempSync(path.join(tmpdir(), 'dk-html-diff-'));
@@ -503,6 +514,27 @@ describe('WP05 — draft publication in the built example', () => {
         mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
         writeFileSync(path.join(tmp, rel), `${read('off', rel)} `);
         expect(diffSurfaces(tmp, abs('off', ''), [], ['api/**/*.atom.xml'])).toContain(`differs: ${rel}`);
+      } finally {
+        rmSync(tmp, { recursive: true, force: true });
+      }
+    });
+
+    it('the whole-dist comparison reports a changed, a missing and an extra file', () => {
+      const tmp = mkdtempSync(path.join(tmpdir(), 'dk-diff-dist-'));
+      try {
+        const [a, b] = [path.join(tmp, 'a'), path.join(tmp, 'b')];
+        for (const dir of [a, b]) mkdirSync(path.join(dir, 'x'), { recursive: true });
+        writeFileSync(path.join(a, 'x', 'same.css'), 'p{}');
+        writeFileSync(path.join(b, 'x', 'same.css'), 'p{}');
+        writeFileSync(path.join(a, 'page.sha256'), 'aa');
+        writeFileSync(path.join(b, 'page.sha256'), 'ab');
+        writeFileSync(path.join(a, 'gone.js'), '');
+        writeFileSync(path.join(b, 'new.js'), '');
+        expect(diffDist(a, b)).toEqual([
+          'only in A: gone.js',
+          'only in B: new.js',
+          'bytes differ: page.sha256 @1 A="a" B="b"',
+        ]);
       } finally {
         rmSync(tmp, { recursive: true, force: true });
       }

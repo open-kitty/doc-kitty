@@ -110,6 +110,19 @@ for (const pageDef of AXE_PAGES) {
         ).toBeGreaterThanOrEqual(1);
       }
 
+      // --- Settle gate (#297): Expressive Code makes an overflowing code block
+      //     keyboard-scrollable (`tabindex="0"`, `role="region"`) from a client
+      //     script, after a ResizeObserver, a 250 ms debounce and an idle
+      //     callback. Scanning before that reports `scrollable-region-focusable`
+      //     on a block the reader will get focusable. Wait until every block's
+      //     state matches its overflow, as the script leaves it. A script that
+      //     never runs times out here, so a real missing tabindex still fails. --
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll<HTMLElement>('.expressive-code pre')].every(
+          (pre) => (pre.scrollWidth > pre.clientWidth) === pre.hasAttribute('tabindex'),
+        ),
+      );
+
       // --- Run axe over the WHOLE page (chrome + content + sidebar + TOC + footer),
       //     both modes. No narrowing `.include()` — the whole enumerated page is
       //     the coverage surface. ----------------------------------------------------
