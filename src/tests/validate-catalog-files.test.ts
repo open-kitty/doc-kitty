@@ -62,7 +62,7 @@ describe('the bibliography and tools catalogs read as the build reads them (#435
     ['plain', (s: string) => s],
     ['a leading ---', (s: string) => `---\n${s}`],
     ['--- … ...', (s: string) => `---\n${s}...\n`],
-    ['a byte order mark', (s: string) => `\uFEFF${s}`],
+    ['a byte order mark before ---', (s: string) => `\uFEFF---\n${s}`],
     ['CRLF line ends', crlf],
     ['BOM, ---, CRLF together', (s: string) => `\uFEFF${crlf(`---\n${s}`)}`],
   ] as const) {
@@ -86,6 +86,31 @@ describe('the bibliography and tools catalogs read as the build reads them (#435
   it('a file that is not a list still fails as before', () => {
     const { problems } = check(rootWith({ 'bibliography.yaml': 'alpha: 1\n', 'tools.yaml': TOOLS }));
     expect(problems[0]).toMatch(/bibliography\.yaml: catalog file must be a YAML list of records, got object$/);
+  });
+
+  // The build reads these catalogs with Astro's file() loader. Where that loader
+  // cannot load a file, the gate fails it too, rather than reading records the
+  // build never sees.
+  it('a byte order mark in front of a plain list fails, as it fails in the build', () => {
+    const { problems } = check(rootWith({ 'bibliography.yaml': `\uFEFF${BIB}`, 'tools.yaml': TOOLS }));
+    expect(problems[0]).toMatch(/bibliography\.yaml: cannot be parsed \(/);
+  });
+
+  it('a file holding only `---` fails: the build cannot load it', () => {
+    const { problems } = check(rootWith({ 'bibliography.yaml': '---\n', 'tools.yaml': TOOLS }));
+    expect(problems[0]).toMatch(/bibliography\.yaml: holds only a document marker \(`---`\) and no records/);
+  });
+
+  it('a date-like id fails: the build takes only a string id', () => {
+    const tools = '- id: 2026-01-01\n  name: Dated\n  url: https://example.test/d\n';
+    const { problems } = check(rootWith({ 'bibliography.yaml': BIB, 'tools.yaml': tools }));
+    expect(problems).toContainEqual(expect.stringMatching(/tools\.yaml: record id "2026-01-01T00:00:00\.000Z" is not a string; quote it/));
+  });
+
+  it('a quoted date-like id is a string and registers (positive control)', () => {
+    const tools = '- id: "2026-01-01"\n  name: Dated\n  url: https://example.test/d\n';
+    const { problems } = check(rootWith({ 'bibliography.yaml': BIB, 'tools.yaml': tools }));
+    expect(problems.filter((p) => /not a string/.test(p))).toEqual([]);
   });
 
   it('an empty catalog file has no records, as before', () => {

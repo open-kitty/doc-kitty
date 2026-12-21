@@ -87,8 +87,14 @@ function walk(dir) {
  */
 function loadCatalogFile(path) {
   if (!existsSync(path)) return [];
-  const read = readYamlCatalog(path);
+  // The build reads these with Astro's file() loader, so parse as it does.
+  const read = readYamlCatalog(path, { asAstroFile: true });
   if (read.problem) throw new Error(read.problem);
+  // A bare `---` parses to null, which the build's file() loader cannot load
+  // (it throws); an empty or comment-only file loads no records there.
+  if (read.markerOnly) {
+    throw new Error('holds only a document marker (`---`) and no records, which the build cannot load: list the records, or delete the file');
+  }
   if (read.empty || read.data == null) return [];
   if (!Array.isArray(read.data)) {
     throw new Error(`catalog file must be a YAML list of records, got ${typeof read.data}`);
@@ -117,6 +123,11 @@ function loadCatalog(root, problems) {
         }
       }
       const id = record.id;
+      if (id instanceof Date || (id !== undefined && id !== null && id !== '' && typeof id !== 'string')) {
+        // The build's schema takes only a string id (YAML reads 2026-01-01 as a date).
+        problems.push(`${label}: record id ${JSON.stringify(id)} is not a string; quote it (id: "...")`);
+        continue;
+      }
       if (typeof id !== 'string' || id === '') continue;
       if (id in keyed) {
         problems.push(`${label}: duplicate id "${id}" (${collection} ids must be unique)`);
