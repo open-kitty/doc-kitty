@@ -211,7 +211,7 @@ the language picker, name only the listing pages that are built. English
 keeps its French one. When the default locale has no listing page at that
 number, the `x-default` link is dropped too. This is the operator's ruling,
 recorded on
-[#342](https://github.com/spec-kitty/doc-kitty/issues/342#issuecomment-7155320882).
+[#342](https://github.com/open-kitty/doc-kitty/issues/342#issuecomment-7155320882).
 The build removes those links from the built listing pages; no other page is
 touched. The dev server (`astro dev`) skips that step, so it still shows every
 locale's link.

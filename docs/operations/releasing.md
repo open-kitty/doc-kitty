@@ -81,7 +81,7 @@ the repository's [Packages page](https://github.com/open-kitty/doc-kitty/package
 `@spec-kitty/doc-toolkit`. Not yet verified for `@open-kitty/doc-toolkit`. The
 same day, the release workflow's `visibility` job read the setting back as
 public on its own
-([rehearsal run](https://github.com/spec-kitty/doc-kitty/actions/runs/48987572371),
+([rehearsal run](https://github.com/open-kitty/doc-kitty/actions/runs/48987572371),
 dispatched on `main` at `0b0f063`).
 
 **Install with a workflow's `GITHUB_TOKEN`, including from fork pull requests:**
@@ -103,7 +103,7 @@ setup guide.
   visibility from this table fails the job, and so does a missing token or an
   HTTP 404 (the package exists after a publish, so a 404 means it is invisible to
   the token). The run's `GITHUB_TOKEN` can read this endpoint: the 2026-12-12
-  [rehearsal](https://github.com/spec-kitty/doc-kitty/actions/runs/48987572371)
+  [rehearsal](https://github.com/open-kitty/doc-kitty/actions/runs/48987572371)
   logged `@spec-kitty/doc-toolkit is public, as recorded.`, although GitHub
   documents the endpoint for classic tokens only. If the token is ever refused
   (401 or 403), the job stays green, prints a warning and adds a "NOT verified"

@@ -225,8 +225,8 @@ run from the site's directory on a `dist` inside it, checks that every expected 
 every printed page. It does not check PDF/UA conformance.
 
 Diagram-heavy sections print best once their diagrams read well in light mode. Diagram contrast and label clipping are tracked in
-[#369](https://github.com/spec-kitty/doc-kitty/issues/369) and
-[#370](https://github.com/spec-kitty/doc-kitty/issues/370).
+[#369](https://github.com/open-kitty/doc-kitty/issues/369) and
+[#370](https://github.com/open-kitty/doc-kitty/issues/370).
 
 ## The print control
 
