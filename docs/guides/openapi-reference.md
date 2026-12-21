@@ -251,10 +251,10 @@ records the surface decisions and the follow-ups.
   spec's descriptions. The glossary autolinker and the relative-link rewrite do
   not see it. The built-page link check does: broken in-scope links and
   `javascript:`, `data:` and `vbscript:` links fail the build.
-  ([#257](https://github.com/spec-kitty/doc-kitty/issues/257))
+  ([#257](https://github.com/open-kitty/doc-kitty/issues/257))
 - **Deliberate exclusions.** The pages are not in RSS or Atom feeds, and the
   frontmatter gate does not cover them (they carry no frontmatter; the spec
-  input is validated instead). ([#257](https://github.com/spec-kitty/doc-kitty/issues/257))
+  input is validated instead). ([#257](https://github.com/open-kitty/doc-kitty/issues/257))
 - **Schemas are inlined.** Component schemas appear inside the operations that
   use them. There is no heading for each schema.
 - **Bundled bytes.** A multi-file definition publishes the bundle, whose bytes

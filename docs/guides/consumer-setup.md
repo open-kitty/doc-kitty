@@ -1445,7 +1445,7 @@ repository gets no source link.
 
 A generated page shows no source link, because its file isn't what an author
 edits. The edit link for generated pages is tracked in
-[#150](https://github.com/spec-kitty/doc-kitty/issues/150).
+[#150](https://github.com/open-kitty/doc-kitty/issues/150).
 
 ### Print control
 
@@ -1873,7 +1873,7 @@ modes yet: stay on `SANDBOX`. Allowlist and internet modes need
 `--service-container`, because the check reads the service's configuration
 with `docker inspect`. A service on Kubernetes, a plain jar or a remote server
 cannot pass either mode. Letting an operator assert the allowlist instead is a
-planned follow-up ([#287](https://github.com/spec-kitty/doc-kitty/issues/287)).
+planned follow-up ([#287](https://github.com/open-kitty/doc-kitty/issues/287)).
 
 ##### What the check verifies and how it fails
 
