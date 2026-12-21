@@ -429,8 +429,18 @@ export const GET = agentIndexRoute({
 
 `links` takes `pages`, `rss`, `bibliography` and `scenarios`, and the opt-in
 `mcp`, which is off unless you set it. `llms` and `sitemap` follow detection
-alone. The MCP server is not published yet, so `mcp: true` points readers at
-the build-from-source steps rather than at a package; see
+alone. `mcp: true` advertises the generic MCP server,
+`@open-kitty/doc-kitty-mcp`, published to GitHub Packages with the toolkit from
+0.9.0 and at the same version:
+
+```sh
+npm i -g @open-kitty/doc-kitty-mcp@0.9.0   # or run it once: npx -y @open-kitty/doc-kitty-mcp --site <url>
+```
+
+Like the toolkit, it installs from GitHub Packages only with a token that has
+`read:packages`, set up as in
+[Authenticate to GitHub Packages](#1-authenticate-to-github-packages). The advertised pointer names the package
+and links the build-from-source steps, which need no token; see
 [Let your own site advertise the wiring](./mcp-server-quickstart.md#let-your-own-site-advertise-the-wiring).
 
 On the page route, `agentPageRoute({ links: { index: false } })` drops the `up`
