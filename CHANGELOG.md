@@ -9,6 +9,238 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 <!-- Unreleased entries live in docs/changelog/unreleased/ as one file per change and are written here at release time. Do not add entries here. -->
 
+## [0.9.0] — 2026-12-21
+
+### 💥 Breaking
+
+- **The `astro` peer floor rises from 7.2.10 to 7.4.13 (#506).** Before, any
+  `astro` from 7.2.10 was accepted. Now a site on `astro` 7.2.10 to 7.4.12 must
+  upgrade it; npm refuses the install with an exact older pin. The steps are in
+  [Astro floor for the Vite advisory](docs/migrations/astro-floor-for-the-vite-advisory.md).
+
+### Added
+
+- **`llms.txt` takes a preamble (#265).** Before, `llmsTxtRoute` wrote the
+  title, the summary and the index, and a site that wanted to add prose, such
+  as a version stance, had to wrap the route. Now the `preamble` option writes
+  Markdown, inline or read from `{ file }` relative to the site root, right
+  after the summary. Without it the output is unchanged.
+
+- **A site can keep a validated list of its sub-processors and announce changes
+  to it (#403).** Before, the list lived as prose that nothing checked or
+  published. Now an optional `docs/_meta/subprocessors.yaml` holds one record per
+  sub-processor: name, contact, processing, ISO 3166-1 alpha-2 locations,
+  responsibilities, `since` and `until` dates, and optional references and
+  `tom_classification` measures. The build and `pnpm validate:catalog` check it
+  with the same rules and messages, and a bad catalog fails the build. With a
+  catalog, the site serves `api/subprocessors.json` (records and dated changes)
+  and a `subprocessors.xml` feed, both linked from `api/index.json` and both free
+  of build times; a future date announces a change in advance. Without the file
+  nothing changes. The toolkit ships no records, and this is not legal advice:
+  whether the feed meets a contract's notice terms is for counsel. A generated
+  list page follows separately. See
+  [ADR-0086](docs/adr/0086-subprocessor-catalog.md).
+
+- **The MCP server is published to GitHub Packages as `@open-kitty/doc-kitty-mcp` (#408).**
+  Before, the server in `mcp/` was a private workspace package named
+  `@spec-kitty/doc-kitty-mcp`, and the only way to run it was to build it from a
+  doc-kitty checkout. Now it carries the toolkit's version and the release
+  workflow publishes it with `@open-kitty/doc-toolkit` on every version tag.
+  The package is public: any GitHub token with `read:packages` installs it, and
+  it ships its LICENSE and NOTICE. A site with `links.mcp` now names the package
+  in `llms.txt` and `_links.mcp.title`, and still links the build-from-source
+  steps, which need no token. See
+  [the MCP server quickstart](docs/guides/mcp-server-quickstart.md).
+
+- **An empty consumer `measures.yaml` is a warning (#439).** Before, an empty,
+  `---`-only or comment-only `docs/_meta/measures.yaml` silently replaced the 17
+  shipped measures with none, and pages then failed on unknown ids with no word
+  about the cause. Now the build and `pnpm validate:catalog` warn that the file
+  has no records and replaces the shipped default; the gate prints the warning
+  before the problems it causes. The warning does not fail either.
+
+- **Frontmatter errors name the fix (#480).** Before, an unquoted value holding
+  `: ` failed with the YAML parser's message only, and an over-long
+  `description` said "must be at most 180 characters". Now
+  `dockitty-validate-frontmatter` and the build's docs loader (`astro dev` and
+  `astro build`) add a hint that names the key and shows the quoted form, for a
+  `: ` inside a value or a leading YAML indicator; the gate warns when a value
+  starting with `#` was read as a comment; and both give an over-long
+  `description`'s length and the limit ("212 characters; the limit is 180"). `dockitty-new-doc` and `dockitty-scaffold` quote
+  a value they write when YAML would misread it.
+
+### Changed
+
+- **A consumer's `starlight.head` adds to the toolkit's head entries instead of
+  replacing them (#295).** Before, setting `starlight.head` replaced the
+  toolkit's entries, so the table-of-contents rail flashed on load and a
+  theme's font links were lost, without a warning. Now the consumer's entries
+  are added after the toolkit's, and an entry identical to one of the toolkit's
+  is listed once. `starlight.head` can no longer remove the toolkit's entries:
+  a site that set it to leave out the inline pre-paint script (for example
+  under a Content Security Policy without `unsafe-inline`) or a theme's font
+  link (for example to self-host fonts) now gets them again. An entry copied
+  from an earlier guide is deduplicated only when it is identical, tag,
+  attributes and content.
+
+- **Build-time Mermaid labels ignore an `%%{init}%%` font (#370).** Before, a
+  diagram's `%%{init}%%` `fontFamily` could reach its labels. Now, the build
+  drops an `%%{init}%%` or front-matter `fontFamily`, including
+  `themeVariables.fontFamily`, so HTML labels are measured and shown in the
+  toolkit's Arial-metric font, and a diagram that set its own font looks
+  different. Every other directive value is kept. A font set in author CSS
+  (`classDef`, `style` or an `%%{init}%%` `themeCSS` rule) is still kept and can
+  still overflow; author fonts are tracked in #412.
+
+- **`dockitty-validate-catalog` skips the folders the site excludes (#436).**
+  Before, the gate checked citations and `tom_classification` ids in folders
+  that `exclude` leaves out of the build, so it could fail pages the build never
+  sees. Now it reads `exclude` from the site config next to each root, as
+  `dockitty-validate-frontmatter` does, and prints the list it applies. Two
+  things a gate run may now refuse: a site config that exists but cannot be
+  evaluated fails the root, and an unknown option exits 2 instead of being read
+  as a root. `--astro-config <path>` names a config that is not next to the docs
+  folder. See [ADR-0070](docs/adr/0070-excluded-folders.md).
+
+- **`dockitty-new-doc` and `dockitty-scaffold` read their arguments one way
+  (#450).** Before, an unknown flag was silently ignored, or its value became
+  scaffold's base folder; `--preset=…` and `--sections=…` were refused; and
+  `--section` could swallow the slug after it. Now both tools share one parser:
+  `--flag=value` equals `--flag value`, and an unknown flag, an empty value or a
+  second positional argument exits 2 and writes nothing. `new-doc` also refuses
+  a page that is not a Hub under a section-index file name (such as
+  `--template role operating-model/roles/README`), and a template page's `type`
+  follows the site's vocabulary override as the frontmatter gate resolves it.
+
+- **The toolkit's own documentation is published at `/doc-kitty/` (#501).**
+  Before, `https://open-kitty.github.io/doc-kitty/` served only the example, and
+  the install, adoption and release guides in `docs/` could be read only from a
+  checkout. Now the toolkit docs are the site root, and the example moves to
+  `/doc-kitty/example/`. Old example URLs are not redirected. The install guide
+  is [Consumer setup](docs/guides/consumer-setup.md), the only one. See
+  [ADR-0093](docs/adr/0093-publish-the-toolkit-docs-site.md).
+
+- **The Kitty structural-lint policy names `README.md` as the section index (#507).**
+  Before, `doctrine/kitty-variation/assets/kitty_variation_structural_lint.config.yaml`
+  did not say which file is a section's index, and `writing`'s structural lint
+  assumes `index.md`. Now the policy sets `section_index_basename: README.md`,
+  the option open-kitty/open-packs#439 adds to the lint. With that lint, a
+  folder that holds both files keeps `README.md` and has `index.md` flagged,
+  not the other way round. A lint without the option ignores the key, so its
+  results do not change.
+
+- **The Kitty structural lint leaves changelog fragments out, and this repository's `docs/` passes it (#520).**
+  Before, the lint required page frontmatter on `docs/changelog/unreleased/`,
+  which holds entries, not pages, and the docs gates already skip it. Now the
+  Kitty lint policy excludes the folder as well. This repository's own docs
+  were also brought in line: the operations runbooks moved from `docs/ops/` to
+  the registered `docs/operations/` section, and the architecture pages that
+  shared a file name with their feature cards were renamed (`*-design.md`,
+  `research/*-research.md`). Their old URLs on the toolkit docs site, live
+  since #501, are not redirected and now return 404 (as ADR-0093 chose for the
+  example's old URLs): `/doc-kitty/ops/ci-cd/` and `/doc-kitty/ops/releasing/`,
+  and the ten renamed `architecture/` and `architecture/research/` pages.
+
+### Fixed
+
+- **Build-time diagram labels stay readable on author colours in dark mode
+  (#369).** Before, a node whose fill the author set (a Mermaid `classDef` or
+  `style` fill, or a PlantUML ArchiMate layer colour) kept that pale fill in dark
+  mode while its label turned light, so the label nearly vanished. Mermaid's
+  edge-label halo also stayed pale green in dark mode. Now, a label on a fill the
+  author set is black or white, whichever contrasts more with that fill, in both
+  themes. On a see-through fill the label keeps its theme colour unless black or
+  white clears 4.5:1 over any page. A label colour the author set is kept, and
+  the halo follows the theme.
+- **Build-time Mermaid flowchart edges stay visible in both themes (#369).**
+  Before, a flowchart edge colour the author set (an `%%{init}%%` `lineColor` or a `linkStyle`)
+  stayed fixed, so a dark one nearly vanished on the dark page. Now, each edge
+  and its arrowhead keep the author's colour in a theme where it clears 3:1 on
+  the toolkit's page and subgraph surfaces, and take the theme's edge colour
+  where it does not.
+- **Build-time Mermaid labels are no longer cut off (#370).** Before, a diagram
+  that set its own font in an `%%{init}%%` directive was drawn in the site's
+  font, which is wider than the font its label boxes were measured in, so long
+  labels were clipped. Now, build-rendered Mermaid HTML labels are measured and
+  drawn in one Arial-metric font (Arial, Helvetica, Liberation Sans or Arimo).
+  An `%%{init}%%` `fontFamily` is neither shown nor used for measurement. A font
+  set in author CSS (`classDef`, `style` or an `%%{init}%%` `themeCSS` rule) is
+  kept and can still overflow (#412).
+
+- **A pack README keeps a leading line of non-breaking or other Unicode space (#422).**
+  Before, the pack document parser dropped such a line from the start of the
+  preamble or a section as if it were blank. Now only a line of spaces and tabs
+  counts as blank there, as before the parser was rewritten without a regex.
+
+- **`dockitty-validate-catalog` reads the bibliography and tools catalogs as the
+  build does (#435).** Before, a `bibliography.yaml` or `tools.yaml` that opened
+  with `---` lost every record in the gate, while the build read it, and an empty
+  catalog file failed the gate as "not a list". Now the gate and the measures
+  loader share one catalog reader. For the bibliography and tools catalogs it
+  parses exactly as the build's `file()` loader does: a leading `---`, a closing
+  `...` and CRLF line ends read the same, an empty or comment-only file has no
+  records, and a second YAML document fails with the line where it starts.
+  Where the build cannot load a catalog, the gate now fails it too: a byte
+  order mark in front of a plain list, a file holding only `---`, and an `id`
+  that YAML reads as a date (quote it).
+
+- **A frontmatter-style `measures.yaml` is explained in author language
+  (#438).** Before, a catalog closed with `---` failed the build and
+  `pnpm validate:catalog` with the YAML library's `parseAllDocuments()` hint.
+  Now both say `[dk-measures] <file>: holds more than one YAML document (a second
+  one starts at line N)` and which `---` to remove.
+
+- **`scaffold --preset operating-model` writes a section index for every folder
+  it fills (#451).** Before, `operating-model/roles/`, `operations/` and
+  `operations/runbooks/` had no landing page in a site built from the preset, and
+  the default tree's `operations/runbooks/incident.md` sat beside the preset's
+  `incident-response.md`. Now the preset writes those three indexes (an existing
+  one is skipped), and the default tree's incident runbook is
+  `operations/runbooks/incident-response.md`, so a tree holds one.
+
+- **Consumer builds no longer print the toolkit's content warnings (#479).**
+  Before, every generated page (print, paged hub and OpenAPI pages) and the
+  built-in 404 page made Astro warn `Entry docs → <id> was not found` twice,
+  and a site without a `bibliography` or `tools` collection got "does not exist
+  or is empty" warnings. Now the toolkit skips lookups for pages Starlight made
+  up and reads a catalog only when a page cites it. Starlight's own two
+  warnings remain; see the consumer setup guide's "Build warnings".
+
+- **`dockitty-assert-diagrams` no longer fails a page that only names diagram
+  markup in prose.** A code span such as `<div class="plantuml-error">` reaches
+  the built page with only its `<` escaped, and the gate read it as a failed
+  render. The `plantuml-error` and `language-mermaid`/`language-plantuml`
+  checks now match only inside a real tag.
+
+- **A page's source link names the file's repository path when the docs tree
+  is outside the site folder.** Before, a site with `docsDir: '../docs'` and
+  `repository.siteDir: 'site'` showed each page's source link as
+  `blob/main/site/../docs/…`, which is how it appears when copied and in
+  machine outputs. Now it is `blob/main/docs/…`, and a path that would lead out
+  of the repository gets no source link.
+
+### Security
+
+- **A site that meets the toolkit's peers can no longer resolve a Vite release inside the critical dev-server advisory (#506).**
+  Before, the `astro` peer accepted `>=7.2.10 <8`, so a site could keep an
+  older `astro` with Vite 8.3.0 to 8.3.6 (remote code execution through a
+  network-exposed dev server), and each site patched it with its own
+  override. Now the peer is `>=7.4.13 <8`: `astro` 7.4.13 is the first release
+  whose Vite range leaves the affected releases out. npm upgrades `astro` or,
+  with an exact older pin, refuses the install; pnpm keeps a locked older
+  `astro` and reports it only in `pnpm peers check`, so run
+  `pnpm add astro@^7.4.13` on such a lockfile. See
+  [Astro floor for the Vite advisory](docs/migrations/astro-floor-for-the-vite-advisory.md).
+
+### Documentation
+
+- **A docs tree next to the site project is documented and tested (#266).**
+  Before, the consumer setup guide described docs inside the site project only,
+  and nothing built a `docsDir: '../docs'` site. Now the guide's "Docs outside
+  the site project" lists the paths to set, and a consumption test builds that
+  layout and checks the sidebar, edit and source links, `llms.txt`, the OKF
+  export and the gates' `--astro-config`.
+
 ## [0.8.4] — 2026-12-19
 
 ### Added
@@ -2079,7 +2311,8 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/spec-kitty/doc-kitty/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.1...v0.8.2
