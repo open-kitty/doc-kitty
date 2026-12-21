@@ -260,11 +260,18 @@ describe('consumption packaging-gap self-test (C-2/C-4, INV-15) — two-arm', ()
       'The collection "i18n" does not exist or is empty.',
       'Entry docs → 404 was not found.',
     ];
-    const contentWarnings = build.output
+    const allContentWarnings = build.output
       .split(/\r?\n|(?=\d\d:\d\d:\d\d \[WARN\])/)
-      .filter((line) => line.includes('[WARN] [content]'))
-      .filter((line) => !STARLIGHT_OWN.some((own) => line.includes(own)));
+      .filter((line) => line.includes('[WARN] [content]'));
+    const contentWarnings = allContentWarnings.filter((line) => !STARLIGHT_OWN.some((own) => line.includes(own)));
     expect(contentWarnings).toEqual([]);
+    // Starlight emits each of its own at most once per build. More means the
+    // toolkit repeats the lookup (before #479 the 404 lookup came once per page),
+    // which a filter by text alone would let through.
+    for (const own of STARLIGHT_OWN) {
+      const seen = allContentWarnings.filter((line) => line.includes(own)).length;
+      expect(seen, `"${own}" appeared ${seen} times`).toBeLessThanOrEqual(1);
+    }
   }, 600_000);
 
   it('T022 (ARM 2 — fail-closed): removing the derived module FAILS the build, naming the specifier', () => {
