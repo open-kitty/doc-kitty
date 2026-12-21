@@ -35,7 +35,12 @@ test('fails closed: missing token and 404 are errors, and only errors exit 1', (
   assert.equal(exitCode(['ok', 'warning']), 0);
 });
 
-test('HTTP 404 on a rehearsal (nothing published) → warning; after a publish → error', () => {
+test('HTTP 404 on a rehearsal stays an error for a package already published', () => {
+  const base = { name: 'doc-toolkit', expected: 'public', status: 404, body: { message: 'Not Found' } };
+  assert.equal(decideVisibility({ ...base, published: false }).level, 'error');
+});
+
+test('HTTP 404 on a rehearsal (nothing published) for a package before its first publish → warning; after a publish → error', () => {
   const base = { name: 'doc-kitty-mcp', expected: 'public', status: 404, body: { message: 'Not Found' } };
   assert.equal(decideVisibility({ ...base, published: false }).level, 'warning');
   assert.match(decideVisibility({ ...base, published: false }).message, /NOT verified/);

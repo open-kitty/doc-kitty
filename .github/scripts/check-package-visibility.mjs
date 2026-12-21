@@ -14,6 +14,9 @@
 //   error   — also: no token (a configuration bug), or HTTP 404. The package
 //             exists once published, so a 404 means it is invisible to this
 //             token, which is the failure this check exists to catch.
+//   warning — HTTP 404 on a rehearsal (DK_PUBLISHED=false) for a package in
+//             FIRST_PUBLISH_PENDING: it does not exist before its first
+//             publish. Reported as NOT verified, never as a pass.
 //   warning — the token was refused (401 or 403). GitHub documents this endpoint
 //             for classic tokens only, but the release run's GITHUB_TOKEN read
 //             it on 2026-12-12 (Actions run 48987572371); this path is the
@@ -39,6 +42,11 @@ export const PACKAGES = Object.freeze({
   'doc-kitty-mcp': 'public',
 });
 
+// Packages not published yet. On a rehearsal (nothing published) a 404 for one
+// of these is a warning: it does not exist before its first publish. Every
+// other package stays fail-closed. Remove a name once its first release is out.
+export const FIRST_PUBLISH_PENDING = Object.freeze(new Set(['doc-kitty-mcp']));
+
 const MANUAL = 'Check it by hand on the package settings page and record the date (docs/operations/releasing.md, "Package visibility").';
 
 /**
@@ -56,7 +64,7 @@ export function decideVisibility({ name, expected, missingToken, status, body, e
   if (error) {
     return { level: 'warning', message: `${pkg}: could not query package metadata (${error}). Visibility NOT verified. ${MANUAL}` };
   }
-  if (status === 404 && !published) {
+  if (status === 404 && !published && FIRST_PUBLISH_PENDING.has(name)) {
     // A rehearsal publishes nothing, so a package before its first publish is
     // not there yet. That is not a pass either: say it was not verified.
     return {

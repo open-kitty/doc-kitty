@@ -148,11 +148,10 @@ export function mcpLaunchUsage(site: URL | undefined): string {
 }
 
 /**
- * Where `links.mcp` sends a reader to get the server (#307). The
- * `@open-kitty/doc-kitty-mcp` package has not been published yet (publishing
- * is #408), so an `npm:` name would point at nothing installable.
- * Until it ships, both surfaces point here: the build-from-source steps in the
- * MCP quickstart. #408 swaps this for the registry form.
+ * Where `links.mcp` sends a reader to get the server (#307). Both surfaces
+ * name `@open-kitty/doc-kitty-mcp` on GitHub Packages (#408) and point here,
+ * the build-from-source steps in the MCP quickstart, which need no registry
+ * token. Sites built before #408 baked this anchor in: keep it stable.
  */
 export const MCP_BUILD_FROM_SOURCE_URL =
   'https://github.com/open-kitty/doc-kitty/blob/main/docs/guides/mcp-server-quickstart.md#build-from-source';

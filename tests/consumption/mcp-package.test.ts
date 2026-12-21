@@ -434,7 +434,7 @@ describe('mcp package clean-room consumption (WP06, NFR-003/C-002/US-3)', () => 
       'https://github.com/open-kitty/doc-kitty/blob/main/docs/guides/mcp-server-quickstart.md#build-from-source';
     expect(builtIndex._links.mcp).toEqual({
       href: buildFromSource,
-      title: 'Doc-Kitty MCP server (not published yet: build it from source, see href)',
+      title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: see href)',
       usage: `doc-kitty-mcp --site ${EXAMPLE_BAKED_ORIGIN}`,
     });
 
@@ -442,8 +442,8 @@ describe('mcp package clean-room consumption (WP06, NFR-003/C-002/US-3)', () => 
     expect(llmsTxt).not.toContain('npm:@open-kitty/doc-kitty-mcp');
     const mcpLines = llmsTxt.split('\n').filter((line) => line.startsWith('MCP server'));
     expect(mcpLines).toEqual([
-      `MCP server (not published yet, build it from source: ${buildFromSource}): ` +
-        `once built, doc-kitty-mcp --site ${EXAMPLE_BAKED_ORIGIN} serves the machine index ` +
+      `MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: ${buildFromSource}): ` +
+        `once installed, doc-kitty-mcp --site ${EXAMPLE_BAKED_ORIGIN} serves the machine index ` +
         `(${EXAMPLE_BAKED_ORIGIN}/api/index.json) to MCP clients`,
     ]);
   });

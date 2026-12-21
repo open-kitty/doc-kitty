@@ -29,12 +29,12 @@ client, the two input modes, Windows notes) lives in the docs guide:
 [docs/guides/mcp-server-quickstart.md](../docs/guides/mcp-server-quickstart.md)
 - the guide is the single owner so the story cannot drift between surfaces.
 
-In short: the package is not published yet (#408), so build it from source.
-`pnpm pack --filter @open-kitty/doc-kitty-mcp` builds and packs it; install the
-tarball, then launch `doc-kitty-mcp --site <url>` or `--dir <path>`. The launch
+In short: install `@open-kitty/doc-kitty-mcp` from the GitHub Packages npm
+registry (a token with `read:packages` is needed), or build it from source with
+`pnpm pack --filter @open-kitty/doc-kitty-mcp` and install the tarball. Then launch `doc-kitty-mcp --site <url>` or `--dir <path>`. The launch
 line is exactly the one the toolkit emits into `_links.mcp.usage` and
-`llms.txt` when a site opts in with `links.mcp`; both surfaces point at the
-guide's build-from-source section until the package ships.
+`llms.txt` when a site opts in with `links.mcp`; both surfaces name the
+package and point at the guide's build-from-source section.
 
 ## What you get
 
@@ -66,13 +66,10 @@ or as fabricated content. All seven codes:
 
 ## Publishing status
 
-Not published to any registry yet. The operator ruled on 2026-11-21 to publish
-it to GitHub Packages with `@open-kitty/doc-toolkit`; that work is tracked in
-[#408](https://github.com/open-kitty/doc-kitty/issues/408). The GitHub Packages
-npm registry requires a token even to install public packages. Until #408
-ships, the tarball form above is the only supported installation, and the
-advertised launch line names the installed bin - never an
-`npx -y @open-kitty/...` registry form.
+Published to the GitHub Packages npm registry as `@open-kitty/doc-kitty-mcp`,
+with `@open-kitty/doc-toolkit` and at the same version, from the release that
+ships #408. The package is public; GitHub Packages still needs a token with
+`read:packages` to install it. Building from source (above) needs no token.
 
 ## Development
 

@@ -144,13 +144,13 @@ export function llmsTxtRoute(options: LlmsTxtRouteOptions): APIRoute {
     if (preamble) lines.push(preamble, '');
     lines.push(`Full machine index: ${absolute(site, '/api/index.json')}`, '');
     // FR-009 (WP01/T005): the opt-in MCP wiring mention — one line naming the
-    // capability and pointing at the machine index it serves. #307: the
-    // package is not published (#408), so the line says so first and points
-    // at the build-from-source steps; no `npm:`/`npx` form until it ships.
+    // capability and pointing at the machine index it serves. #408: the
+    // package ships to GitHub Packages with the toolkit; the line names it and
+    // keeps the build-from-source link, whose anchor earlier sites baked in.
     if (options.links?.mcp) {
       lines.push(
-        `MCP server (not published yet, build it from source: ${MCP_BUILD_FROM_SOURCE_URL}): ` +
-          `once built, ${mcpLaunchUsage(site)} ` +
+        `MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: ${MCP_BUILD_FROM_SOURCE_URL}): ` +
+          `once installed, ${mcpLaunchUsage(site)} ` +
           `serves the machine index (${absolute(site, '/api/index.json')}) to MCP clients`,
         '',
       );

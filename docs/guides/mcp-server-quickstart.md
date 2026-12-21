@@ -22,12 +22,24 @@ directory.
 Prereqs: Node >= 22.22 and an MCP client (Claude Code/Desktop, Cursor,
 VS Code, opencode...).
 
+## Install from GitHub Packages
+
+From the release that ships it (with `@open-kitty/doc-toolkit`, #408), the
+server is published to the GitHub Packages npm registry as
+`@open-kitty/doc-kitty-mcp`. The package is public, but GitHub Packages never
+serves a package anonymously: map the scope in your project's `.npmrc`
+(`@open-kitty:registry=https://npm.pkg.github.com`) and put a token with
+`read:packages` in your user-level `~/.npmrc`, as the
+[consumer setup guide](./consumer-setup.md) shows for the toolkit. Then:
+
+```bash
+npm i -g @open-kitty/doc-kitty-mcp   # or run it once: npx -y @open-kitty/doc-kitty-mcp --site <url>
+```
+
 ## Build from source
 
-The package is not published to any registry yet, so
-`npm install @open-kitty/doc-kitty-mcp` fails. Publishing it is tracked in
-[#408](https://github.com/open-kitty/doc-kitty/issues/408). Until then, build
-the server from a doc-kitty checkout and install the packed tarball:
+Without a registry token, or to run unreleased changes, build the server from
+a doc-kitty checkout and install the packed tarball:
 
 ```bash
 git clone https://github.com/open-kitty/doc-kitty.git && cd doc-kitty
@@ -37,7 +49,7 @@ npm i -g ./open-kitty-doc-kitty-mcp-<version>.tgz   # or: npx ./open-kitty-doc-k
 ```
 
 `npm i -g` puts the `doc-kitty-mcp` bin on your `PATH`. The `npx` form runs it
-once without installing it. Once the package is published, the registry form will be `npx -y @open-kitty/doc-kitty-mcp ...`.
+once without installing it.
 
 ## Against a deployed site
 

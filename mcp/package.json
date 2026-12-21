@@ -19,7 +19,10 @@
     "doc-kitty-mcp": "./dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.d.ts",
+    "LICENSE",
+    "NOTICE"
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
