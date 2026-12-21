@@ -47,7 +47,7 @@ exist yet and say where it should live.
   `tags="…"`) include. Its `/api/pages/<id>.json` `markdown` already holds the
   included scenarios, and `includes` lists each one's `src` and its `scenario`
   or `tags`. Edit the `.feature` file named in `src`.
-- Optional: where `@spec-kitty/doc-kitty-mcp` is installed, it can serve the
+- Optional: where `@open-kitty/doc-kitty-mcp` is installed, it can serve the
   same corpus to an agent. Nothing here needs it.
 
 Doc Kitty skill, shipped in `@open-kitty/doc-toolkit` v0.8.4

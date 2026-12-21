@@ -24,7 +24,7 @@ packages:
 
   '@open-kitty/doc-kitty-mcp@file:doc-kitty-mcp.tgz':
     resolution: {integrity: sha512-NMHAiwF6aIASVh8ctIsVut47dqbAwE1V33PTek08nXofqFrh9cXnFJ+Gp3vu5nkxHHT7mLMDAPut8O/E+IqxcQ==, tarball: file:doc-kitty-mcp.tgz}
-    version: 0.8.3
+    version: 0.8.4
     engines: {node: '>=22.22.0'}
     hasBin: true
 
