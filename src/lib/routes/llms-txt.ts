@@ -89,6 +89,7 @@ function resolvePreamble(preamble: LlmsTxtRouteOptions['preamble']): string | un
     } catch (error) {
       throw new Error(
         `[dk-routes] llms.txt preamble: cannot read ${preamble.file} (resolved to ${file}): ${(error as Error).message}`,
+        { cause: error },
       );
     }
   }
