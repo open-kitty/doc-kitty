@@ -42,8 +42,10 @@ test('HTTP 404 on a rehearsal stays an error for a package already published', (
 
 test('HTTP 404 on a rehearsal (nothing published) for a package before its first publish → warning; after a publish → error', () => {
   const base = { name: 'doc-kitty-mcp', expected: 'public', status: 404, body: { message: 'Not Found' } };
-  assert.equal(decideVisibility({ ...base, published: false }).level, 'warning');
-  assert.match(decideVisibility({ ...base, published: false }).message, /NOT verified/);
+  const pending = new Set(['doc-kitty-mcp']);
+  assert.equal(decideVisibility({ ...base, published: false, pending }).level, 'warning');
+  assert.match(decideVisibility({ ...base, published: false, pending }).message, /NOT verified/);
+  assert.equal(decideVisibility({ ...base, published: false }).level, 'error', 'published packages stay fail-closed');
   assert.equal(decideVisibility({ ...base, published: true }).level, 'error');
   assert.equal(decideVisibility(base).level, 'error');
 });

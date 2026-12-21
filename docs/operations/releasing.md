@@ -84,11 +84,18 @@ sets. Only an org owner can change it, on the package settings page reached from
 the repository's [Packages page](https://github.com/open-kitty/doc-kitty/packages).
 
 **Last verified by an org owner:** 2026-12-12, by the Architect (#466), for
-`@spec-kitty/doc-toolkit`. Not yet verified for `@open-kitty/doc-toolkit`. The
-same day, the release workflow's `visibility` job read the setting back as
-public on its own
+`@spec-kitty/doc-toolkit`. Not yet verified by hand for the `@open-kitty`
+packages. The same day, the release workflow's `visibility` job read the setting
+back as public on its own
 ([rehearsal run](https://github.com/open-kitty/doc-kitty/actions/runs/48987572371),
 dispatched on `main` at `0b0f063`).
+
+**Last read by the release run:** 2026-12-21, by the `visibility` job of the
+v0.9.0 release
+([run 50843708826](https://github.com/open-kitty/doc-kitty/actions/runs/50843708826),
+tag `v0.9.0` at `e5181b8`): `@open-kitty/doc-toolkit is public, as recorded.` and
+`@open-kitty/doc-kitty-mcp is public, as recorded.`, the MCP package's first
+publish.
 
 **Install with a workflow's `GITHUB_TOKEN`, including from fork pull requests:**
 expected, **still not verified**. The rehearsal above shows only that this
@@ -109,7 +116,8 @@ setup guide.
   visibility from this table fails the job, and so does a missing token or an
   HTTP 404 (the package exists after a publish, so a 404 means it is invisible to
   the token). One exception: on a rehearsal, which publishes nothing, a 404 for a
-  package not published yet (`FIRST_PUBLISH_PENDING` in the script) is a
+  package not published yet (`FIRST_PUBLISH_PENDING` in the script, empty since
+  v0.9.0 published the MCP server) is a
   warning, "not verified". Remove the package from that list once its first
   release is out. The run's `GITHUB_TOKEN` can read this endpoint: the 2026-12-12
   [rehearsal](https://github.com/open-kitty/doc-kitty/actions/runs/48987572371)
@@ -183,8 +191,14 @@ setup guide.
    [Packages page](https://github.com/open-kitty/doc-kitty/packages) (or with an
    authenticated `npm view @open-kitty/doc-toolkit@<version>` and
    `npm view @open-kitty/doc-kitty-mcp@<version>` against the GitHub
-   Packages registry), then create the GitHub release for the tag with the
-   CHANGELOG section as its notes.
+   Packages registry), and the GitHub release the run's `github-release` job
+   created for the tag: titled "DocKitty <version>", with the CHANGELOG
+   section as its notes, marked latest only when it is the newest stable
+   version. The job runs only after a successful publish; a rehearsal prints
+   what it would create (the "GitHub Release rehearsal" step) and creates
+   nothing. If the job failed, create the release by hand with the same
+   title and notes (`node .github/scripts/github-release.mjs --version
+   <version>` writes them to `release-notes.md`).
 9. **Check the visibility.** Read the `visibility` job of the release run. If it
    read the value, it passed. If it warned that the visibility was not verified,
    do the [manual check](#how-it-is-checked) and record the date. This applies to

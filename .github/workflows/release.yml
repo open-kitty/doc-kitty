@@ -3,7 +3,7 @@
 # (#408), so one tag releases both.
 #
 # Runbook: docs/operations/releasing.md. Tag convention matches the existing v0.1.0 tag:
-# `v<semver>`. Three jobs:
+# `v<semver>`. Four jobs:
 #
 #   verify  — read-only. Fails closed unless the tag equals `src/package.json`
 #             `version`, `mcp/package.json` carries the same version, the
@@ -16,6 +16,10 @@
 #             verified tarballs, and publishes exactly them to the GitHub Packages
 #             npm registry (npm.pkg.github.com) with the run's built-in
 #             GITHUB_TOKEN. No external publish secret is needed.
+#   github-release — the ONLY job holding `contents: write`. After a successful
+#             publish of a tag, creates the GitHub Release (title, CHANGELOG
+#             notes, latest only for the newest stable version). A rehearsal
+#             runs the same script with --dry-run in `verify` and creates nothing.
 #   visibility — `packages: read` only. Checks that each published package's
 #             visibility on GitHub Packages matches the record in releasing.md
 #             (#466); warns when the token cannot read it.
@@ -142,6 +146,13 @@ jobs:
           for pkg in doc-toolkit doc-kitty-mcp; do
             npm publish "$RUNNER_TEMP/release/open-kitty-$pkg-$VERSION.tgz" --dry-run --access public --tag "$DIST_TAG"
           done
+      # Rehearses the GitHub Release the `github-release` job creates after a
+      # real publish: the same script, notes and latest decision, created nowhere.
+      - name: GitHub Release rehearsal (dry run, creates nothing)
+        if: github.event_name != 'push'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: node .github/scripts/github-release.mjs --version "$VERSION" --dry-run --notes-file "$RUNNER_TEMP/release-notes.md"
       - name: Upload the verified tarballs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -220,3 +231,38 @@ jobs:
           # answers 404 as a warning, not an error.
           DK_PUBLISHED: ${{ needs.publish.result == 'success' }}
         run: node .github/scripts/check-package-visibility.mjs
+
+  # GitHub Release for the pushed tag (the release page). Runs only after the
+  # publish job succeeded, so a page never announces a version that is not on
+  # the registry. Title "DocKitty <version>", notes = that version's CHANGELOG
+  # section verbatim, latest only for the newest stable version, prerelease for
+  # a version with a `-`. The only job with `contents: write`; it installs
+  # nothing. A rehearsal runs the same script with --dry-run in `verify`.
+  github-release:
+    needs: [verify, publish]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release for the tag
+    steps:
+      - name: Checkout (tags, for the latest decision)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the release
+        id: plan
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: node .github/scripts/github-release.mjs --version "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          TITLE: ${{ steps.plan.outputs.title }}
+          LATEST: ${{ steps.plan.outputs.latest }}
+          PRERELEASE: ${{ steps.plan.outputs.prerelease }}
+        run: |
+          args=(--verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md" --latest="$LATEST")
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh release create "$TAG" "${args[@]}" --repo "$GITHUB_REPOSITORY"
