@@ -93,6 +93,11 @@ import { marksGroupIndex } from './consumer-sidebar.js';
 
 /** The attribute that marks a group's index link in a sidebar you write (ADR-0091). */
 export { GROUP_INDEX_ATTR } from './route-shaping.js';
+/**
+ * The theme contract's types (ADR-0008, ADR-0011), exported so a theme kept in
+ * its own package can be typed without reaching into toolkit internals.
+ */
+export type { DocKittyTheme, DocKittyAssets } from './theme.js';
 import { materialiseOpenApiSpecs, composeSitemapPredicates, unregisterSitemapPredicate } from './openapi/materialise.mjs';
 // The sitemap seams of the plan's parallel-edit registry (`sitemapPredicates`
 // and `composeSitemapPredicates`) live in materialise.mjs, dependency-light, so

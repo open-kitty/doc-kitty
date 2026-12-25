@@ -4,7 +4,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { DocKittyTheme } from '../lib/theme.js';
+// The published export (ADR-0008): a theme in its own package types itself from /config.
+import type { DocKittyTheme } from '../lib/config.js';
 import { faviconHref, docKittyFavicon, DK_FAVICON_BASENAME } from '../lib/favicon.js';
 
 /**
@@ -131,6 +132,46 @@ describe('docKittyFavicon integration', () => {
       logger: { warn: vi.fn(), info: vi.fn() },
     } as never);
     expect(existsSync(path.join(outDir, `${DK_FAVICON_BASENAME}.svg`))).toBe(false);
+  });
+
+  it('resolves a specifier from the consumer root when the toolkit cannot see it (a brand theme in its own package)', async () => {
+    // The fixture package is installed under a consumer root; the toolkit
+    // module (`resolveFrom`) sits in an unrelated tree that cannot see it.
+    const { specifier, resolveFrom: consumerModule, bytes } = fixturePackage();
+    const consumerRoot = new URL('./', consumerModule).href;
+    const toolkitElsewhere = pathToFileURL(
+      path.join(mkdtempSync(path.join(tmpdir(), 'dk-toolkit-')), 'favicon.js'),
+    ).href;
+    const outDir = mkdtempSync(path.join(tmpdir(), 'dk-dist-'));
+    const warn = vi.fn();
+
+    const integration = docKittyFavicon(specifier, { resolveFrom: toolkitElsewhere });
+    integration.hooks['astro:config:setup']!({
+      config: { root: new URL(consumerRoot) },
+      updateConfig: vi.fn(),
+    } as never);
+    await integration.hooks['astro:build:done']!({
+      dir: pathToFileURL(`${outDir}/`),
+      logger: { warn, info: vi.fn() },
+    } as never);
+
+    expect(warn).not.toHaveBeenCalled();
+    expect(readFileSync(path.join(outDir, `${DK_FAVICON_BASENAME}.svg`), 'utf8')).toBe(bytes);
+  });
+
+  it('without the consumer root, the same specifier is unresolvable (control)', async () => {
+    const { specifier } = fixturePackage();
+    const toolkitElsewhere = pathToFileURL(
+      path.join(mkdtempSync(path.join(tmpdir(), 'dk-toolkit-')), 'favicon.js'),
+    ).href;
+    const outDir = mkdtempSync(path.join(tmpdir(), 'dk-dist-'));
+    const warn = vi.fn();
+    const integration = docKittyFavicon(specifier, { resolveFrom: toolkitElsewhere });
+    await integration.hooks['astro:build:done']!({
+      dir: pathToFileURL(`${outDir}/`),
+      logger: { warn, info: vi.fn() },
+    } as never);
+    expect(warn).toHaveBeenCalled();
   });
 
   it('warns instead of throwing when the specifier cannot be resolved', async () => {

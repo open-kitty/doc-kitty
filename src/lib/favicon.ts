@@ -59,21 +59,38 @@ export interface FaviconIntegrationOptions {
   resolveFrom?: string;
 }
 
-/** Resolve a favicon specifier to an absolute file path, or null if unresolvable. */
-function resolveFaviconFile(favicon: string, resolveFrom: string): string | null {
-  try {
-    return createRequire(resolveFrom).resolve(favicon);
-  } catch {
-    // Not a resolvable module specifier — try it as a path on disk (a theme may
-    // legitimately declare a project-relative file).
+/**
+ * Resolve a favicon specifier to an absolute file path, or null if unresolvable.
+ *
+ * Tried in order: the specifier as a module from `resolveFrom` (the toolkit),
+ * then from the consumer's project root, so a theme shipped in a separate
+ * package the consumer installs (a brand package, not the toolkit) resolves
+ * too; then as a path relative to `resolveFrom`, then to the consumer's root.
+ */
+function resolveFaviconFile(favicon: string, resolveFrom: string, consumerRoot?: string): string | null {
+  const consumerFrom = consumerRoot ? new URL('package.json', consumerRoot).href : undefined;
+  for (const from of [resolveFrom, consumerFrom]) {
+    if (!from) continue;
     try {
-      const abs = path.resolve(path.dirname(fileURLToPath(resolveFrom)), favicon);
+      return createRequire(from).resolve(favicon);
+    } catch {
+      // Not resolvable from here; try the next base.
+    }
+  }
+  // Not a resolvable module specifier — try it as a path on disk (a theme may
+  // legitimately declare a project-relative file).
+  const dirs = [path.dirname(fileURLToPath(resolveFrom))];
+  if (consumerRoot) dirs.push(fileURLToPath(consumerRoot));
+  for (const dir of dirs) {
+    try {
+      const abs = path.resolve(dir, favicon);
       readFileSync(abs);
       return abs;
     } catch {
-      return null;
+      // Not on disk here either.
     }
   }
+  return null;
 }
 
 /**
@@ -101,11 +118,15 @@ export function docKittyFavicon(
   // `astro dev` also answers the unprefixed path, so a site with a `base` does
   // not 404 a bare `/<file>` request.
   const devPaths = new Set([devPath, `/${fileName}`]);
+  // The consumer's project root, recorded at config time: the second place a
+  // specifier is resolved from (a brand theme in its own package).
+  let consumerRoot: string | undefined;
 
   return {
     name: 'doc-kitty:favicon',
     hooks: {
-      'astro:config:setup': ({ updateConfig }) => {
+      'astro:config:setup': ({ config, updateConfig }) => {
+        consumerRoot = config?.root?.href;
         if (!emitting) return;
         updateConfig({
           vite: {
@@ -120,7 +141,7 @@ export function docKittyFavicon(
                   server.middlewares.use((req, res, next) => {
                     const url = (req as { url?: string }).url ?? '';
                     if (!devPaths.has(url.split('?')[0])) return next();
-                    const file = resolveFaviconFile(favicon!, resolveFrom);
+                    const file = resolveFaviconFile(favicon!, resolveFrom, consumerRoot);
                     if (!file) return next();
                     const response = res as {
                       setHeader: (k: string, v: string) => void;
@@ -137,7 +158,7 @@ export function docKittyFavicon(
       },
       'astro:build:done': ({ dir, logger }) => {
         if (!emitting) return;
-        const file = resolveFaviconFile(favicon!, resolveFrom);
+        const file = resolveFaviconFile(favicon!, resolveFrom, consumerRoot);
         if (!file) {
           logger.warn(
             `theme favicon '${favicon}' could not be resolved — no favicon emitted, ` +
