@@ -2,7 +2,7 @@
 title: Theming and chrome
 description: "How a consumer changes the docsite's look and chrome without forking: slots, tokens, and per-kind layouts."
 doc_status: active
-updated: 2026-10-19T00:00:00Z
+updated: 2026-12-25T00:00:00Z
 type: Architecture
 kind: Reference
 authors:
@@ -407,6 +407,31 @@ The Spec Kitty brand header rides this `assets` forwarding: its logo-in-nav word
 comes from Starlight-native `logo`/`title` config plus brand CSS, so it needs no
 header component. A theme that wants a different header supplies one through
 `dk:site-header`.
+
+### A theme in its own package
+
+A theme does not have to live in this repository. A package the consumer
+installs can export a `DocKittyTheme` and the consumer passes it as `theme`:
+
+```ts
+import type { DocKittyTheme } from '@open-kitty/doc-toolkit/config';
+
+export const myBrand: DocKittyTheme = {
+  name: 'my-brand',
+  customCss: ['@my-org/brand/tokens.css', '@my-org/brand/doc-kitty.css'],
+  assets: { logo: '@my-org/brand/logo.svg', favicon: '@my-org/brand/logo.svg' },
+};
+```
+
+- **Types.** `@open-kitty/doc-toolkit/config` exports `DocKittyTheme` and
+  `DocKittyAssets`, so the theme needs no toolkit internals.
+- **Specifiers.** `customCss` and `logo` go through Vite and Astro's asset
+  pipeline, so any package the consumer has installed resolves. `favicon` is
+  resolved at config time, from the toolkit's own package first and then from
+  the consumer's project root, so a favicon in the brand package resolves too.
+- **Direction.** The toolkit never depends on such a package. Whether a brand
+  ships inside this repository or in its own package is a decision about that
+  brand: ADR-0011 recorded it for the Spec Kitty brand.
 
 ## Version and risk notes
 
