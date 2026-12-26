@@ -1,7 +1,7 @@
 {
-  "event_count": 2,
-  "last_event_id": "01MARTGSY04G60RRB5EW2WTH11",
-  "materialized_at": "2026-12-26T09:22:13.568684+00:00",
+  "event_count": 3,
+  "last_event_id": "01MARTGVKX5S71CVR46Y3HDV02",
+  "materialized_at": "2026-12-26T09:22:15.293900+00:00",
   "mission_number": "",
   "mission_slug": "compose-open-kitty-design-01MARQY3",
   "mission_type": "software-dev",
@@ -15,7 +15,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 2
+    "planned": 3
   },
   "work_packages": {
     "WP01": {
@@ -31,6 +31,13 @@
       "lane": "planned",
       "last_event_id": "01MARTGSY04G60RRB5EW2WTH11",
       "last_transition_at": "2026-12-26T09:22:13.568684+00:00"
+    },
+    "WP03": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MARTGVKX5S71CVR46Y3HDV02",
+      "last_transition_at": "2026-12-26T09:22:15.293900+00:00"
     }
   }
 }
