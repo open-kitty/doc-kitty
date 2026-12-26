@@ -59,7 +59,7 @@ The convention itself is staged as Spec Kitty doctrine in
 `doctrine/kitty-variation/`: a styleguide, four procedures, a glossary, four
 anti-patterns and a structural-lint policy, generated from the vocabulary the
 validator enforces (`pnpm generate:doctrine`; never edit it by hand). The files
-are handed to spec-kitty-open-packs, which ships them in its `writing` pack
+are handed to open-packs, which ships them in its `writing` pack
 ([`doctrine/README.md`](./doctrine/README.md)). The two complement each other:
 the skills carry how to operate the toolkit, the doctrine states the
 convention. The skills stay when open-packs ships the doctrine

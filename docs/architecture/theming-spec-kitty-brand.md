@@ -2,7 +2,7 @@
 title: Spec Kitty brand theme
 description: "The derived --dk-* values and atomic-design chrome for the Spec Kitty brand theme, transcribed from the brand guide and self-contained."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: Architecture
 kind: Reference
 authors:
@@ -201,6 +201,18 @@ contrast with the light-mode deep-gold variant + offset.
 default→brand layering; components are doc-kitty's own atoms/molecules/organisms; logo,
 favicon, fonts, and diagram theme are carried as doc-kitty's own copies. Nothing
 references `@spec-kitty/tokens`, the CDN, or the repo at build or run time.
+
+**Marks.** The files in `src/themes/spec-kitty/assets/` (`logo.svg`,
+`favicon.svg`, `social-card.svg` and its rasterization `social-card.png`) are
+doc-kitty's own drawings, as each file's header records: self-authored
+placeholders in the brand palette, none copied from `spec-kitty-design`. The
+Spec Kitty logo is used in this theme with the permission of Spec Kitty, Inc.;
+the basis of that permission is held in restricted records. The permission covers
+the Spec Kitty logo itself; the placeholder marks above are doc-kitty's own
+drawings and need no permission.
+The theme ships no font files; Falling Sky and Swansea are named in the font
+stacks only (their licences are tracked in
+[#533](https://github.com/open-kitty/doc-kitty/issues/533)).
 
 ## References
 
