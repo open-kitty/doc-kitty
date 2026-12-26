@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "mission_slug": "compose-open-kitty-design-01MARQY3",
+  "mission_id": "01MARQY3SVXBV0D78DD933XKRK",
+  "mission_branch": "kitty/mission-compose-open-kitty-design-01MARQY3",
+  "target_branch": "main",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture/theming-spec-kitty-brand.md",
+        "docs/changelog/unreleased/533-spec-kitty-font-licences.md",
+        "src/tests/fixtures/chrome/golden/css.txt",
+        "src/tests/fixtures/chrome/golden/stamp.json",
+        "src/themes/spec-kitty/assets/README.md",
+        "src/themes/spec-kitty/brand.css",
+        "src/themes/spec-kitty/deck.css",
+        "src/themes/spec-kitty/index.ts",
+        "tests/consumption/consumer-fixture/src/theme/index.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "docs/adr/0094-compose-brand-themes-from-external-packages.md",
+        "docs/adr/0095-theme-deck-styling-and-persona-base-layout.md",
+        "docs/adr/0096-diagram-sentinel-coverage.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "src/components/molecules/ReferenceItem.astro",
+        "src/components/molecules/RelatedCard.astro",
+        "src/components/slots/ExternalReferences.astro",
+        "src/components/slots/OnThisPage.astro",
+        "src/components/slots/Related.astro",
+        "src/themes/spec-kitty/components/molecules/ReferenceItem.astro",
+        "src/themes/spec-kitty/components/molecules/RelatedCard.astro"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "docs/changelog/unreleased/persona-base-layout.md",
+        "src/lib/manifest.ts",
+        "src/styles/dk-components.css",
+        "src/tests/persona-base-kind.test.ts",
+        "src/themes/spec-kitty/components/brand-components.css"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "docs/architecture/diagrams-design.md",
+        "docs/changelog/unreleased/diagram-sentinel-coverage.md",
+        "src/lib/integrations/diagrams.ts",
+        "src/lib/rehype/sentinel-arrowheads.ts",
+        "src/lib/remark/plantuml-meta.internal.ts",
+        "src/tests/diagram-sentinel-coverage.test.ts",
+        "src/tests/fixtures/diagram-coverage/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "docs/changelog/unreleased/535-theme-deck-styling.md",
+        "example/src/pages/presentations/**",
+        "src/layouts/DeckLayout.astro",
+        "src/lib/config.ts",
+        "src/lib/deck-manifest.ts",
+        "src/lib/favicon.ts",
+        "src/lib/specifier-resolve.ts",
+        "src/lib/theme.ts",
+        "src/tests/theme-deck-field.test.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "docs/changelog/unreleased/535-deck-route-injection.md",
+        "src/lib/deck-route.ts",
+        "src/tests/deck-route-injection.test.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-e"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "docs/architecture/theming.md",
+        "docs/guides/consumer-setup.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "example/.npmrc",
+        "example/astro.config.mjs",
+        "example/package.json",
+        "pnpm-lock.yaml",
+        "site/.npmrc",
+        "site/astro.config.mjs",
+        "site/package.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-g"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "docs/changelog/unreleased/533-retire-spec-kitty-theme.md",
+        "docs/migrations/0.10-retire-spec-kitty-theme.md",
+        "src/package.json",
+        "src/themes/spec-kitty/components/atoms/**",
+        "src/themes/spec-kitty/components/molecules/FieldRow.astro",
+        "src/themes/spec-kitty/components/organisms/**",
+        "src/themes/spec-kitty/tokens.css"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-h",
+        "lane-i"
+      ],
+      "parallel_group": 5
+    }
+  ],
+  "computed_at": "2026-12-26T09:22:28.557236+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "e8fb6e87d9712cca7d573fd6fb9e66123659b4fd"
+}
