@@ -189,6 +189,17 @@ Pin a real release (as above, 0.4.0) rather than a floating range so your build
 is reproducible against a known published surface. Upgrading from 0.3? Follow the
 [0.3 to 0.4 migration guide](../migrations/0.3-to-0.4.md) first.
 
+Three packages are optional add-ons, not peers: `starlight-openapi` and
+`@astrojs/markdown-satteri` for [OpenAPI reference pages](#optional-openapi-reference-pages),
+and `playwright` for [build-mode diagrams](#render-modes) and PDFs. A site that
+uses the feature installs the add-on itself, at the exact version the toolkit
+pins. The toolkit records the pins under `dockitty.optionalPeers` in its
+`package.json` and does not declare them as optional peers. GitHub Packages
+drops the optional flag (`peerDependenciesMeta`) from its registry metadata, so
+npm and pnpm would install an optional peer for every site. The toolkit finds an
+add-on in your site first, then next to itself, and the build warns when the
+installed version is not the pin.
+
 ## 3. `astro.config.mjs` — wire the integrations
 
 Compose the toolkit's Astro integrations through the published `/config` entry
@@ -1550,7 +1561,7 @@ browser. The toolkit does not install Playwright, so a fresh site uses client
 mode until you add it.
 
 To use build mode, add the `playwright` package to the site at exactly the
-version the toolkit declares as its optional `playwright` peer (1.62.1 for this
+version the toolkit pins for its optional `playwright` add-on (1.62.1 for this
 release), then install its Chromium:
 
 ```sh
@@ -1559,9 +1570,12 @@ pnpm exec playwright install --with-deps chromium
 ```
 
 Keep that pin in step with the toolkit: when you bump the toolkit, read its
-`playwright` peer and move yours to match. The package manager warns when the
-two differ. Another version may draw diagrams differently from what the
-toolkit was tested with, or look for a Chromium build you did not install.
+`playwright` pin (under `dockitty.optionalPeers` in its `package.json`) and move
+yours to match. The toolkit does not declare `playwright` as a peer, because the
+registry drops the optional flag and would install it for every site, so the
+package manager does not compare the two. A build-mode build warns instead when
+they differ. Another version may draw diagrams differently from what the toolkit
+was tested with, or look for a Chromium build you did not install.
 
 To pin a mode, set `DK_DIAGRAM_BUILD_RENDER` in the build's environment:
 
@@ -2061,8 +2075,9 @@ renders as before. See
 ## Optional: OpenAPI reference pages
 
 Set the `openapi` option to build versioned API reference pages from OpenAPI 3.x
-files. It needs two optional peers, `starlight-openapi` and
-`@astrojs/markdown-satteri`, which you install and import yourself. See
+files. It needs two optional add-ons, `starlight-openapi` and
+`@astrojs/markdown-satteri`, which you install at the toolkit's pinned versions
+and import yourself. See
 [Publish OpenAPI reference pages](./openapi-reference.md).
 
 ## Optional: Gherkin feature pages

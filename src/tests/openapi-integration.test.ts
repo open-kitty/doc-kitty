@@ -516,10 +516,12 @@ describe('theming uses tokens only (FR-005)', () => {
 
 describe('peer pins (the description splice and the loader are tied to one version)', () => {
   const manifest = JSON.parse(read('../package.json'));
-  it.each(['starlight-openapi', '@astrojs/markdown-satteri'])('%s is pinned exactly in both places', (name) => {
-    for (const field of ['peerDependencies', 'devDependencies']) {
-      expect(manifest[field][name], `${field}.${name}`).toMatch(/^\d+\.\d+\.\d+$/);
-    }
+  it.each(['starlight-openapi', '@astrojs/markdown-satteri'])('%s is pinned exactly, to one version, in both places', (name) => {
+    const addOn = manifest.dockitty.optionalPeers[name];
+    expect(addOn, `dockitty.optionalPeers.${name}`).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(manifest.devDependencies[name], `devDependencies.${name}`).toBe(addOn);
+    // Not a peer: the registry drops peerDependenciesMeta, so an optional peer installs for every site.
+    expect(manifest.peerDependencies[name], `peerDependencies.${name}`).toBeUndefined();
   });
 });
 

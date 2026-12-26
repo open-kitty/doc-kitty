@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { AstroIntegration } from 'astro';
+import { addOnRequires, checkAddOnVersions } from '../optional-add-ons.mjs';
 import diagramMeta from '../remark/diagram-meta.js';
 import plantumlMeta from '../remark/plantuml-meta.js';
 import { createPlantumlRender } from '../remark/plantuml-render.js';
@@ -123,20 +124,25 @@ const PLAYWRIGHT_CANDIDATES = ['playwright', 'playwright-core', '@playwright/tes
  * capability the build-render stage requires. Purely synchronous (no launch):
  * resolve a Playwright package and confirm its computed Chromium binary is on
  * disk. Any failure (package absent, browser not installed) → false → the build
- * falls back to the client render (US2, never a hard fail). */
-function chromiumResolvable(): boolean {
-  const require = createRequire(import.meta.url);
-  for (const name of PLAYWRIGHT_CANDIDATES) {
-    try {
-      const mod = require(name) as {
-        chromium?: { executablePath?: () => string };
-        default?: { chromium?: { executablePath?: () => string } };
-      };
-      const chromium = mod.chromium ?? mod.default?.chromium;
-      const exe = chromium?.executablePath?.();
-      if (typeof exe === 'string' && exe.length > 0 && existsSync(exe)) return true;
-    } catch {
-      // try the next candidate
+ * falls back to the client render (US2, never a hard fail).
+ *
+ * `playwright` is an optional add-on the SITE installs, not a declared peer, so it
+ * is not linked next to the toolkit: each candidate is looked up from the site
+ * (`root`, else the working directory) first, then from the toolkit's location. */
+function chromiumResolvable(root?: string | URL): boolean {
+  for (const require of addOnRequires({ root })) {
+    for (const name of PLAYWRIGHT_CANDIDATES) {
+      try {
+        const mod = require(name) as {
+          chromium?: { executablePath?: () => string };
+          default?: { chromium?: { executablePath?: () => string } };
+        };
+        const chromium = mod.chromium ?? mod.default?.chromium;
+        const exe = chromium?.executablePath?.();
+        if (typeof exe === 'string' && exe.length > 0 && existsSync(exe)) return true;
+      } catch {
+        // try the next candidate
+      }
     }
   }
   return false;
@@ -149,11 +155,11 @@ function chromiumResolvable(): boolean {
  * AUTO-DETECTS a resolvable Playwright Chromium (build when present, else the
  * client fallback). Exported so it is unit-testable and the resolved mode is a
  * first-class, gate-observable value (not a hidden branch). */
-export function resolveDiagramMode(env: NodeJS.ProcessEnv = process.env): DiagramMode {
+export function resolveDiagramMode(env: NodeJS.ProcessEnv = process.env, root?: string | URL): DiagramMode {
   const flag = (env.DK_DIAGRAM_BUILD_RENDER ?? '').trim().toLowerCase();
   if (BUILD_FLAG_TRUE.has(flag)) return 'build';
   if (BUILD_FLAG_FALSE.has(flag)) return 'client';
-  return chromiumResolvable() ? 'build' : 'client';
+  return chromiumResolvable(root) ? 'build' : 'client';
 }
 
 /**
@@ -603,10 +609,14 @@ export const diagramsIntegration: AstroIntegration = {
     //     because Astro renders content after the dev SSR runner is torn down —
     //     config:setup runs while it is still open, so the import must happen here.
     // Astro awaits integration setup hooks, so an async hook is fully supported.
-    'astro:config:setup': async ({ updateConfig, injectScript }) => {
-      const mode = resolveDiagramMode();
+    'astro:config:setup': async ({ config, logger, updateConfig, injectScript }) => {
+      // `config`/`logger` are optional here only so a test can drive the hook bare.
+      const root = config?.root;
+      const mode = resolveDiagramMode(process.env, root);
 
       if (mode === 'build') {
+        // The add-on is not a peer, so nothing else warns on a version other than the pin.
+        checkAddOnVersions(['playwright'], { root, warn: (m) => (logger ? logger.warn(m) : console.warn(m)) });
         // BUILD mode (FR-001/002/003): the standard ```mermaid fence survives to
         // hast as `code.language-mermaid` (NO `mermaidFenceTransform`), where
         // `@beoe/rehype-mermaid` renders it to an inline `<svg>`; the sentinel

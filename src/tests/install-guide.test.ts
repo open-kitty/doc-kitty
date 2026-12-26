@@ -24,7 +24,8 @@ interface Manifest {
   version: string;
   engines?: { node?: string };
   peerDependencies?: Record<string, string>;
-  peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+  /** Optional add-ons, recorded outside `peerDependencies`: GitHub Packages drops `peerDependenciesMeta`. */
+  dockitty?: { optionalPeers?: Record<string, string> };
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   publishConfig?: { registry?: string };
@@ -33,8 +34,9 @@ const readJson = (p: string): Manifest => JSON.parse(readFileSync(p, 'utf8')) as
 const toolkit = readJson(path.join(REPO_ROOT, 'src/package.json'));
 const fixture = readJson(path.join(FIXTURE, 'package.json'));
 const fixtureDeps = { ...fixture.dependencies, ...fixture.devDependencies };
-/** The peers every consumer installs (the optional ones are opt-in features). */
-const PEERS = Object.keys(toolkit.peerDependencies ?? {}).filter((p) => !toolkit.peerDependenciesMeta?.[p]?.optional);
+/** The peers every consumer installs (the optional add-ons are recorded apart, under `dockitty.optionalPeers`). */
+const PEERS = Object.keys(toolkit.peerDependencies ?? {});
+const OPTIONAL = toolkit.dockitty?.optionalPeers ?? {};
 
 const guide = readFileSync(GUIDE, 'utf8');
 
@@ -64,10 +66,10 @@ describe('the install guide: docs/guides/consumer-setup.md', () => {
       const specs = pnpmAdd(line);
       if (!specs.has(toolkit.name)) {
         // A follow-up add (#314: `pnpm add playwright@…`) installs only optional
-        // peers, each at exactly the version the toolkit declares.
+        // add-ons, each at exactly the version the toolkit records for it.
         for (const [name, spec] of specs) {
-          expect(toolkit.peerDependenciesMeta?.[name]?.optional, `${name} in ${line}`).toBe(true);
-          expect(spec, `${name} in ${line}`).toBe(toolkit.peerDependencies![name]);
+          expect(OPTIONAL[name], `${name} in ${line}: not an optional add-on`).toBeTruthy();
+          expect(spec, `${name} in ${line}`).toBe(OPTIONAL[name]);
         }
         continue;
       }

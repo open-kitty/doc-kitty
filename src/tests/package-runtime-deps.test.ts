@@ -1,6 +1,7 @@
 /**
  * Every bare module the PUBLISHED package imports at runtime must be declared in
- * `dependencies` or `peerDependencies`.
+ * `dependencies` or `peerDependencies`, or be an optional add-on the site
+ * installs itself (`dockitty.optionalPeers`).
  *
  * A devDependency (or a package that is only present because the workspace root
  * or a hoisted transitive pulls it in) resolves in this repo but not for an
@@ -20,6 +21,7 @@ const pkg = JSON.parse(readFileSync(path.join(PKG_DIR, 'package.json'), 'utf8'))
   files: string[];
   dependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
+  dockitty?: { optionalPeers?: Record<string, string> };
 };
 
 const CODE = /\.(ts|mts|cts|mjs|cjs|js|tsx|astro)$/;
@@ -53,6 +55,7 @@ describe('published package runtime dependencies', () => {
     const declared = new Set([
       ...Object.keys(pkg.dependencies ?? {}),
       ...Object.keys(pkg.peerDependencies ?? {}),
+      ...Object.keys(pkg.dockitty?.optionalPeers ?? {}),
     ]);
     const undeclared = new Map<string, Set<string>>();
     for (const file of files) {

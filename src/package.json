@@ -97,20 +97,13 @@
   "peerDependencies": {
     "@astrojs/markdown-remark": ">=7.3.0 <8",
     "@astrojs/starlight": ">=0.42.0 <0.43.0",
-    "astro": ">=7.4.13 <8",
-    "@astrojs/markdown-satteri": "0.4.4",
-    "starlight-openapi": "0.27.0",
-    "playwright": "1.62.1"
+    "astro": ">=7.4.13 <8"
   },
-  "peerDependenciesMeta": {
-    "@astrojs/markdown-satteri": {
-      "optional": true
-    },
-    "starlight-openapi": {
-      "optional": true
-    },
-    "playwright": {
-      "optional": true
+  "dockitty": {
+    "optionalPeers": {
+      "@astrojs/markdown-satteri": "0.4.4",
+      "starlight-openapi": "0.27.0",
+      "playwright": "1.62.1"
     }
   },
   "dependencies": {
