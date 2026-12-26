@@ -2,7 +2,7 @@
 title: Printing and PDF
 description: What a doc-kitty page looks like on paper, how a theme changes it, and how a site publishes section and whole-site PDFs built in CI.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: Guide
 kind: How-To
 authors:
@@ -194,12 +194,17 @@ format: it adds no chapters and no page-numbered index.
 ## Build the PDFs
 
 The PDFs are printed from the built site, with the Chromium that Playwright
-installs for build-mode diagrams. The `playwright` package is an optional peer
-of the toolkit, so a site that does not render diagrams at build time installs
-it first:
+installs for build-mode diagrams. The `playwright` package is an optional
+add-on, not a peer of the toolkit, so a site that does not render diagrams at
+build time installs it first, at the version the toolkit pins (1.62.1 for this
+release, under `dockitty.optionalPeers` in its `package.json`). The toolkit does
+not declare it as an optional peer because GitHub Packages drops the optional
+flag from its registry metadata, and npm and pnpm would then install it for
+every site. `dockitty-pdf` finds it in your site first, and warns when the
+installed version is not the pin.
 
 ```sh
-pnpm add -D playwright
+pnpm add -D playwright@1.62.1
 npx playwright install chromium
 ```
 

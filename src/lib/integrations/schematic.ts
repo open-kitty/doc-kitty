@@ -17,6 +17,7 @@ import { readmeToIndexId, routeOfSlug } from '../vocabulary-core.mjs';
 import schematic from '../remark/schematic.js';
 import { SCHEMATIC_KIND, SCHEMATIC_MIME, loadSchematic, schematicHref } from '../schematic/core.mjs';
 import { normalizeBasePrefix } from './shared.js';
+import { resolveDiagramMode } from './diagrams.js';
 
 interface Published {
   /** Path of the published file, without base: `/reference/events/lane.yaml`. */
@@ -46,7 +47,7 @@ function publishedSchemas(docsRoot: string, root: string, indexBasename?: IndexB
 export function schematicIntegration(
   docsDir: string,
   indexBasename: IndexBasenameOption | undefined,
-  diagram: boolean,
+  diagramsEnabled: boolean,
   base: string,
 ): AstroIntegration {
   const root = process.cwd();
@@ -55,7 +56,10 @@ export function schematicIntegration(
   return {
     name: 'doc-kitty:schematic',
     hooks: {
-      'astro:config:setup': ({ updateConfig }) => {
+      'astro:config:setup': ({ config, updateConfig }) => {
+        // Decided here, from Astro's root, the same way the diagrams seam decides
+        // (resolveDiagramMode with config.root), so both always agree on the mode.
+        const diagram = diagramsEnabled && resolveDiagramMode(process.env, config?.root) === 'build';
         updateConfig({
           markdown: { remarkPlugins: [[schematic, { docsRoot, root, indexBasename, diagram }]] },
           vite: {

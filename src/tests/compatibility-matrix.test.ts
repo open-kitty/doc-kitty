@@ -12,10 +12,18 @@ const EXPECTED_PEERS = {
   '@astrojs/markdown-remark': '>=7.3.0 <8',
   '@astrojs/starlight': '>=0.42.0 <0.43.0',
   astro: '>=7.4.13 <8',
-  // Optional peers (peerDependenciesMeta), exact-pinned: only sites that set `openapi` install them.
+};
+
+/**
+ * Optional add-ons, exact-pinned. They are recorded under `dockitty.optionalPeers`,
+ * not as optional peers: GitHub Packages drops `peerDependenciesMeta` from its
+ * registry metadata, so npm and pnpm would install an optional peer for every site.
+ */
+const EXPECTED_OPTIONAL = {
+  // Only sites that set `openapi` install these two.
   '@astrojs/markdown-satteri': '0.4.4',
   'starlight-openapi': '0.27.0',
-  // Optional, exact-pinned: only sites that render diagrams in build mode install it (#314).
+  // Only sites that render diagrams in build mode install it (#314).
   playwright: '1.62.1',
 };
 
@@ -26,12 +34,20 @@ describe('compatibility matrix', () => {
     expect(toolkit.peerDependencies).toEqual(EXPECTED_PEERS);
   });
 
-  it('keeps the playwright peer on the exact @playwright/test the toolkit tests with (#314)', () => {
+  it('declares no optional peer, and records the optional add-ons apart', () => {
+    // The registry would turn an optional peer into a required one.
+    expect(toolkit).not.toHaveProperty('peerDependenciesMeta');
+    expect(toolkit.dockitty.optionalPeers).toEqual(EXPECTED_OPTIONAL);
+    for (const name of Object.keys(EXPECTED_OPTIONAL)) {
+      expect(toolkit.peerDependencies, name).not.toHaveProperty(name);
+    }
+  });
+
+  it('keeps the playwright add-on on the exact @playwright/test the toolkit tests with (#314)', () => {
     // Build mode drives the consumer's playwright; the toolkit's own builds and
     // a11y run use @playwright/test. Bump both together, or a consumer pins a
     // version the toolkit never rendered with.
-    expect(toolkit.peerDependencies.playwright).toBe(root.devDependencies['@playwright/test']);
-    expect(toolkit.peerDependenciesMeta.playwright).toEqual({ optional: true });
+    expect(toolkit.dockitty.optionalPeers.playwright).toBe(root.devDependencies['@playwright/test']);
   });
 
   it('keeps Starlight on one 0.x minor, since Starlight minors break', () => {

@@ -2,7 +2,7 @@
 title: Publish OpenAPI reference pages
 description: Build versioned API reference pages from OpenAPI 3.x or Swagger 2.0 files, folders, archives or pinned URLs, and publish each raw document with a checksum.
 doc_status: active
-updated: 2026-11-08T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: Guide
 kind: How-To
 tags: [openapi, api-reference, configuration, consumer, security]
@@ -37,11 +37,15 @@ conversion happens in memory only.
 The option is off unless you set it. A site that does not set it installs and
 builds as before.
 
-## 1. Install the two optional peers
+## 1. Install the two optional add-ons
 
 The renderer is `starlight-openapi`. It needs `@astrojs/markdown-satteri`. Both
-are optional peers of the toolkit, pinned to exact versions. Add them to your
-project:
+are optional add-ons that your site installs itself, at the exact versions the
+toolkit pins. The toolkit records the pins under `dockitty.optionalPeers` in its
+`package.json` and does not declare them as optional peers: GitHub Packages
+drops the optional flag (`peerDependenciesMeta`) from its registry metadata, so
+npm and pnpm would install them for every site. The build warns when the
+installed version of either is not the pin. Add them to your project:
 
 ```sh
 pnpm add --save-exact starlight-openapi@0.27.0 @astrojs/markdown-satteri@0.4.4

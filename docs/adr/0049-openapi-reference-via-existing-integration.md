@@ -2,7 +2,7 @@
 title: "ADR-0049: OpenAPI reference pages through an existing integration"
 description: Build API reference pages from an OpenAPI definition with an existing Starlight integration that keeps DocKitty's frame, theming and gates intact.
 doc_status: active
-updated: 2026-10-29T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: ADR
 kind: ADR
 authors:
@@ -294,3 +294,23 @@ autolinker, the relative-link rewrite and the link checks.
   binaries were already in the tree through Starlight. The pin is 0.4.4, not
   0.4.6, which was less than 24 hours old at the time.
 - The transitive `event-stream` is 4.0.1, not the compromised 3.3.6.
+
+## Addendum 2026-12-26: optional add-ons, not optional peers
+
+The [supply chain](#supply-chain-directive_051) note above says both packages
+are exact-pinned optional peers (`peerDependenciesMeta.optional`). That stopped
+being true in 0.9.1. GitHub Packages drops `peerDependenciesMeta` from the
+registry metadata of `@open-kitty/doc-toolkit`, while the tarball keeps it, so
+npm 7+ and pnpm installed every optional peer for every site.
+
+- `starlight-openapi` and `@astrojs/markdown-satteri` are no longer peers. They
+  are optional add-ons that an opting-in site installs itself, at the exact
+  versions the toolkit records under `dockitty.optionalPeers` in its
+  `package.json`, a key npm ignores. They stay exact devDependencies of the
+  toolkit and the example.
+- With no peer range, the package manager no longer warns on another version.
+  `defineDocKittyIntegrations` warns instead when the `openapi` option is set and
+  the site has a version other than the pin. It never fails the build.
+- The decision itself is unchanged: the toolkit never imports the renderer, and
+  only opting-in sites carry it. See
+  [OpenAPI reference pages](../guides/openapi-reference.md#1-install-the-two-optional-add-ons).

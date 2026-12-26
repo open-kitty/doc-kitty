@@ -22,6 +22,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   resolved from the consumer's project root. See
   [Theming and chrome](docs/architecture/theming.md#a-theme-in-its-own-package).
 
+### Fixed
+
+- **Installing the toolkit no longer pulls in `starlight-openapi`,
+  `@astrojs/markdown-satteri` and `playwright`.** Before, the toolkit declared
+  them as optional peers, but GitHub Packages drops `peerDependenciesMeta` from
+  its registry metadata, so npm 7+ and pnpm installed all three for every site:
+  a dry-run install of 0.9.0 added 715 packages, 0.9.1 adds 669. Now they are
+  optional add-ons, not peers. A site that sets `openapi`, renders diagrams in
+  build mode or prints PDFs installs the add-on itself at the exact version the
+  toolkit pins under `dockitty.optionalPeers` in its `package.json`
+  (`starlight-openapi` 0.27.0, `@astrojs/markdown-satteri` 0.4.4, `playwright`
+  1.62.1). The toolkit looks an add-on up from the site first, then from its own
+  location, so `playwright` is found under pnpm `hoist=false` or in a monorepo
+  where only the site package has it. With no peer range the package manager no
+  longer warns on another version, so the build and `dockitty-pdf` warn instead.
+  The required peers are unchanged. **To upgrade:** a site that uses one of the
+  three features and relied on the package manager installing it adds it
+  itself, for example `pnpm add -D playwright@1.62.1` or
+  `pnpm add --save-exact starlight-openapi@0.27.0 @astrojs/markdown-satteri@0.4.4`.
+  A site that already lists them changes nothing. See
+  [Install the toolkit and its peers](docs/guides/consumer-setup.md#2-install-the-toolkit-and-its-peers).
+
 ### Documentation
 
 - **The guides say the MCP server is published (#408).** Before, the consumer
@@ -32,6 +54,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   install from GitHub Packages needs a token with `read:packages`, and describe
   the `links.mcp` pointer as 0.9.0 emits it. A test keeps the pinned version in
   step with the toolkit's.
+
+- **Links point to the open-kitty organisation, and the licence keeps the
+  original notice.** Before, live docs, the `[Unreleased]` compare link and
+  several test inputs linked the former `spec-kitty` GitHub organisation and
+  the `spec-kitty.github.io` origin, and `LICENSE` and `NOTICE` named only Open
+  Kitty Community. Now they point to `open-kitty`, the 0.3 to 0.4 and 0.4 to 0.5
+  migration guides say that `@spec-kitty/doc-toolkit` 0.8.1 and earlier cannot
+  be installed once the old organisation closes, `LICENSE` and `NOTICE` keep
+  "Copyright (c) 2026 Spec Kitty, Inc." above the current holder, and
+  `docs/architecture/theming-spec-kitty-brand.md` records the theme marks'
+  provenance and the permission for the logo.
 
 - **Installing with a workflow's `GITHUB_TOKEN` is verified for another
   repository.** Before, the README, the consumer setup guide and the releasing
@@ -2345,7 +2378,7 @@ the feature-by-feature status and the decision records under
   local build without it skips PlantUML figures.
 
 [Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.9.1...HEAD
-[0.9.1]: https://github.com/spec-kitty/doc-kitty/compare/v0.9.0...v0.9.1
+[0.9.1]: https://github.com/open-kitty/doc-kitty/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.2...v0.8.3

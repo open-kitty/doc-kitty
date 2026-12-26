@@ -2,8 +2,8 @@
  * The adapters that fit `starlight-openapi` into DocKitty (mission
  * openapi-reference-pages, WP03; ADR-0049 addendum, research R7).
  *
- * The renderer is an optional peer that the adopter imports and passes as
- * `openapi.renderer`; the toolkit never imports it. The option contributes the
+ * The renderer is an optional add-on that the adopter installs, imports and
+ * passes as `openapi.renderer`; the toolkit never imports it. The option contributes the
  * renderer's own Starlight plugin ({@link openApiPlugins} calls `renderer(config)`
  * synchronously) followed by a plugin of its own.
  *
@@ -214,7 +214,7 @@ export function patchPageProps(code: string): string {
   // Exactly one site: zero or several means the renderer changed shape.
   if ((code.match(PAGE_PROPS_FRONTMATTER) ?? []).length !== 1) {
     throw new Error(
-      '[dk-openapi] cannot add a description to the pages of starlight-openapi: its getPageProps no longer has the expected frontmatter. The adapter is pinned to the version in peerDependencies.',
+      '[dk-openapi] cannot add a description to the pages of starlight-openapi: its getPageProps no longer has the expected frontmatter. The adapter is pinned to the version in the toolkit package.json under dockitty.optionalPeers; install starlight-openapi at that version.',
     );
   }
   const hooks: PagePropsHook[] = [...pagePropsHooks];

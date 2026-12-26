@@ -20,8 +20,9 @@
  * the post-pass pins both dates to `SOURCE_DATE_EPOCH` (else the last commit time) and
  * sets `Title` and `Producer`.
  *
- * Browser: the `playwright` package the toolkit already lists as an optional peer
- * (build-mode diagrams use it), and the Chromium installed for it. It never downloads one.
+ * Browser: the `playwright` package, an optional add-on the site installs at the
+ * version in `dockitty.optionalPeers` (build-mode diagrams use it), and the
+ * Chromium installed for it. It never downloads one.
  *
  * Exit codes, as `dockitty-export-okf`: 0 success; 1 a print, wait or post-pass
  * failed; 2 a usage error or missing input.
@@ -32,6 +33,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { checkAddOnVersions, requireAddOn } from '../lib/optional-add-ons.mjs';
 import { pinPdf } from './pdf-postprocess.mjs';
 
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -140,16 +142,19 @@ export function serveDist(dist, base) {
 }
 
 async function loadChromium() {
+  // `playwright` is an optional add-on the site installs, not a declared peer, so
+  // look it up from the site (the working directory) first, then from the toolkit.
+  checkAddOnVersions(['playwright'], { warn: (m) => console.error(m) });
   for (const name of ['playwright', '@playwright/test']) {
     try {
-      const mod = await import(name);
+      const mod = /** @type {any} */ (requireAddOn(name));
       const chromium = mod.chromium ?? mod.default?.chromium;
       if (chromium) return chromium;
     } catch {
       /* try the next */
     }
   }
-  throw new UsageError('Playwright is not installed: add the `playwright` peer dependency (the same one build-mode diagrams use)');
+  throw new UsageError('Playwright is not installed: add `playwright` to the site at the version the toolkit pins in its package.json under dockitty.optionalPeers (the same one build-mode diagrams use)');
 }
 
 /**

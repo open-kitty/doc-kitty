@@ -2,7 +2,7 @@
 title: "ADR-0081: Print and PDF output from built HTML via Chromium"
 description: "An opt-in print layer prints every page light; sections and the whole site can opt into PDFs that CI prints from the built site with Chromium."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: ADR
 kind: ADR
 authors:
@@ -286,3 +286,15 @@ check.
   [ADR-0072](0072-parallel-landing-without-shared-files.md),
   [ADR-0075](0075-sidebar-carrier-renders-own-sublist-on-opt-in.md),
   [ADR-0077](0077-shared-disclosure-control.md).
+
+## Addendum 2026-12-26: `playwright` is an optional add-on
+
+The decision says `playwright` is an existing optional peer of the toolkit.
+From 0.9.1 it is an optional add-on instead: GitHub Packages drops
+`peerDependenciesMeta` from the registry metadata, so an optional peer was
+installed for every site. A site that prints PDFs or renders diagrams in build
+mode installs `playwright` itself, at the version recorded under
+`dockitty.optionalPeers` in the toolkit's `package.json`. `dockitty-pdf` looks it
+up from the site first, then from the toolkit, and warns when the installed
+version is not the pin. See
+[Build the PDFs](../guides/printing-and-pdf.md#build-the-pdfs).
