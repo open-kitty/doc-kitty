@@ -60,7 +60,7 @@ kind: Hub
 | [0046](./0046-gherkin-feature-pages.md) | ADR-0046: Render Gherkin .feature files as Specification pages by codegen into the docs collection | Accepted | 2026-11-13 |
 | [0047](./0047-relative-markdown-links.md) | ADR-0047: Relative Markdown links are rewritten at build | Accepted | 2026-10-13 |
 | [0048](./0048-generated-page-names-and-empty-sources.md) | ADR-0048: Generated index page names and empty Gherkin sources | Accepted | 2026-10-13 |
-| [0049](./0049-openapi-reference-via-existing-integration.md) | ADR-0049: OpenAPI reference pages through an existing integration | Accepted | 2026-10-29 |
+| [0049](./0049-openapi-reference-via-existing-integration.md) | ADR-0049: OpenAPI reference pages through an existing integration | Accepted | 2026-12-26 |
 | [0050](./0050-route-collisions-and-single-index-setting.md) | ADR-0050: Route collisions are fatal, and index names are set once | Accepted | 2026-10-14 |
 | [0051](./0051-gherkin-in-any-page.md) | ADR-0051: Render Gherkin in any page, from a fence or an include | Accepted | 2026-10-14 |
 | [0052](./0052-runtime-slot-name-validation.md) | ADR-0052: Theme slot names are checked when the config loads | Accepted | 2026-10-14 |
@@ -92,11 +92,12 @@ kind: Hub
 | [0078](./0078-openapi-surface-matrix.md) | ADR-0078: The OpenAPI surface matrix | Accepted | 2026-11-08 |
 | [0079](./0079-kitty-packs-through-a-charter-contract-reader.md) | ADR-0079: Kitty packs as generated pages, read through a charter-contract reader | Accepted | 2026-11-13 |
 | [0080](./0080-tom-classification-field-and-measures-catalog.md) | ADR-0080: A tom_classification field and a measures catalog | Accepted | 2026-11-22 |
-| [0081](./0081-print-and-pdf-output-from-built-html-via-chromium.md) | ADR-0081: Print and PDF output from built HTML via Chromium | Proposed | 2026-12-19 |
+| [0081](./0081-print-and-pdf-output-from-built-html-via-chromium.md) | ADR-0081: Print and PDF output from built HTML via Chromium | Proposed | 2026-12-26 |
 | [0082](./0082-missions-and-ops-through-a-mission-status-contract-reader.md) | ADR-0082: Missions and Ops as generated pages, read through a mission-status contract reader | Accepted | 2026-11-23 |
 | [0083](./0083-producer-registry-and-ownership-scopes.md) | ADR-0083: A producer registry with an ownership scope per producer | Accepted | 2026-11-23 |
 | [0084](./0084-sidebar-child-cap.md) | ADR-0084: A sidebar child cap, set per hub, section or site | Proposed | 2026-11-23 |
 | [0085](./0085-role-kind.md) | ADR-0085: A Role kind for accountable functions | Accepted | 2026-11-24 |
+| [0086](./0086-subprocessor-catalog.md) | ADR-0086: A sub-processor catalog | Proposed | 2026-11-25 |
 | [0087](./0087-generated-section-contract.md) | ADR-0087: A generated-section contract: one stamp, one drift gate, registry ownership | Accepted | 2026-11-24 |
 | [0088](./0088-required-fields-when-status.md) | ADR-0088: Require a field when a page has a given status | Accepted | 2026-12-12 |
 | [0089](./0089-paged-hub-listing.md) | ADR-0089: Paged hub listings, included in every surface but the feeds | Proposed | 2026-11-25 |
