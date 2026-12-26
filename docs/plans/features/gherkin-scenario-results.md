@@ -25,8 +25,8 @@ feature pages and in `::gherkin` includes. Outline rows get their own result in 
 `Result` column, and a feature header gets a one-line summary with the run date
 and commit. The report is read at build time; nothing is fetched and no test runs.
 
-Scope: Extended. Slice D of [issue #120](https://github.com/spec-kitty/doc-kitty/issues/120),
-tracked as [#162](https://github.com/spec-kitty/doc-kitty/issues/162).
+Scope: Extended. Slice D of [issue #120](https://github.com/open-kitty/doc-kitty/issues/120),
+tracked as [#162](https://github.com/open-kitty/doc-kitty/issues/162).
 
 Design: [ADR-0055](../../adr/0055-gherkin-scenario-results.md). Research:
 [Gherkin scenario results (research)](../../architecture/research/gherkin-results.md).

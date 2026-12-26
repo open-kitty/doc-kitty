@@ -274,7 +274,7 @@ describe('findBrokenLinks — base-aware built-output walk', () => {
 // review finding, #61/#62 completeness gap) ---------------------------------
 
 describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs', () => {
-  const SITE = 'https://spec-kitty.github.io';
+  const SITE = 'https://example.github.io';
 
   it('FAIL: a base-less internal <link> in rss.xml is reported', () => {
     const dist = makeTmpDir();
@@ -282,7 +282,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'rss.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/guides/markua-malformed/</link></channel></rss>',
+      '<rss><channel><link>https://example.github.io/guides/markua-malformed/</link></channel></rss>',
     );
 
     const failures = findBaselessFeedUrls(dist, '/doc-kitty', SITE);
@@ -290,7 +290,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     expect(failures).toHaveLength(1);
     expect(failures[0]).toMatchObject({
       file: 'rss.xml',
-      url: 'https://spec-kitty.github.io/guides/markua-malformed/',
+      url: 'https://example.github.io/guides/markua-malformed/',
     });
     expect(failures[0].reason).toMatch(/base|#61|#62/);
   });
@@ -300,7 +300,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'rss.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/doc-kitty/guides/markua-malformed/</link></channel></rss>',
+      '<rss><channel><link>https://example.github.io/doc-kitty/guides/markua-malformed/</link></channel></rss>',
     );
 
     expect(findBaselessFeedUrls(dist, '/doc-kitty', SITE)).toEqual([]);
@@ -312,7 +312,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'llms.txt',
-      '# Docs\n\nFull machine index: https://spec-kitty.github.io/api/index.json\n',
+      '# Docs\n\nFull machine index: https://example.github.io/api/index.json\n',
     );
 
     const failures = findBaselessFeedUrls(dist, '/doc-kitty', SITE);
@@ -320,7 +320,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     expect(failures).toHaveLength(1);
     expect(failures[0]).toMatchObject({
       file: 'llms.txt',
-      url: 'https://spec-kitty.github.io/api/index.json',
+      url: 'https://example.github.io/api/index.json',
     });
   });
 
@@ -330,17 +330,17 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'subprocessors.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/doc-kitty/</link><item>' +
-        '<link>https://spec-kitty.github.io/api/subprocessors.json</link>' +
-        '<guid isPermaLink="false">https://spec-kitty.github.io/subprocessors.xml#a-added-2025-01-01</guid>' +
+      '<rss><channel><link>https://example.github.io/doc-kitty/</link><item>' +
+        '<link>https://example.github.io/api/subprocessors.json</link>' +
+        '<guid isPermaLink="false">https://example.github.io/subprocessors.xml#a-added-2025-01-01</guid>' +
         '</item></channel></rss>',
     );
 
     const failures = findBaselessFeedUrls(dist, '/doc-kitty', SITE);
 
     expect(failures.map((f) => [f.file, f.url])).toEqual([
-      ['subprocessors.xml', 'https://spec-kitty.github.io/api/subprocessors.json'],
-      ['subprocessors.xml', 'https://spec-kitty.github.io/subprocessors.xml#a-added-2025-01-01'],
+      ['subprocessors.xml', 'https://example.github.io/api/subprocessors.json'],
+      ['subprocessors.xml', 'https://example.github.io/subprocessors.xml#a-added-2025-01-01'],
     ]);
   });
 
@@ -349,9 +349,9 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'subprocessors.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/doc-kitty/</link><item>' +
-        '<link>https://spec-kitty.github.io/doc-kitty/api/subprocessors.json</link>' +
-        '<guid isPermaLink="false">https://spec-kitty.github.io/doc-kitty/subprocessors.xml#a-added-2025-01-01</guid>' +
+      '<rss><channel><link>https://example.github.io/doc-kitty/</link><item>' +
+        '<link>https://example.github.io/doc-kitty/api/subprocessors.json</link>' +
+        '<guid isPermaLink="false">https://example.github.io/doc-kitty/subprocessors.xml#a-added-2025-01-01</guid>' +
         '</item></channel></rss>',
     );
 
@@ -363,7 +363,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'llms.txt',
-      '# Docs\n\nFull machine index: https://spec-kitty.github.io/doc-kitty/api/index.json\n',
+      '# Docs\n\nFull machine index: https://example.github.io/doc-kitty/api/index.json\n',
     );
 
     expect(findBaselessFeedUrls(dist, '/doc-kitty', SITE)).toEqual([]);
@@ -377,7 +377,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
       path.join('api', 'pages', 'guides', 'markua-malformed.json'),
       JSON.stringify({
         route: '/guides/markua-malformed/',
-        url: 'https://spec-kitty.github.io/guides/markua-malformed/',
+        url: 'https://example.github.io/guides/markua-malformed/',
       }),
     );
 
@@ -386,7 +386,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     expect(failures).toHaveLength(1);
     expect(failures[0]).toMatchObject({
       file: path.join('api', 'pages', 'guides', 'markua-malformed.json'),
-      url: 'https://spec-kitty.github.io/guides/markua-malformed/',
+      url: 'https://example.github.io/guides/markua-malformed/',
     });
   });
 
@@ -399,8 +399,8 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
         pages: [
           {
             route: '/guides/markua-malformed/',
-            url: 'https://spec-kitty.github.io/doc-kitty/guides/markua-malformed/',
-            source: 'https://spec-kitty.github.io/doc-kitty/api/pages/guides/markua-malformed.json',
+            url: 'https://example.github.io/doc-kitty/guides/markua-malformed/',
+            source: 'https://example.github.io/doc-kitty/api/pages/guides/markua-malformed.json',
           },
         ],
       }),
@@ -425,7 +425,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'rss.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/guides/markua-malformed/</link></channel></rss>',
+      '<rss><channel><link>https://example.github.io/guides/markua-malformed/</link></channel></rss>',
     );
 
     expect(findBaselessFeedUrls(dist, '', SITE)).toEqual([]);
@@ -436,7 +436,7 @@ describe('findBaselessFeedUrls — RSS/llms.txt/agent-API internal absolute URLs
     writeDistFile(
       dist,
       'rss.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/guides/markua-malformed/</link></channel></rss>',
+      '<rss><channel><link>https://example.github.io/guides/markua-malformed/</link></channel></rss>',
     );
 
     expect(findBaselessFeedUrls(dist, '/doc-kitty', '')).toEqual([]);
@@ -566,18 +566,18 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
     writeDistFile(
       dist,
       'rss.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/guides/markua-malformed/</link></channel></rss>',
+      '<rss><channel><link>https://example.github.io/guides/markua-malformed/</link></channel></rss>',
     );
 
     const result = spawnSync(
       'node',
-      [gatePath, dist, '--base', '/doc-kitty', '--site', 'https://spec-kitty.github.io'],
+      [gatePath, dist, '--base', '/doc-kitty', '--site', 'https://example.github.io'],
       { encoding: 'utf8' },
     );
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('rss.xml');
-    expect(result.stderr).toContain('https://spec-kitty.github.io/guides/markua-malformed/');
+    expect(result.stderr).toContain('https://example.github.io/guides/markua-malformed/');
   });
 
   it('exits 0 when --site is passed and every feed/agent-API URL carries the base', () => {
@@ -586,12 +586,12 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
     writeDistFile(
       dist,
       'rss.xml',
-      '<rss><channel><link>https://spec-kitty.github.io/doc-kitty/</link></channel></rss>',
+      '<rss><channel><link>https://example.github.io/doc-kitty/</link></channel></rss>',
     );
 
     const result = spawnSync(
       'node',
-      [gatePath, dist, '--base', '/doc-kitty', '--site', 'https://spec-kitty.github.io'],
+      [gatePath, dist, '--base', '/doc-kitty', '--site', 'https://example.github.io'],
       { encoding: 'utf8' },
     );
 
@@ -610,7 +610,7 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
 // -- findExternalImages — offline external-image scan (#194) -------------------
 
 describe('findExternalImages (#194)', () => {
-  const SITE = 'https://spec-kitty.github.io';
+  const SITE = 'https://example.github.io';
 
   it('flags an <img> whose src is on another host', () => {
     const dist = makeTmpDir();
@@ -639,7 +639,7 @@ describe('findExternalImages (#194)', () => {
     writeDistFile(
       dist,
       'index.html',
-      '<img src="/doc-kitty/_astro/a.svg"><img src="a.png"><img src="data:image/png;base64,AA=="><img src="https://spec-kitty.github.io/doc-kitty/b.png"><img src="https://img.shields.io/x.svg">',
+      '<img src="/doc-kitty/_astro/a.svg"><img src="a.png"><img src="data:image/png;base64,AA=="><img src="https://example.github.io/doc-kitty/b.png"><img src="https://img.shields.io/x.svg">',
     );
     expect(findExternalImages(dist, SITE, ['img.shields.io'], '/doc-kitty')).toEqual([]);
   });
@@ -650,10 +650,10 @@ describe('findExternalImages (#194)', () => {
     writeDistFile(
       dist,
       'index.html',
-      '<img src="https://spec-kitty.github.io/doc-kitty/mac.svg"><img src="https://spec-kitty.github.io/doc-kitty/gone.svg">',
+      '<img src="https://example.github.io/doc-kitty/mac.svg"><img src="https://example.github.io/doc-kitty/gone.svg">',
     );
     expect(findExternalImages(dist, SITE, [], '/doc-kitty').map((f) => f.src)).toEqual([
-      'https://spec-kitty.github.io/doc-kitty/gone.svg',
+      'https://example.github.io/doc-kitty/gone.svg',
     ]);
   });
 
@@ -686,7 +686,7 @@ describe('findExternalImages (#194)', () => {
   it('decodes a percent-encoded same-site image path before checking dist', () => {
     const dist = makeTmpDir();
     writeDistFile(dist, 'my pic.svg', '<svg/>');
-    writeDistFile(dist, 'index.html', '<img src="https://spec-kitty.github.io/doc-kitty/my%20pic.svg">');
+    writeDistFile(dist, 'index.html', '<img src="https://example.github.io/doc-kitty/my%20pic.svg">');
     expect(findExternalImages(dist, SITE, [], '/doc-kitty')).toEqual([]);
   });
 

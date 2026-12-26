@@ -1,7 +1,7 @@
-# Doctrine staged for spec-kitty-open-packs
+# Doctrine staged for open-packs
 
 Doc Kitty owns what the Kitty Variation convention says. It does not author or
-ship packs: spec-kitty-open-packs authors, versions and proves packs against the
+ship packs: open-packs authors, versions and proves packs against the
 Charter contract, and Doc Kitty only reads them
 ([ADR-0079](../docs/adr/0079-kitty-packs-through-a-charter-contract-reader.md)). This
 directory is the hand-off between the two: the convention stated as doctrine
@@ -91,7 +91,7 @@ That is the standing gate.
 ## Hand-off to open-packs
 
 - **Where the files go.** Copy the contents of `doctrine/kitty-variation/` into
-  `packs/writing/` in spec-kitty-open-packs, unchanged and in the same layout
+  `packs/writing/` in open-packs, unchanged and in the same layout
   (`styleguides/`, `procedures/`, `glossaries/`, `anti_patterns/`, `assets/`).
   Doc Kitty stages no `pack.yaml`, manifest or pack version: `writing` already
   has them. Open-packs adds what is its own to add: the DRG fragment and graph

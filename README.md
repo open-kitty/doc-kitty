@@ -140,7 +140,7 @@ affiliated with or endorsed by the Common Docs project or Christopher Skene.
 
 - **Common Docs specification** — © Christopher Skene, licensed MIT (spec v1.2).
   See [`NOTICE`](./NOTICE).
-- **DocKitty toolkit** (this repository) — © Open Kitty Community, licensed MIT.
+- **DocKitty toolkit** (this repository) — © Spec Kitty, Inc. and Open Kitty Community, licensed MIT.
 
 ## License
 

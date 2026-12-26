@@ -1,6 +1,6 @@
 /**
  * The Kitty Variation doctrine (#467, #503): `doctrine/kitty-variation/` holds the
- * files spec-kitty-open-packs copies into its `writing` pack, generated from
+ * files open-packs copies into its `writing` pack, generated from
  * `src/lib/doctrine/kitty-variation.mjs` and the vocabulary the validator enforces
  * (`vocabulary-core.mjs`). Each file is classified by the vendored packs contract
  * as its kind, and this fails when the files drift from their source, from the
