@@ -54,10 +54,11 @@ first-class — it drives navigation, the RSS feed, and the agent-API. See
 there, but GitHub Packages never serves a package anonymously, so installing it
 needs a GitHub token with the `read:packages` scope. Any such token works: you
 need no access to this repository. In GitHub Actions, the workflow's own
-`GITHUB_TOKEN` with `permissions: packages: read` is **expected** to be enough,
-which would also cover pull requests from forks (they get no repository secrets).
-That has **not been verified yet**; until it is, keep a `read:packages` PAT secret
-as the fallback. See
+`GITHUB_TOKEN` with `permissions: packages: read` is enough: a workflow in
+another repository installed the toolkit that way on 2026-12-25
+([run 51845390129](https://github.com/open-kitty/open-kitty-design/actions/runs/51845390129)). Pull requests from forks get no repository secrets,
+so they depend on this path; it is **expected** to work for them too, but no
+fork pull request has shown it yet. See
 [Package visibility](./docs/operations/releasing.md#package-visibility) for the status.
 Map the `@open-kitty` scope to the registry in a
 project-root `.npmrc` (no secret — commit it):

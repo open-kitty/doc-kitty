@@ -2,7 +2,7 @@
 title: Consumer setup — build a docsite from the published toolkit
 description: The install → configure → theme → build path for a net-new adopter, using only the published @open-kitty/doc-toolkit surface.
 doc_status: active
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: Guide
 kind: How-To
 tags: [adoption, setup, consumer, theming, release]
@@ -130,21 +130,21 @@ workflow's built-in token as `NODE_AUTH_TOKEN`, and grant
 runner-level npmrc, so the env expansion works there too. GitHub's reference is
 [Installing a package](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#installing-a-package).
 
-Because the package is public, the workflow's own `GITHUB_TOKEN` is
-**expected** to be enough, with no personal access token stored as a secret.
-That would matter for **pull requests from forks**: GitHub gives them no
+Because the package is public, the workflow's own `GITHUB_TOKEN` is enough,
+with no personal access token stored as a secret. This is **verified** for a
+workflow in another repository: on 2026-12-25 the `push` run of
+open-kitty/open-kitty-design's CI on `main`
+([run 51845390129](https://github.com/open-kitty/open-kitty-design/actions/runs/51845390129)) installed `@open-kitty/doc-toolkit` 0.9.0 with only
+`GITHUB_TOKEN`, `permissions: packages: read`, and the setup-node step below.
+
+It matters most for **pull requests from forks**: GitHub gives them no
 repository secrets, so a PAT secret is empty there, while their `GITHUB_TOKEN`
-can still be granted `packages: read`.
+can still be granted `packages: read`. That case is **expected** to work the
+same way but is **not verified yet**: no fork pull request has installed the
+toolkit. Until the status in the page linked below says it is, expect a fork
+pull request that needs the toolkit to fail if GitHub refuses its token.
 
-> **Not verified yet.** No run has yet shown a workflow in another repository,
-> or a fork pull request, installing the toolkit with only `GITHUB_TOKEN`.
-> Whether it works can also depend on GitHub's cross-repository rules for
-> `GITHUB_TOKEN`. Until the status in the page linked below says it is verified,
-> keep a `read:packages` PAT secret as the fallback for same-repository runs,
-> and expect fork pull requests that need the toolkit to fail if
-> `GITHUB_TOKEN` is refused.
-
-A job that tries the `GITHUB_TOKEN` path:
+A job that installs the toolkit with `GITHUB_TOKEN`:
 
 ```yaml
 permissions:

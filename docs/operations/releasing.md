@@ -2,7 +2,7 @@
 title: Releasing the toolkit to GitHub Packages
 description: How a maintainer publishes @open-kitty/doc-toolkit and @open-kitty/doc-kitty-mcp to the GitHub Packages npm registry by pushing a version tag, and why it needs no publish secret.
 doc_status: active
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: Operations
 kind: How-To
 authors:
@@ -97,15 +97,20 @@ tag `v0.9.0` at `e5181b8`): `@open-kitty/doc-toolkit is public, as recorded.` an
 `@open-kitty/doc-kitty-mcp is public, as recorded.`, the MCP package's first
 publish.
 
-**Install with a workflow's `GITHUB_TOKEN`, including from fork pull requests:**
-expected, **still not verified**. The rehearsal above shows only that this
-repository's own `GITHUB_TOKEN` can read the package's metadata; it says nothing
-about a token from another repository or a fork pull request installing it. The install guide states it as expected and keeps a
-`read:packages` PAT secret as the fallback. To verify it, run a workflow in
-another repository (ideally a consumer's, and a fork pull request there) that
-installs the toolkit with only `GITHUB_TOKEN` and `packages: read`, record the
-run link and date here, and drop the hedge from the README and the consumer
-setup guide.
+**Install with a workflow's `GITHUB_TOKEN` from another repository:**
+**verified** on 2026-12-25. The CI workflow of open-kitty/open-kitty-design, on
+a `push` to its `main` at `65dd6a1`
+([run 51845390129](https://github.com/open-kitty/open-kitty-design/actions/runs/51845390129)), installed `@open-kitty/doc-toolkit` 0.9.0 with only
+`GITHUB_TOKEN`, `permissions: packages: read`, and `actions/setup-node` with
+`registry-url: https://npm.pkg.github.com` and `scope: '@open-kitty'`. The
+install guide no longer keeps a `read:packages` PAT secret as the fallback for
+that case.
+
+**Install with a workflow's `GITHUB_TOKEN` from a fork pull request:** expected,
+**still not verified**. GitHub can treat a fork pull request's token differently
+from a same-repository run. To verify it, open a pull request from a fork in a
+repository whose CI installs the toolkit this way, record the run link and date
+here, and drop the hedge from the README and the consumer setup guide.
 
 ### How it is checked
 
