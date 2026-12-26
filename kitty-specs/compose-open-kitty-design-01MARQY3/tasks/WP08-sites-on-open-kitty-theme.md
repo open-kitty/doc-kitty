@@ -6,15 +6,15 @@ dependencies:
 requirement_refs:
 - FR-009
 - SC-005
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
 subtasks:
 - T031
 - T032
 - T033
 - T034
 phase: Phase 4 - Composition
-assignee: ''
-agent: claude
-shell_pid: ''
 history:
 - at: '2026-12-26T10:00:00Z'
   actor: system
@@ -35,7 +35,9 @@ owned_files:
 - example/.npmrc
 - pnpm-lock.yaml
 role: implementer
+tags: []
 task_type: implement
+tracker_refs: []
 ---
 # Work Package Prompt: WP08 – Doc Kitty's own sites on openKittyTheme (blocked)
 

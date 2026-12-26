@@ -6,15 +6,15 @@ dependencies:
 requirement_refs:
 - FR-007
 - SC-003
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
 subtasks:
 - T014
 - T015
 - T016
 - T017
 phase: Phase 2 - Contract
-assignee: ''
-agent: claude
-shell_pid: ''
 history:
 - at: '2026-12-26T10:00:00Z'
   actor: system
@@ -36,7 +36,9 @@ owned_files:
 - docs/architecture/diagrams-design.md
 - docs/changelog/unreleased/diagram-sentinel-coverage.md
 role: implementer
+tags: []
 task_type: implement
+tracker_refs: []
 ---
 # Work Package Prompt: WP04 – Diagram sentinel coverage for PlantUML and Mermaid
 
@@ -110,7 +112,7 @@ Wrap HTML/XML tags in backticks: `` `<div>` ``, `` `<script>` ``. Give every cod
   - render class, sequence, activity, use case, component and state PlantUML samples with the CI-pinned jar (PlantUML 1.2026.9);
   - render flowchart, sequence, class and state Mermaid samples;
   - assert that every fill and stroke colour is a sentinel, `none`/`transparent`, or `var(--dk-diagram-*)` after the rewrite (NFR-003).
-- Put the samples in `src/tests/fixtures/diagram-coverage/`.
+- Put the samples in `src/tests/fixtures/diagram-coverage/samples.ts`.
 - Include one sample with an author `skinparam` override, and record how it interacts with the style block.
 - Run it in CI's layout setup (Graphviz, if CI has it). The lens used smetana.
 

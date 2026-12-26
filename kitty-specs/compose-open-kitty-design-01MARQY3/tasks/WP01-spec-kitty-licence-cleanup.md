@@ -6,6 +6,9 @@ requirement_refs:
 - FR-008
 - SC-002
 - SC-004
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
@@ -13,9 +16,6 @@ subtasks:
 - T004
 - T005
 phase: Phase 1 - Cleanup
-assignee: ''
-agent: claude
-shell_pid: ''
 history:
 - at: '2026-12-26T10:00:00Z'
   actor: system
@@ -38,7 +38,9 @@ owned_files:
 - docs/architecture/theming-spec-kitty-brand.md
 - docs/changelog/unreleased/533-spec-kitty-font-licences.md
 role: implementer
+tags: []
 task_type: implement
+tracker_refs: []
 ---
 # Work Package Prompt: WP01 – Spec Kitty theme licence cleanup (#533)
 

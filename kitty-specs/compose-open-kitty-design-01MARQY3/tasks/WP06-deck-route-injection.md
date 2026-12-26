@@ -6,15 +6,15 @@ dependencies:
 requirement_refs:
 - FR-004
 - SC-001
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
 subtasks:
 - T024
 - T025
 - T026
 - T027
 phase: Phase 2 - Contract
-assignee: ''
-agent: claude
-shell_pid: ''
 history:
 - at: '2026-12-26T10:00:00Z'
   actor: system
@@ -32,7 +32,9 @@ owned_files:
 - src/tests/deck-route-injection.test.ts
 - docs/changelog/unreleased/535-deck-route-injection.md
 role: implementer
+tags: []
 task_type: implement
+tracker_refs: []
 ---
 # Work Package Prompt: WP06 – Conditional deck-route injection
 

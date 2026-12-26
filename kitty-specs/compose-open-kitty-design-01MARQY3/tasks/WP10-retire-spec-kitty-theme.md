@@ -7,15 +7,15 @@ dependencies:
 requirement_refs:
 - FR-010
 - SC-005
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
 subtasks:
 - T038
 - T039
 - T040
 - T041
 phase: Phase 4 - Composition
-assignee: ''
-agent: claude
-shell_pid: ''
 history:
 - at: '2026-12-26T10:00:00Z'
   actor: system
@@ -36,7 +36,9 @@ owned_files:
 - docs/migrations/0.10-retire-spec-kitty-theme.md
 - docs/changelog/unreleased/533-retire-spec-kitty-theme.md
 role: implementer
+tags: []
 task_type: implement
+tracker_refs: []
 ---
 # Work Package Prompt: WP10 – Retire the Spec Kitty theme (blocked)
 
