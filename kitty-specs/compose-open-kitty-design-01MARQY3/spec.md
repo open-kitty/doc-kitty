@@ -5,6 +5,17 @@
 **Status**: Draft
 **Input**: The Operator's Cloud Kitty commission, relayed by the Root Dispatcher on 2026-12-26: "compose Doc Kitty with Open Kitty Design". It has eight items, taken over from Operation New Colours.
 
+## Intent Summary (confirmed by the Operator, 2026-12-26)
+
+- **Actor:** a maintainer of an Open Kitty documentation site.
+- **Trigger:** they set `theme: openKittyTheme` from `@open-kitty/design`.
+- **Outcome:** themed in-frame pages, themed slide decks and the Persona layout, with no site-owned deck route.
+- **Invariants:** the toolkit gains no brand dependency, in-frame chrome stays byte-identical, and ADRs stay Proposed for the Architect.
+- **Consequences:**
+  - The Persona default fixes the missing title on unthemed Persona pages. It is a visible change, so the next toolkit release is a minor (0.10.0).
+  - Diagram leaks are fixed by extending sentinel coverage. New tokens are added only where the ADR needs them.
+  - The deck ADR proposes conditional route injection, with "DeckLayout defaults only" as its fallback. The Architect decides.
+
 ## Scope and units of work
 
 This Mission covers commission items **2–7**. Two items run outside it as Spec Kitty Ops, because each is a one-off with no design to review:
@@ -139,6 +150,13 @@ A consumer who uses or reads the Spec Kitty theme is not misled about font licen
 - **FR-009** *(blocked)*: `site/` and `example/` switch to `openKittyTheme`. `@open-kitty/design` is added to those packages only.
 - **FR-010** *(blocked on FR-009)*: The Spec Kitty theme is removed from the toolkit in a minor release, with a migration guide.
 - **FR-011**: Each user-visible change adds a changelog fragment, and each contract change updates `docs/architecture/theming.md`.
+
+### Non-Functional Requirements
+
+- **NFR-001**: In-frame chrome stays byte-identical. Of the golden chrome fixtures (`sidebar.html`, `page.html`, `css.txt`), only `css.txt` may change, and only for the Swansea removal (FR-008). Zero other bytes change.
+- **NFR-002**: Decks themed through the deck field add zero bytes of deck CSS to any in-frame page. `assert-chrome-artifacts.mjs` checks this.
+- **NFR-003**: The diagram guard finds 0 non-sentinel literal colours across the six PlantUML diagram types and the four Mermaid types, rendered with the pinned PlantUML jar and Mermaid version.
+- **NFR-004**: The toolkit's `package.json` names 0 brand packages, and the consumption test passes with no brand package installed.
 
 ### Key Entities
 
