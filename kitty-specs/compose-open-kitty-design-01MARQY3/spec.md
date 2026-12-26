@@ -49,11 +49,11 @@ A site with `theme: openKittyTheme` builds a `kind: Presentation` deck, and the 
 
 **Why this priority**: It is the Operator's 26 Dec decision. Without it, a theme in its own package is not a single `theme:` option, and item 7 cannot land.
 
-**Independent Test**: A theme that declares a deck sheet, resolved from the consumer as in #534, builds a deck whose HTML links the theme's token sheets and deck sheet after `dk-reveal-theme.css`. In-frame pages keep byte-identical chrome, as the golden chrome fixtures show.
+**Independent Test**: A theme that declares a deck sheet, resolved from the consumer as in #534, builds a deck whose HTML links the theme's deck token sheets before `dk-reveal-theme.css` and its look sheet after it. In-frame pages keep byte-identical chrome, as the golden chrome fixtures show.
 
 **Acceptance Scenarios**:
 
-1. **Given** a theme with a deck field and no site deck route (or the default route), **When** the site builds, **Then** each deck links the theme's deck styling after `dk-reveal-theme.css`, in layer order (default → brand → consumer).
+1. **Given** a theme with a deck field and no site deck route (or the default route), **When** the site builds, **Then** each deck links the theme's deck token sheets before `dk-reveal-theme.css` and its look sheets after it, in layer order (default → brand → consumer).
 2. **Given** a site route that passes `deckThemeCss` or `tokenCss` explicitly, **When** it builds, **Then** the explicit props win.
 3. **Given** any theme, **When** in-frame pages are built, **Then** their chrome is byte-identical to the chrome before this change. The deck sheet stays route-isolated.
 4. **Given** the Spec Kitty theme, **When** its `deck.css` moves onto the new field, **Then** the example site's deck route no longer imports theme files by name, and its decks render as before.
@@ -130,11 +130,11 @@ A consumer who uses or reads the Spec Kitty theme is not misled about font licen
 
 - **FR-001**: An ADR, Proposed (never self-Accepted), amends ADR-0011 so that brand themes may be composed from external packages through the published `DocKittyTheme` contract. It keeps the neutral default in-repo and forbids a toolkit dependency on any brand package.
 - **FR-002**: `DocKittyTheme` gains an optional deck-styling field, holding package specifiers resolved from the toolkit and then from the consumer root (#534's resolution). It is merged across default, brand and consumer layers.
-- **FR-003**: The toolkit's deck path links the resolved theme's token sheets and deck sheets after `dk-reveal-theme.css`. `DeckLayout`'s `deckThemeCss` and `tokenCss` stay as explicit overrides.
+- **FR-003**: The toolkit's deck path links the resolved theme's deck token sheets **before** `dk-reveal-theme.css`, and its deck look sheets **after** it (research D2). It never adds them to in-frame `customCss` or the page manifest. `DeckLayout`'s `deckThemeCss` and `tokenCss` stay as explicit overrides.
 - **FR-004**: The ADR for FR-002/003 answers #535's open questions. One is whether the toolkit injects the deck route itself. The other is how in-frame chrome stays byte-identical.
 - **FR-005**: The Spec Kitty theme's `deck.css` moves onto the new field, and the example site's deck route stops importing theme files by name.
-- **FR-006**: The default layer maps `kind: Persona` to the toolkit's `Persona.astro`, unless the recorded decision rejects this. Brand and consumer layers can still override it.
-- **FR-007**: A recorded audit of PlantUML and Mermaid output under the sentinel pipeline. If elements escape the six `--dk-diagram-*` tokens, the token set is extended upstream, with a test asserting that no default literal colour remains.
+- **FR-006**: The toolkit's base kind layouts (`BASE_KIND_LAYOUTS`, next to Hub and Specification) map `kind: Persona` to `Persona.astro`. The Persona page's neutral component rules move into the global component sheets. Without a mapping, a Persona page today has no title (research D4), unless the recorded decision rejects this. Brand and consumer layers can still override it.
+- **FR-007**: A recorded audit of PlantUML and Mermaid output under the sentinel pipeline. Research D7 found escapes. The sentinel coverage is extended upstream (PlantUML `<style>` rules, pinned Mermaid variables, arrowhead recolour). New `--dk-diagram-*` tokens are added only where the ADR decides they are needed. A build-lane test asserts that no default literal colour remains.
 - **FR-008**: The Spec Kitty theme's licence comment is corrected. `"Swansea"` is removed from every font stack, doc and golden fixture. The provenance of the theme's marks is recorded.
 - **FR-009** *(blocked)*: `site/` and `example/` switch to `openKittyTheme`. `@open-kitty/design` is added to those packages only.
 - **FR-010** *(blocked on FR-009)*: The Spec Kitty theme is removed from the toolkit in a minor release, with a migration guide.
@@ -160,5 +160,5 @@ A consumer who uses or reads the Spec Kitty theme is not misled about font licen
 - **SC-001**: A site whose only theming input is `theme: <external brand theme>` gets themed in-frame pages, themed decks and the persona layout, with no site-owned deck route.
 - **SC-002**: The golden chrome fixtures are unchanged except for the Swansea removal.
 - **SC-003**: The diagram audit is recorded with its inputs, and any escaping element is covered by a token and a test.
-- **SC-004**: No repo file references Swansea in a font stack.
+- **SC-004**: No file outside `kitty-specs/` and `CHANGELOG.md` history references Swansea in a font stack.
 - **SC-005**: After FR-009/010, both sites build on `openKittyTheme`, the toolkit has no brand theme, and the consumption test passes without `@open-kitty/design`.
