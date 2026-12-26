@@ -48,7 +48,7 @@ flowchart LR
     FK["contracts/packs/file-kinds.yaml<br/>schemas, classifier conformance cases"]
     SVC["charter service<br/>verdict on a pack"]
   end
-  subgraph openpacks["spec-kitty-open-packs (content)"]
+  subgraph openpacks["open-packs (content)"]
     PK["packs/DIR/<br/>pack.yaml, README.md, manifest, artefacts"]
     LOCK["charter.lock.yaml"]
     CI["open-packs CI"]
@@ -72,7 +72,7 @@ flowchart LR
 | Context | Owns | Relation to doc-kitty |
 |---|---|---|
 | spec-kitty-charter | The pack format and the verdict on a pack | Upstream. doc-kitty conforms to its contract through a vendored snapshot |
-| spec-kitty-open-packs | Pack content, its CI gates and its digest sidecars | A consumer site, and the source of pack directories |
+| open-packs | Pack content, its CI gates and its digest sidecars | A consumer site, and the source of pack directories |
 | spec-kitty core | Runtime resolution and activation | A future consumer site. It shares no code with doc-kitty |
 | doc-kitty | Rendering a docs tree, its gates and agent surfaces | Downstream. It renders and never judges a pack |
 
@@ -341,7 +341,7 @@ Slice 2 (#330) built the reader and the registry. Pages are not generated yet.
 - `dockitty-read-pack <dir> [--json]` prints one model.
 - The producer registry, with the Gherkin, glossary and scaffold producers. The
   `doc-kitty-packs` producer arrives with #338.
-- A `packs-corpus` test project reads every spec-kitty-open-packs pack at a
+- A `packs-corpus` test project reads every open-packs pack at a
   pinned commit in CI. At that commit all 19 packs read, and every manifest
   verifies. Run it with `DK_OPEN_PACKS_DIR=<checkout> pnpm --filter
   @open-kitty/doc-toolkit test:packs-corpus`. The script sets `DK_PACKS_CORPUS=1`

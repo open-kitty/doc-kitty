@@ -1,0 +1,2 @@
+{"event": "started", "invocation_id": "01MAS0M8P2SJ6D2S9R08DKWR3Z", "profile_id": "node-norris", "action": "generate", "request_text": "Remove live references to the spec-kitty GitHub org (Operator commission, 26 Dec)", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "2a64e6a439d3f8c9", "governance_context_available": true, "started_at": "2026-12-26T11:09:01.144969+00:00"}
+{"event": "completed", "invocation_id": "01MAS0M8P2SJ6D2S9R08DKWR3Z", "completed_at": "2026-12-26T11:36:52.282832+00:00", "outcome": "done", "closed_by": "agent"}

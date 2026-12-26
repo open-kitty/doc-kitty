@@ -1,6 +1,6 @@
 /**
  * The Kitty Variation as doctrine (#467, #503): the authored source of the files
- * in `doctrine/kitty-variation/`, which spec-kitty-open-packs copies into its
+ * in `doctrine/kitty-variation/`, which open-packs copies into its
  * `writing` pack. The pack is `writing`: Doc Kitty stages no pack of its own (no
  * `pack.yaml`, manifest, pack README or pack version), and `writing`'s version
  * governs a release of this content.

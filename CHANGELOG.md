@@ -2344,7 +2344,7 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/spec-kitty/doc-kitty/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.9.1...HEAD
 [0.9.1]: https://github.com/spec-kitty/doc-kitty/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.3...v0.8.4

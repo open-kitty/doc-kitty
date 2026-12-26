@@ -5,7 +5,7 @@
  * held to RFC 8785's own examples, and `packManifestHash` to a real manifest.
  *
  * `fixtures/packs-manifest-hash/cave-kitty.pack-manifest.yaml` is
- * spec-kitty-open-packs' `packs/cave-kitty/pack-manifest.yaml` at `0be738a`
+ * open-packs' `packs/cave-kitty/pack-manifest.yaml` at `0be738a`
  * (the corpus pin), byte for byte. Its `manifest_hash` was written by the
  * charter's tooling, so matching it proves the recipe, not just self-agreement.
  */

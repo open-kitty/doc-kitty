@@ -170,13 +170,13 @@ alongside the client render described above ([ADR-0040](../adr/0040-build-time-d
     effect either: Mermaid 11.17.1 replaces them with the top-level `fontFamily`.
     The C4 font keys in an author `c4` block (`personFontFamily`,
     `systemFontFamily` and the others) do still apply. Dropping both sets is
-    [#458](https://github.com/spec-kitty/doc-kitty/issues/458).
+    [#458](https://github.com/open-kitty/doc-kitty/issues/458).
     Fonts set in author CSS are kept: on one node with `classDef` or `style`, or
     in an `%%{init}%%` `themeCSS` rule. Such a label can be measured in one font
     and shown in another, and then overflow its box. With a serif `themeCSS`
     font the clipped part grows with the label, to about a tenth of its width,
     until Mermaid wraps the label. Author fonts are tracked in
-    [#412](https://github.com/spec-kitty/doc-kitty/issues/412).
+    [#412](https://github.com/open-kitty/doc-kitty/issues/412).
   - *Author fills.* A fill the author sets does not follow the theme. A label on
     an opaque author fill is black or white, whichever contrasts more with it.
   - *See-through fills.* The page shows through, so the label gets black or white
