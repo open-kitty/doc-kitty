@@ -9,6 +9,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 <!-- Unreleased entries live in docs/changelog/unreleased/ as one file per change and are written here at release time. Do not add entries here. -->
 
+## [0.9.1] — 2026-12-26
+
+### Added
+
+- **A theme can live in its own package (#533).** Before, a theme kept outside
+  the toolkit could not name `DocKittyTheme` without reaching into toolkit
+  internals, and its `assets.favicon` package specifier did not resolve, because
+  the toolkit looked it up only from its own package: the build warned and the
+  favicon 404'd. Now `@open-kitty/doc-toolkit/config` exports the
+  `DocKittyTheme` and `DocKittyAssets` types, and a favicon specifier is also
+  resolved from the consumer's project root. See
+  [Theming and chrome](docs/architecture/theming.md#a-theme-in-its-own-package).
+
+### Documentation
+
+- **The guides say the MCP server is published (#408).** Before, the consumer
+  setup guide, the MCP server quickstart and the metadata model said
+  `@open-kitty/doc-kitty-mcp` was not published yet, although 0.9.0 published
+  it to GitHub Packages. Now they name the package and its version, give the
+  install line (`npm i -g @open-kitty/doc-kitty-mcp@<version>`), say that an
+  install from GitHub Packages needs a token with `read:packages`, and describe
+  the `links.mcp` pointer as 0.9.0 emits it. A test keeps the pinned version in
+  step with the toolkit's.
+
 ## [0.9.0] — 2026-12-21
 
 ### 💥 Breaking
@@ -2311,7 +2335,8 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/spec-kitty/doc-kitty/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/spec-kitty/doc-kitty/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/spec-kitty/doc-kitty/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.2...v0.8.3
