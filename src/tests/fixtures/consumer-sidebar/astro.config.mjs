@@ -32,7 +32,7 @@ const REDIRECTS = Object.fromEntries(
 );
 
 export default defineConfig({
-  site: 'https://spec-kitty.github.io',
+  site: 'https://open-kitty.github.io',
   base: BASE,
   outDir: `./${process.env.DK_OUTDIR}`,
   redirects: REDIRECTS,
@@ -41,7 +41,7 @@ export default defineConfig({
     description: 'A minimal docsite built with DocKitty.',
     base: BASE,
     // Starlight 0.33+ takes `social` as an array of link items (#144).
-    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/spec-kitty/doc-kitty' }],
+    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/open-kitty/doc-kitty' }],
     theme: specKittyTheme,
     sidebar: [
       {

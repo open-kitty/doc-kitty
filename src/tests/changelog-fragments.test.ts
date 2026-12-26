@@ -24,7 +24,7 @@ import {
 import { releaseVersions, unparsableHeadings, unprobeableBodies } from '../scripts/assert-changelog-page.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/changelog.mjs', import.meta.url));
-const URL_BASE = 'https://github.com/spec-kitty/doc-kitty';
+const URL_BASE = 'https://github.com/open-kitty/doc-kitty';
 
 const CHANGELOG = [
   '# Changelog',

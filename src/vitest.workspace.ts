@@ -111,7 +111,7 @@ const BUILD_SUITES = [
   '../mcp/tests/perf/lane-served-site.lane.ts',
 ];
 
-// The open-packs corpus (#330): every pack of spec-kitty-open-packs at a pinned
+// The open-packs corpus (#330): every pack of open-packs at a pinned
 // commit, read from DK_OPEN_PACKS_DIR. It needs a checkout CI fetches, so it is
 // registered only when DK_PACKS_CORPUS=1, which `test:packs-corpus` sets: a plain
 // `vitest run` (and `pnpm test`) stays offline. CI runs

@@ -189,9 +189,9 @@ until its manifest is regenerated.
 ## Cross-repository items
 
 On 2026-11-13 the operator approved the three rows marked **approved**, and they
-are filed: spec-kitty/spec-kitty-open-packs#254, spec-kitty/spec-kitty-open-packs#255
+are filed: open-kitty/open-packs#254, open-kitty/open-packs#255
 (linked to open-packs #250, which covers `built-in`) and
-spec-kitty/spec-kitty-charter#559 (extends charter #45). The other rows are
+open-kitty/spec-kitty-charter#559 (extends charter #45). The other rows are
 open.
 
 | Repository | Item | Needed by |

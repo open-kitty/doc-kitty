@@ -53,7 +53,7 @@ function seededSnapshot() {
   writeFileSync(
     path.join(dir, 'contract.lock.json'),
     JSON.stringify({
-      source: 'https://github.com/spec-kitty/spec-kitty-charter',
+      source: 'https://github.com/open-kitty/spec-kitty-charter',
       contractPath: 'contracts/packs',
       commit: '0'.repeat(40),
       files: { 'file-kinds.yaml': '0'.repeat(64), 'schemas/policy.schema.json': '0'.repeat(64) },
@@ -180,7 +180,7 @@ describe('packs-sync-contract', () => {
         writeFileSync(
           lockFile,
           JSON.stringify({
-            source: 'https://github.com/spec-kitty/spec-kitty-charter',
+            source: 'https://github.com/open-kitty/spec-kitty-charter',
             contractPath: 'contracts/packs',
             commit: '0'.repeat(40),
             files: { 'file-kinds.yaml': '0'.repeat(64), [key]: '0'.repeat(64) },

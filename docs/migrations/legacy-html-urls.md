@@ -76,7 +76,7 @@ changed.
 // astro.config.mjs
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
-import { defineDocKittyIntegrations } from '@spec-kitty/doc-toolkit/config';
+import { defineDocKittyIntegrations } from '@open-kitty/doc-toolkit/config';
 
 const legacyHtmlRedirects = JSON.parse(
   readFileSync(new URL('./legacy-redirects.json', import.meta.url), 'utf8'),

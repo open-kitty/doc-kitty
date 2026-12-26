@@ -229,7 +229,7 @@ describe('with the option (FR-002)', () => {
 
   it('a re-evaluation with every version released (or no openapi) drops the unreleased sitemap predicate', async () => {
     const materialise = await import('../lib/openapi/materialise.mjs');
-    const page = 'https://spec-kitty.github.io/reference/api/main/';
+    const page = 'https://open-kitty.github.io/reference/api/main/';
     // The sitemap filter this config composes, with a draft filter that keeps
     // everything — so only the registered OpenAPI predicate can drop `page`.
     const kept = () => materialise.composeSitemapPredicates(() => true)(page);

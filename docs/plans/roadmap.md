@@ -137,14 +137,14 @@ consumer** — most of which also fix doc-kitty's own bugs (a dogfooding dividen
 
 | Enabler | Friction it removes | Status |
 |---|---|---|
-| Loader accepts `index.md` as the section index (alongside `README.md`) | Spares an adopter renaming ~60 section indexes + rewriting ~1,589 links/redirects | ✅ [#37](https://github.com/spec-kitty/doc-kitty/issues/37) |
-| `type`/`kind` optional + `type` derived from the section registry | Avoids forcing two required frontmatter fields onto a large corpus (~790 docs) | ✅ [#38](https://github.com/spec-kitty/doc-kitty/issues/38) |
-| Add `durable` to the `doc_status` enum | Never-retire throughline docs otherwise hard-fail the schema | ✅ [#39](https://github.com/spec-kitty/doc-kitty/issues/39) |
-| Overridable `type`/`kind` vocabulary (neutralize `Feature` for Mission-canon adopters) | Lets a canon-bound adopter avoid a prohibited term; fixes an internal inconsistency | ✅ [#40](https://github.com/spec-kitty/doc-kitty/issues/40) |
-| Tolerate `adr/<era>/NNNN-` ADR paths | Adopters with >100 era-partitioned ADRs keep their structure | ✅ [#41](https://github.com/spec-kitty/doc-kitty/issues/41) |
-| First-class redirect-coverage gate for migrating adopters | The highest-risk migration item (URL-scheme change) had no equivalent | ✅ [#42](https://github.com/spec-kitty/doc-kitty/issues/42) — `check-redirect-coverage.mjs` |
-| Resolve LICENSE (`UNLICENSED` → add LICENSE file) | Hard blocker: no adopter can vendor doc-kitty code until licensed | ✅ [#43](https://github.com/spec-kitty/doc-kitty/issues/43) — MIT, PR #74/#75 |
-| Doc-honesty fixes (ADR-0030 in index; `AGENTS.md` `status`→`doc_status` + full section list; README "early scaffold" drift) | Curated-not-wiki integrity — the repo's own convention | ✅ [#44](https://github.com/spec-kitty/doc-kitty/issues/44) |
+| Loader accepts `index.md` as the section index (alongside `README.md`) | Spares an adopter renaming ~60 section indexes + rewriting ~1,589 links/redirects | ✅ [#37](https://github.com/open-kitty/doc-kitty/issues/37) |
+| `type`/`kind` optional + `type` derived from the section registry | Avoids forcing two required frontmatter fields onto a large corpus (~790 docs) | ✅ [#38](https://github.com/open-kitty/doc-kitty/issues/38) |
+| Add `durable` to the `doc_status` enum | Never-retire throughline docs otherwise hard-fail the schema | ✅ [#39](https://github.com/open-kitty/doc-kitty/issues/39) |
+| Overridable `type`/`kind` vocabulary (neutralize `Feature` for Mission-canon adopters) | Lets a canon-bound adopter avoid a prohibited term; fixes an internal inconsistency | ✅ [#40](https://github.com/open-kitty/doc-kitty/issues/40) |
+| Tolerate `adr/<era>/NNNN-` ADR paths | Adopters with >100 era-partitioned ADRs keep their structure | ✅ [#41](https://github.com/open-kitty/doc-kitty/issues/41) |
+| First-class redirect-coverage gate for migrating adopters | The highest-risk migration item (URL-scheme change) had no equivalent | ✅ [#42](https://github.com/open-kitty/doc-kitty/issues/42) — `check-redirect-coverage.mjs` |
+| Resolve LICENSE (`UNLICENSED` → add LICENSE file) | Hard blocker: no adopter can vendor doc-kitty code until licensed | ✅ [#43](https://github.com/open-kitty/doc-kitty/issues/43) — MIT, PR #74/#75 |
+| Doc-honesty fixes (ADR-0030 in index; `AGENTS.md` `status`→`doc_status` + full section list; README "early scaffold" drift) | Curated-not-wiki integrity — the repo's own convention | ✅ [#44](https://github.com/open-kitty/doc-kitty/issues/44) |
 
 Both hard gates from the study — **LICENSE (#43)** and the **redirect-coverage
 gate (#42)** — are cleared. The loader/vocab/enum items (#37–#41) that shrink

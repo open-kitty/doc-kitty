@@ -2,7 +2,7 @@
 /**
  * Generate the Kitty Variation doctrine (#467, #503) in `doctrine/kitty-variation/`
  * from `src/lib/doctrine/kitty-variation.mjs` and `src/lib/vocabulary-core.mjs`:
- * the files spec-kitty-open-packs copies into its `writing` pack.
+ * the files open-packs copies into its `writing` pack.
  *
  *   node src/scripts/generate-doctrine-pack.mjs [--check] [--root <dir>]
  *

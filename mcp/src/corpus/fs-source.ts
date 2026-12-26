@@ -13,7 +13,7 @@
  *    running, and the conformance suite proves it with networking blocked.
  *
  * 2. Re-origining (FR-007): the artifacts bake absolute URLs of the deploy
- *    origin at build time (e.g. https://spec-kitty.github.io/doc-kitty/...),
+ *    origin at build time (e.g. https://open-kitty.github.io/doc-kitty/...),
  *    which misleads a local reader. This adapter rewrites EXACTLY the link
  *    fields named by the contract carve-out - record `source`/`url`, and any
  *    `href` inside a `links`/`_links` container - from the baked base to the

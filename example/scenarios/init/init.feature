@@ -1,5 +1,5 @@
 # Copied verbatim (below this header) from spec-kitty/spec-kitty:
-#   https://github.com/spec-kitty/spec-kitty/blob/41552aa5e5ae687c4c7799ad9e6f245d06ba0d7c/tests/scenarios/init/init.feature
+#   https://github.com/open-kitty/spec-kitty/blob/41552aa5e5ae687c4c7799ad9e6f245d06ba0d7c/tests/scenarios/init/init.feature
 #   last-changed commit 41552aa5e5ae687c4c7799ad9e6f245d06ba0d7c, upstream blob 7bff1d2dac5d3f4c2609f8c915be1b8a0f81bb9e
 # It is the motivating file of doc-kitty #120, embedded whole by
 # example/docs/guides/scenarios-in-pages.md (`scenarios` is an includeRoot, not a
