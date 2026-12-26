@@ -1,0 +1,20 @@
+{
+  "create_return_branch": "main",
+  "created_at": "2026-12-26T08:37:04.519101+00:00",
+  "flattened": false,
+  "friendly_name": "Compose Doc Kitty with Open Kitty Design",
+  "mid8": "01MARQY3",
+  "mission_base_sha": "e8fb6e87d9712cca7d573fd6fb9e66123659b4fd",
+  "mission_branch": "kitty/mission-compose-open-kitty-design-01MARQY3",
+  "mission_id": "01MARQY3SVXBV0D78DD933XKRK",
+  "mission_number": null,
+  "mission_slug": "compose-open-kitty-design-01MARQY3",
+  "mission_type": "software-dev",
+  "purpose_context": "This mission advances Compose Doc Kitty with Open Kitty Design on main so stakeholders can track the work from mission creation onward.",
+  "purpose_tldr": "Let brand themes come from external packages, declare deck styling, and get Persona and diagram support by default, so Doc Kitty's own sites can run on @open-kitty/design.",
+  "slug": "compose-open-kitty-design-01MARQY3",
+  "target_branch": "main",
+  "topology": "single_branch",
+  "topology_settled": false,
+  "topology_source": "default"
+}
