@@ -328,6 +328,12 @@ export const docKittyFields = {
   // Wins over the section's and the site's `sidebar.childCap`. Mirrored in the
   // standalone gate; the build-time reader takes it from the raw frontmatter.
   sidebar_child_cap: z.number().int().positive().optional(),
+  // Page comments (ADR-0094): `false` opts the page out; `comments` pins its thread
+  // (`term` or `number`) or names another repository or category. The shape is
+  // checked where the comments block resolves (`validatePageFeedback`), with the
+  // page named; it never turns comments on for a site that has not. Mirrored in the
+  // standalone gate.
+  feedback: z.union([z.literal(false), z.object({ comments: z.union([z.literal(false), z.record(z.string(), z.unknown())]).optional() }).strict()]).optional(),
   // The paged hub listing (#342): this hub's listing page size; wins over the section's and the site's `hub.pageSize`.
   hub_page_size: z.number().int().positive().optional(),
   // ADR fallbacks (#248, ADR-0069). The Hub's ADR cards read a frontmatter

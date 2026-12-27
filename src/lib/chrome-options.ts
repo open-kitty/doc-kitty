@@ -7,6 +7,7 @@
  * import `config.ts`, which pulls in Starlight and every integration.
  */
 import { DK_CHROME_OPTIONS_ENV } from './internal-env.mjs';
+import { validateFeedbackOptions, type FeedbackInput } from './comments-options.js';
 
 const REPOSITORY_PROVIDERS = ['github', 'gitlab', 'bitbucket'] as const;
 
@@ -35,6 +36,8 @@ export interface ChromeOptionsInput {
   repository?: RepositorySettings;
   /** The "Print / Save as PDF" page control (ADR-0081, #379). Off by default. */
   printControl?: boolean;
+  /** Reader feedback: page comments through giscus (ADR-0094). Off by default. */
+  feedback?: FeedbackInput;
 }
 
 /** The options with their defaults applied. */
@@ -45,6 +48,8 @@ export interface ChromeOptions {
   pageFormats: { atom: boolean };
   repository?: RepositorySettings;
   printControl: boolean;
+  /** Set only when the site sets `feedback`. */
+  feedback?: FeedbackInput;
 }
 
 const DEFAULT_MACHINE_ENTRY_POINTS_LABEL = 'Machine-readable';
@@ -59,6 +64,7 @@ function withDefaults(input: ChromeOptionsInput): ChromeOptions {
     footer: { machineEntryPoints: input.footer?.machineEntryPoints ?? { label: DEFAULT_MACHINE_ENTRY_POINTS_LABEL } },
     pageFormats: { atom: input.pageFormats?.atom ?? true },
     printControl: input.printControl ?? false,
+    ...(input.feedback ? { feedback: input.feedback } : {}),
     ...(input.repository ? { repository: input.repository } : {}),
   };
 }
@@ -98,7 +104,7 @@ function assertNonEmpty(value: unknown, key: string): void {
  * return the input. The `sidebar` keys are checked where that option is split.
  */
 export function validateChromeOptions(input: ChromeOptionsInput): ChromeOptionsInput {
-  const { metadataBlocks, footer, pageFormats, repository, printControl } = input;
+  const { metadataBlocks, footer, pageFormats, repository, printControl, feedback } = input;
   assertBoolean(printControl, 'printControl');
   if (metadataBlocks !== undefined) {
     assertObject(metadataBlocks, 'metadataBlocks', ['collapsed']);
@@ -128,5 +134,6 @@ export function validateChromeOptions(input: ChromeOptionsInput): ChromeOptionsI
     assertNonEmpty(repository.branch, 'repository.branch');
     if (repository.siteDir !== undefined) assertNonEmpty(repository.siteDir, 'repository.siteDir');
   }
+  validateFeedbackOptions(feedback, repository?.provider === 'github' ? repository.repo : undefined);
   return input;
 }

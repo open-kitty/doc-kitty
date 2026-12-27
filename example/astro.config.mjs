@@ -104,6 +104,15 @@ export default defineConfig({
     // The "source" link in each authored page's footer. `siteDir` because this site
     // is not at the repository root.
     repository: { provider: 'github', repo: `${OWNER}/${REPO}`, branch: 'main', siteDir: 'example' },
+    // Page comments (ADR-0094) are off here: this example names no real Discussions
+    // category. A site turns them on with its own values, for example:
+    //   feedback: {
+    //     comments: {
+    //       provider: 'giscus',
+    //       giscus: { repoId: 'R_placeholder', category: 'Page comments', categoryId: 'DIC_placeholder', termPrefix: 'example:' },
+    //     },
+    //   },
+    // See docs/guides/page-comments.md.
     // Opt-in Mermaid diagrams (M5): renders the `%%`-annotated ```mermaid fence
     // on the Overview page as an accessible, token-themed `<figure>`.
     diagrams: true,
