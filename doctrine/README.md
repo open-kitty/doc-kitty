@@ -1,5 +1,12 @@
 # Doctrine staged for open-packs
 
+> **Ownership.** Doc Kitty is the one owner of the Kitty Variation doctrine,
+> and these generated files are it. Open Packs is to take them from a Doc Kitty
+> release, not as a hand-kept copy
+> ([ADR-0096](../docs/adr/0096-doc-kitty-owns-the-kitty-variation-doctrine.md)).
+> Until that release artefact exists, open-packs copies the directory by hand,
+> as described below.
+
 Doc Kitty owns what the Kitty Variation convention says. It does not author or
 ship packs: open-packs authors, versions and proves packs against the
 Charter contract, and Doc Kitty only reads them

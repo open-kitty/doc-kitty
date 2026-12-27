@@ -2,7 +2,7 @@
 title: DocKitty
 description: The documentation convention DocKitty implements — base convention, Kitty twists, and enhancements.
 doc_status: active
-updated: 2026-11-01T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Context
 kind: Reference
 tags: [convention, spec, metadata, okf]
@@ -38,6 +38,12 @@ bundle) with a small set of deliberate twists and enhancements.
 > **fixed-doctrine** (a floor the toolkit enforces and a consumer cannot relax) or
 > **consumer-overridable** (an axis a consumer may author in `_meta/charter.yaml`);
 > everything else is the shipped canonical default.
+>
+> **Ownership.** Doc Kitty owns the Kitty Variation convention. Its doctrine
+> files, generated from the vocabulary the validator enforces, live in the
+> repository's `doctrine/kitty-variation/`, and Open Packs is to take them from
+> a Doc Kitty release
+> ([ADR-0096](../adr/0096-doc-kitty-owns-the-kitty-variation-doctrine.md)).
 
 ## Governable dimensions
 
