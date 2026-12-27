@@ -431,12 +431,20 @@ test.describe('layout geometry — capped frame', () => {
 
   // The registered initial value is `100%`, the default itself (ADR-0095), so
   // at both widths an invalid value must give exactly the full-width default.
+  // A dropped registration would give the same geometry (`max-width` then
+  // falls back to `none`), so the token's computed value tells the two apart:
+  // registered, an invalid value computes to the initial value; unregistered,
+  // it stays the declared `banana`.
   for (const width of [1920, 2560]) {
     test(`an invalid frame token at ${width}px gives exactly the default layout (FR-003)`, async ({
       page,
       browser,
     }) => {
       const invalid = await load(page, { width, css: ':root { --dk-width-frame: banana }' });
+      const token = await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--dk-width-frame').trim(),
+      );
+      expect(token, 'an invalid value falls back to the registered initial value').toBe('100%');
       const other = await browser.newPage();
       try {
         const fallback = await load(other, { width });
