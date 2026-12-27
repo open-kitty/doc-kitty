@@ -62,7 +62,7 @@ describe('search_pages on the authored surface corpus (exact controls)', () => {
     const pages = await search('shared-topic');
     expect(pages.map((p) => p.id)).toEqual(['guides/alpha', 'reference/beta']);
     for (const page of pages) {
-      expect(Object.keys(page).sort()).toEqual(['description', 'id', 'keywords', 'section', 'title', 'uri']);
+      expect(Object.keys(page).sort()).toEqual(['description', 'doc_status', 'id', 'keywords', 'kind', 'section', 'title', 'uri']);
     }
   });
 

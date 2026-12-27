@@ -109,6 +109,9 @@ with a toolkit before 0.9.0 still say "not published yet"; rebuilding with
 - Five read-only tools: `get_site_info`, `list_pages`, `get_page`,
   `search_pages` (registry order, capped at 25, published fields only),
   `list_scenarios`.
+- Each page's standing: `list_pages`, `search_pages` and `get_page` carry its
+  `doc_status` (for example `draft`, `active` or `superseded`) and its `kind`,
+  so your agent can tell a draft from an approved page.
 - Resources at `docs://<site>/pages/<id>` when the corpus is at or below the
   listing threshold (default 1000 pages; `--resource-threshold <n>` changes
   it); above the threshold the tools carry each page's `uri` so read-by-URI

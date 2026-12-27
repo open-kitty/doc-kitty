@@ -49,6 +49,26 @@ threshold, pages are also listed as MCP resources at
 `docs://<site-slug>/pages/<id>`; above it, the resource listing is omitted and
 tool outputs carry the same URIs, so read-by-URI stays reachable.
 
+### Page standing
+
+Every tool result that describes a page carries that page's standing, so an
+agent can tell a draft or superseded page from an active one:
+
+| Field | Meaning |
+|---|---|
+| `doc_status` | The page's lifecycle state, for example `draft`, `active` or `superseded`. |
+| `kind` | How to read the page, for example `How-To`, `Reference` or `ADR`. |
+
+`list_pages` and `search_pages` put both fields on each record, and `get_page`
+on the page. The values are the page's index record in `api/index.json`,
+verbatim: the same record the web pages, the per-page `api/` artifacts and the
+OKF export read. Resources are not tools: a `resources/list` entry carries only
+the page's URI, title and description, and a `resources/read` returns the
+per-page artifact verbatim, which itself carries `doc_status` and `kind`. Both vocabularies are open, and a site can extend them, so
+treat an unknown value as data rather than an error. The server does not
+choose which pages are served: a site published with drafts off has no
+`draft` pages to report.
+
 Every answer byte-derives from the site's published artifacts. The server
 refuses loudly (at launch, exit code 2) on an unknown contract major, an
 unreachable source, a malformed artifact, or a torn corpus (mixed `buildId`

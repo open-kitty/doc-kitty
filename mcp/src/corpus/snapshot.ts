@@ -53,7 +53,7 @@ export interface Section {
 
 /**
  * One page of the snapshot. The small projected fields (id, section, title,
- * description, keywords, links, markdown, docStatus) are what the tools read;
+ * description, keywords, links, markdown, docStatus, kind) are what the tools read;
  * `record`, `artifact` and `raw` keep the full parse and the raw artifact
  * text so the resource surface (WP04) and the conformance suite (WP05,
  * FR-010) can byte-derive without re-fetching.
@@ -70,6 +70,8 @@ export interface SnapshotPage {
   links: AgentIndex['pages'][number]['_links'];
   markdown: string;
   docStatus: string;
+  /** The index record's `kind` (how to read the page), verbatim. */
+  kind: string;
   record: AgentIndex['pages'][number];
   artifact: AgentPagePayload;
   raw: string;
@@ -219,6 +221,7 @@ function projectPage(
     links: record._links,
     markdown: artifact.markdown,
     docStatus: record.doc_status,
+    kind: record.kind,
     record,
     artifact,
     raw,

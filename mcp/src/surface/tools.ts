@@ -46,8 +46,18 @@ interface SiteCapabilities {
   resources: boolean;
 }
 
-/** The list_pages / search_pages record shape (contract + the unconditional `uri`). */
-interface PageSummary {
+/**
+ * A page's standing (#543): its `doc_status` and `kind`, verbatim from the
+ * index record the other surfaces (web pages, `api/`, the OKF export) read,
+ * so an agent can tell a draft or superseded page from an active one.
+ */
+interface PageStanding {
+  doc_status: string;
+  kind: string;
+}
+
+/** The list_pages / search_pages record shape (contract + standing + the unconditional `uri`). */
+interface PageSummary extends PageStanding {
   id: string;
   section: string;
   title: string;
@@ -78,6 +88,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     title: page.title,
     description: page.description,
     keywords: page.keywords,
+    ...standingOf(page),
     uri: pageUri(slug(), page.id),
   });
 
@@ -109,9 +120,10 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     {
       title: 'List pages',
       description:
-        'Page summary records ({ id, section, title, description, keywords, uri }) in published registry ' +
-        'order. Pass a section id to keep only that section. The site-root section carries the well-known ' +
-        'empty id.',
+        'Page summary records ({ id, section, title, description, keywords, doc_status, kind, uri }) in ' +
+        'published registry order. doc_status is the page\'s standing (for example draft, active or ' +
+        'superseded) and kind says how to read it. Pass a section id to keep only that section. The ' +
+        'site-root section carries the well-known empty id.',
       inputSchema: fromJsonSchema<{ section?: string }>({
         type: 'object',
         properties: {
@@ -132,9 +144,9 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     {
       title: 'Get one page',
       description:
-        'One page record ({ id, title, description, links, uri, markdown }) byte-projected from the published ' +
-        'per-page artifact. Unknown ids are PAGE_NOT_FOUND; when the corpus gates per-page artifacts off the ' +
-        'call is PAGES_LINKS_GATED, never synthesized content.',
+        'One page record ({ id, title, description, doc_status, kind, links, uri, markdown }) byte-projected ' +
+        'from the published per-page artifact and its index record. Unknown ids are PAGE_NOT_FOUND; when the ' +
+        'corpus gates per-page artifacts off the call is PAGES_LINKS_GATED, never synthesized content.',
       inputSchema: fromJsonSchema<{ id: string }>({
         type: 'object',
         properties: {
@@ -162,6 +174,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
           id: page.id,
           title: page.title,
           description: page.description,
+          ...standingOf(page),
           links: page.links,
           uri: pageUri(slug(), page.id),
           markdown: page.markdown,
@@ -176,7 +189,8 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
       description:
         'Case-insensitive substring match over the index title and description plus the per-page artifact ' +
         'keywords - never the markdown body. Matching records ({ id, section, title, description, keywords, ' +
-        'uri }) come back in published registry order, at most 25, with no scores and no ranking.',
+        'doc_status, kind, uri }) come back in published registry order, at most 25, with no scores and no ' +
+        'ranking.',
       inputSchema: fromJsonSchema<{ query: string }>({
         type: 'object',
         properties: {
@@ -220,6 +234,11 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
         });
       }),
   );
+}
+
+/** The standing fields every page-describing tool result carries. */
+function standingOf(page: SnapshotPage): PageStanding {
+  return { doc_status: page.docStatus, kind: page.kind };
 }
 
 /** get_site_info's capability flags, announced the same way in every mode (degrade loudly). */
