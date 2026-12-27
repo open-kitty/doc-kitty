@@ -20,9 +20,9 @@ related:
 
 ## Status
 
-Proposed (2026-12-27). Drafted on the Architect's ruling, given first-hand in
-the Custodian Lab lander's session (`session_01E5wJU8tSDcj5XFeug4UgvZ`) on
-27 December 2026. It stays Proposed until the Architect accepts it.
+Accepted (2026-12-27). Drafted on the Architect's ruling and accepted by him
+the same day, both first-hand in the Custodian Lab lander's session
+(`session_01E5wJU8tSDcj5XFeug4UgvZ`) on 27 December 2026.
 
 Supersedes [ADR-0064](./0064-default-frame-cap.md), which made `120rem` the
 default of `--dk-width-frame`. Restores the full-width default that ADR-0064
