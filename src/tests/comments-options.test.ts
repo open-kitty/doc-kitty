@@ -113,6 +113,13 @@ describe('resolvePageComments: which pages get comments', () => {
     expect(resolvePageComments(request({ comments, entryId: 'plans/roadmap' }))).toBeDefined();
   });
 
+  it('never gives a generated page comments, even when it pins a thread', () => {
+    expect(resolvePageComments(request({ generated: { by: 'doc-kitty-glossary/0.0.0', at: '2026-10-31T00:00:00Z' } }))).toBeUndefined();
+    expect(resolvePageComments(request({ generated: { by: 'doc-kitty-gherkin/1.2.0' }, feedback: { comments: { number: 4 } } }))).toBeUndefined();
+    // The scaffold stamp records provenance only: the page is the author's, as for the source link.
+    expect(resolvePageComments(request({ generated: { by: 'doc-kitty-scaffold/1.0.0' } }))).toBeDefined();
+  });
+
   it('lets a page opt out', () => {
     expect(resolvePageComments(request({ feedback: false }))).toBeUndefined();
     expect(resolvePageComments(request({ feedback: { comments: false } }))).toBeUndefined();

@@ -4,8 +4,8 @@
  *  - Off by default: a site that does not set `feedback.comments` carries no comments
  *    markup, no loader and no reference to giscus.app, in any page, script or sheet.
  *  - On from the site config alone: every published page gets the block, with its own
- *    thread term; a draft, the 404 page and a page that opts out get none; a page
- *    that pins its thread keeps it.
+ *    thread term; a draft, a generated page, the 404 page and a page that opts out
+ *    get none; a page that pins its thread keeps it.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -77,7 +77,7 @@ describe('page comments: off by default', () => {
 
 describe('page comments: on from the site config alone', () => {
   it(
-    'gives each published page its own thread, and drafts, the 404 page and opted-out pages none',
+    'gives each published page its own thread, and drafts, generated pages, the 404 page and opted-out pages none',
     () => {
       const dist = built({ options: { feedback: FEEDBACK }, files: FILES });
 
@@ -104,6 +104,8 @@ describe('page comments: on from the site config alone', () => {
       expect(block(read(dist, 'adr/template/index.html'))).toBeUndefined();
       expect(block(read(dist, '404.html'))).toBeUndefined();
       expect(block(read(dist, 'reference/opted-out/index.html'))).toBeUndefined();
+      // A generated page (a glossary, a reference page) gets none: issue #319.
+      expect(block(read(dist, 'reference/generated-page/index.html'))).toBeUndefined();
     },
     BUILD_TIMEOUT,
   );
@@ -113,9 +115,10 @@ describe('page comments: on from the site config alone', () => {
     () => {
       const dist = built({
         options: { feedback: { comments: { ...FEEDBACK.comments, sections: ['reference'], labels: { heading: 'Discussion', disclosure: 'Hosted by giscus.app and GitHub.' } } } },
+        files: FILES,
       });
       expect(block(read(dist, 'guides/getting-started/index.html'))).toBeUndefined();
-      const reference = block(read(dist, 'reference/generated-page/index.html'));
+      const reference = block(read(dist, 'reference/moved/index.html'));
       expect(reference).toContain('Discussion');
       expect(reference).toContain('Hosted by giscus.app and GitHub.');
       expect(reference).not.toContain('Comments are public.');

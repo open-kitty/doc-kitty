@@ -11,6 +11,7 @@
  * Pure: no Astro, no Node built-ins. `chrome-options.ts` validates the site
  * option with it, and the PageComments slot resolves a page with it.
  */
+import { isGeneratedStamp } from './generator-stamp.mjs';
 
 /** The giscus mappings a site or a page may choose. `number` is per page only. */
 export const GISCUS_MAPPINGS = ['specific', 'pathname', 'url', 'title', 'og:title', 'number'] as const;
@@ -283,6 +284,8 @@ export interface PageCommentsRequest {
   isDraft: boolean;
   /** The page's raw `feedback` frontmatter. */
   feedback: unknown;
+  /** The page's raw `generated` frontmatter: an ownership stamp marks a generated page. */
+  generated?: unknown;
   /** True on a route that is not a reader's page, such as a print document. */
   excludedRoute?: boolean;
   /** The page's URL path, base included, for the fallback link of the `pathname` mapping. */
@@ -293,14 +296,17 @@ export interface PageCommentsRequest {
  * The comments block for one page, or `undefined` when the page gets none.
  *
  * In order: the site has not turned comments on; the page is a draft, or has no
- * status (the 404 page), or is a print document; the page's section is not listed;
- * the page opts out. A draft never gets comments, whatever its frontmatter says:
- * a draft may be built (`DK_PUBLISH_DRAFTS=on`) but it is not public.
+ * status (the 404 page), or is a print document; the page is generated (an
+ * ownership stamp, as for the source link: a glossary or a Gherkin page, whose
+ * text a reader's comment cannot change); the page's section is not listed; the
+ * page opts out. A draft never gets comments, whatever its frontmatter says: a
+ * draft may be built (`DK_PUBLISH_DRAFTS=on`) but it is not public.
  */
 export function resolvePageComments(request: PageCommentsRequest): PageComments | undefined {
   const { comments, entryId } = request;
   if (comments === undefined) return undefined;
   if (request.docStatus === undefined || request.isDraft || request.excludedRoute) return undefined;
+  if (isGeneratedStamp((request.generated as { by?: unknown } | null | undefined)?.by)) return undefined;
   const section = entryId.split('/')[0];
   if (comments.sections !== undefined && !comments.sections.includes(section)) return undefined;
   const page = validatePageFeedback(request.feedback, entryId);
