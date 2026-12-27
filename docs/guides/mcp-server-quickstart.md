@@ -2,7 +2,7 @@
 title: MCP server quickstart
 description: Point any MCP client at a published DocKitty site, or at a local build, with the generic doc-kitty-mcp server, so your agent can read your docs.
 doc_status: active
-updated: 2026-11-21T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 tags: [mcp, agents, interoperability]
@@ -115,13 +115,15 @@ with a toolkit before 0.9.0 still say "not published yet"; rebuilding with
   still works.
 - Everything answers from the site build's published discovery artifacts; the
   server never re-reads your markdown sources and never derives content.
+- Both MCP protocol eras: a client on revision 2026-07-28 connects with
+  `server/discover`, and a 2025-era client with `initialize`.
 
 ## Common failures and what they mean
 
 | Message | Meaning |
 |---|---|
 | UNKNOWN_CONTRACT_MAJOR | the site was built by an incompatible doc-kitty version; upgrade doc-kitty or pin the matching server major |
-| UNSUPPORTED_CLIENT_REVISION | your client negotiates an MCP spec revision older than the supported one (2025-11-25); upgrade the client |
+| UNSUPPORTED_CLIENT_REVISION | your client claims an MCP spec revision the server cannot serve; the error lists the ones it can (2026-07-28 through `server/discover`, 2025-11-25 and older through `initialize`); upgrade the client or the server |
 | UNREACHABLE_ENDPOINT | URL wrong or network down (one retry happened already) |
 | MALFORMED_CORPUS | a published artifact failed shape validation; rebuild the site |
 | PAGES_LINKS_GATED | the site config disables per-page artifacts; index-only tools available |

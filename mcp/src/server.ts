@@ -17,8 +17,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/server';
-import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
-import { UnsupportedClientRevisionError } from './errors.js';
+import { serveStdio, StdioServerTransport } from '@modelcontextprotocol/server/stdio';
+import { isDocKittyMcpError, UnsupportedClientRevisionError } from './errors.js';
 import type { LaunchConfiguration } from './cli.js';
 import type { CorpusSnapshot } from './corpus/snapshot.js';
 import { assertLaunchConfiguration } from './surface/guards.js';
@@ -87,17 +87,18 @@ export function createServer(snapshot: CorpusSnapshot, config: FaultyLaunchConfi
 }
 
 /**
- * Normalize an SDK handshake error into the taxonomy. A client negotiating an
- * MCP spec revision outside the SDK's supported window fails inside connect()
- * validation; it is normalized into the named UNSUPPORTED_CLIENT_REVISION so a
- * client (or the cli's exit-2 report) shows the taxonomy code, never a raw SDK
- * string (NFR-004). Any other error passes through unchanged.
+ * Normalize an SDK handshake error into the taxonomy. A client claiming an MCP
+ * spec revision outside the SDK's supported window is answered on the wire by
+ * the SDK (the error names the supported revisions) and reported out of band;
+ * that report is normalized into the named UNSUPPORTED_CLIENT_REVISION so the
+ * operator's stderr shows the taxonomy code, never a raw SDK string (NFR-004).
+ * Any other error passes through unchanged.
  */
 export function normalizeHandshakeError(error: unknown): unknown {
   const message = error instanceof Error ? error.message : String(error);
   if (/protocol version|unsupported.*version/i.test(message)) {
     return new UnsupportedClientRevisionError(
-      `MCP handshake failed: ${message}. This server supports the spec revision bundled with @modelcontextprotocol/server ${serverVersion()}; upgrade the client or pin the matching server release.`,
+      `MCP handshake failed: ${message}. doc-kitty-mcp ${serverVersion()} serves the spec revisions its pinned @modelcontextprotocol/server supports; upgrade the client or pin the matching server release.`,
       { cause: error },
     );
   }
@@ -106,19 +107,63 @@ export function normalizeHandshakeError(error: unknown): unknown {
 
 /**
  * The cli's ServerSurface over stdio (contracts/mcp-surface.md CLI section).
+ *
+ * Served through the SDK's `serveStdio` entry, not a hand-wired
+ * `server.connect(new StdioServerTransport())`: the hand-wired form speaks the
+ * 2025 era only, so a 2026-07-28 client's opening `server/discover` probe was
+ * answered "Method not found" and the client could not connect (#408). The
+ * entry reads the opening message, pins ONE instance from the factory to the
+ * connection (a 2025-era `initialize` or a 2026-07-28 `server/discover`), and
+ * answers a claimed revision it cannot serve with the SDK's
+ * unsupported-protocol-version error naming the supported revisions.
+ *
  * Resolves when the transport closes for any reason - the stdio binding's
- * clean shutdown is the client closing stdin - so the cli resolves exit 0.
+ * clean shutdown is the client closing stdin - so the cli resolves exit 0. A
+ * transport that fails to start rejects, for the cli's exit-2 taxonomy.
  */
 export async function serveSnapshot(snapshot: CorpusSnapshot, config: LaunchConfiguration): Promise<void> {
-  const server = createServer(snapshot, config);
-  const transport = new StdioServerTransport();
-  const closed = new Promise<void>((resolve) => {
-    server.server.onclose = () => resolve();
+  assertLaunchConfiguration(config); // fail a bad launch before the transport opens (exit 2)
+  const transport = new ClosingStdioTransport();
+  serveStdio(() => createServer(snapshot, config), {
+    transport,
+    onerror: (error) => process.stderr.write(`doc-kitty-mcp: ${describeServingError(error)}\n`),
   });
-  try {
-    await server.connect(transport);
-  } catch (error) {
-    throw normalizeHandshakeError(error);
+  await transport.finished;
+}
+
+/**
+ * A stdio transport that reports its own end. `serveStdio` owns the
+ * transport's callbacks, so the close is observed by overriding the methods
+ * rather than by setting `onclose`.
+ */
+class ClosingStdioTransport extends StdioServerTransport {
+  readonly finished: Promise<void>;
+  private settle!: { resolve: () => void; reject: (error: unknown) => void };
+
+  constructor() {
+    super();
+    this.finished = new Promise<void>((resolve, reject) => {
+      this.settle = { resolve, reject };
+    });
   }
-  await closed;
+
+  override async start(): Promise<void> {
+    try {
+      await super.start();
+    } catch (error) {
+      this.settle.reject(error);
+      throw error;
+    }
+  }
+
+  override async close(): Promise<void> {
+    await super.close();
+    this.settle.resolve();
+  }
+}
+
+/** One stderr line for an out-of-band serving error, in the taxonomy where it has a name. */
+function describeServingError(error: Error): string {
+  const normalized = normalizeHandshakeError(error);
+  return isDocKittyMcpError(normalized) ? `${normalized.code}: ${normalized.message}` : error.message;
 }
