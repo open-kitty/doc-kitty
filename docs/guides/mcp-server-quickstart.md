@@ -2,7 +2,7 @@
 title: MCP server quickstart
 description: Point any MCP client at a published DocKitty site, or at a local build, with the generic doc-kitty-mcp server, so your agent can read your docs.
 doc_status: active
-updated: 2026-11-21T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 tags: [mcp, agents, interoperability]
@@ -22,9 +22,37 @@ directory.
 Prereqs: Node >= 22.22 and an MCP client (Claude Code/Desktop, Cursor,
 VS Code, opencode...).
 
+## Install from the GitHub Release
+
+No token, no `.npmrc`: each release attaches the server's tarball to its
+[GitHub Release](https://github.com/open-kitty/doc-kitty/releases), beside the
+toolkit's and a `SHA256SUMS` file. Install it from the asset URL:
+
+```bash
+npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-kitty-mcp-0.9.1.tgz
+```
+
+The assets start with the first release after 0.9.1; until it is out, use
+GitHub Packages below or build from source. The tarball is the same bytes the
+release publishes to GitHub Packages.
+
+An MCP client can also launch it without a global install:
+
+```json
+{
+  "mcpServers": {
+    "my-docs": {
+      "command": "npx",
+      "args": ["-y", "--package=https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-kitty-mcp-0.9.1.tgz",
+               "doc-kitty-mcp", "--site", "https://my-org.github.io/my-docs"]
+    }
+  }
+}
+```
+
 ## Install from GitHub Packages
 
-From 0.9.0 (#408), the server is published to the GitHub Packages npm
+From 0.9.0 (#408), the server is also published to the GitHub Packages npm
 registry as `@open-kitty/doc-kitty-mcp`, with `@open-kitty/doc-toolkit` and at
 the same version. The package is public, but GitHub Packages never
 serves a package anonymously: map the scope in your project's `.npmrc`
@@ -38,7 +66,7 @@ npm i -g @open-kitty/doc-kitty-mcp   # or run it once: npx -y @open-kitty/doc-ki
 
 ## Build from source
 
-Without a registry token, or to run unreleased changes, build the server from
+To run unreleased changes, or on a release without assets, build the server from
 a doc-kitty checkout and install the packed tarball:
 
 ```bash

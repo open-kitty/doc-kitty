@@ -1,8 +1,8 @@
 ---
 title: Releasing the toolkit to GitHub Packages
-description: How a maintainer publishes @open-kitty/doc-toolkit and @open-kitty/doc-kitty-mcp to the GitHub Packages npm registry by pushing a version tag, and why it needs no publish secret.
+description: How a maintainer releases @open-kitty/doc-toolkit and @open-kitty/doc-kitty-mcp to GitHub Packages and as GitHub Release assets by pushing a version tag.
 doc_status: active
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Operations
 kind: How-To
 authors:
@@ -24,7 +24,11 @@ registry** (`npm.pkg.github.com`) by the release workflow,
 | `@open-kitty/doc-toolkit` | `src/` | The toolkit library. |
 | `@open-kitty/doc-kitty-mcp` | `mcp/` | The generic MCP server; installs the `doc-kitty-mcp` bin. |
 
-Both carry the same version, so one tag releases both (#408). This page covers the one-time setup and the steps for each release.
+Both carry the same version, so one tag releases both (#408). The same run
+also attaches both tarballs, with a `SHA256SUMS` file, to the tag's GitHub
+Release, so consumers can install with no token
+([Release assets](#release-assets-the-token-free-route), #544). This page
+covers the one-time setup and the steps for each release.
 
 ## Why GitHub Packages, and what it costs
 
@@ -43,6 +47,29 @@ registry. The trade-off:
 
 GitHub's own reference is
 [Working with the npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry).
+
+## Release assets: the token-free route
+
+The install token is an adoption barrier, so every release also attaches the
+packages to its GitHub Release (#544, the Operator's decision of 2026-12-27).
+A release asset downloads anonymously, so this works with no account:
+
+```sh
+npm install https://github.com/open-kitty/doc-kitty/releases/download/v<version>/open-kitty-doc-toolkit-<version>.tgz
+npm install https://github.com/open-kitty/doc-kitty/releases/download/v<version>/open-kitty-doc-kitty-mcp-<version>.tgz
+```
+
+The assets are `open-kitty-doc-toolkit-<version>.tgz`,
+`open-kitty-doc-kitty-mcp-<version>.tgz` and `SHA256SUMS` (`sha256sum`
+format). The route **keeps in step with GitHub Packages; it does not replace
+it.** Both are fed from one place: the `verify` job packs and tests the two
+tarballs once and uploads them as the `npm-tarball` artifact. `publish` sends
+exactly those files to GitHub Packages, and `github-release`, which runs only
+after `publish` succeeded, attaches the same files to the release. A version
+is therefore on both routes or on neither, with identical bytes.
+`.github/scripts/release-assets.mjs` checks that the artifact holds exactly the
+two expected tarballs, writes `SHA256SUMS` and lists the files to attach.
+Releases up to v0.9.1 were cut before this and carry no assets.
 
 ## One-time setup
 
@@ -178,8 +205,9 @@ here, and drop the hedge from the README and the consumer setup guide.
    [Qualifying against the Charter contract](https://github.com/open-kitty/doc-kitty/blob/main/doctrine/README.md#qualifying-against-the-charter-contract).
 5. **Merge through a PR** with `ci-ok` and the consumption test green.
 6. **Rehearse (optional).** Run the *Release* workflow manually from the Actions
-   tab. A manual run executes every gate plus `npm publish --dry-run` and never
-   publishes.
+   tab. A manual run executes every gate plus `npm publish --dry-run` and the
+   "Release assets plan" step, which prints the assets and the token-free
+   install lines; it never publishes or attaches anything.
 7. **Tag and push** the merged commit on `main`:
 
    ```sh
@@ -210,7 +238,14 @@ here, and drop the hedge from the README and the consumer setup guide.
    <version>" --notes-file release-notes.md --latest=<the printed value>`,
    adding `--prerelease` for a version with a `-`. Do not leave `--latest`
    out: GitHub would otherwise mark an older backfilled version latest. A
-   re-run of the job after that finds the release and stops green.
+   re-run of the job after that finds the release, attaches the assets to it
+   and stops green. Check that the release lists the two `.tgz` files and
+   `SHA256SUMS`, and that a token-free
+   `npm install <asset URL>` works. If the assets are missing, download the
+   run's `npm-tarball` artifact, run
+   `node .github/scripts/release-assets.mjs --version <version> --dir <folder>`
+   to write `SHA256SUMS`, and attach the three files with
+   `gh release upload v<version> <files> --clobber`.
 9. **Check the visibility.** Read the `visibility` job of the release run. If it
    read the value, it passed. If it warned that the visibility was not verified,
    do the [manual check](#how-it-is-checked) and record the date. This applies to
