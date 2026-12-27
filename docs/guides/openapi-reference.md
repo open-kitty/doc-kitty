@@ -51,13 +51,22 @@ the pin. Add it to your project:
 pnpm add --save-exact starlight-openapi@0.27.0
 ```
 
-The renderer also needs `@astrojs/markdown-satteri`. Do not install it
-yourself: astro and Starlight already depend on it, and the package manager
-serves the renderer that copy. A pinned version of your own would add a second
-copy next to astro's, so the reference pages would render with a different
-Markdown processor from the rest of the site (#531). A site that pinned it
-before can remove it: `pnpm remove @astrojs/markdown-satteri`. The toolkit
-never imports either package. Your `astro.config` does.
+The renderer also needs `@astrojs/markdown-satteri`. With pnpm, do not install
+it yourself: astro and Starlight already depend on it, and pnpm serves the
+renderer that copy. A pinned version of your own would add a second copy next
+to astro's, so the reference pages would render with a different Markdown
+processor from the rest of the site. A site that pinned it before removes the
+pin and dedupes, so the lockfile drops the old copy:
+
+```sh
+pnpm remove @astrojs/markdown-satteri
+pnpm dedupe
+```
+
+npm resolves the peer on its own and can place a newer copy at the top level,
+next to the one astro uses. Check with `npm ls @astrojs/markdown-satteri`; if
+the versions differ, install it at the range astro's own `package.json` names.
+The toolkit never imports either package. Your `astro.config` does.
 
 ## 2. Configure the option
 

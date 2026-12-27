@@ -26,14 +26,17 @@ followed the pin installed a second copy next to astro's. The OpenAPI reference
 pages then rendered with a different Markdown processor from the rest of the
 site.
 
-If your site sets `openapi`, remove the pin and keep `starlight-openapi`:
+If your site sets `openapi`, remove the pin and keep `starlight-openapi`, then
+dedupe, so the lockfile drops the old copy:
 
 ```sh
 pnpm remove @astrojs/markdown-satteri
+pnpm dedupe
 ```
 
 `starlight-openapi` is then served the copy astro and Starlight already bring.
-The build no longer warns about the processor's version.
+The build no longer warns about the processor's version. With npm, see
+[the OpenAPI guide](../guides/openapi-reference.md#1-install-the-optional-add-on).
 
 ## Copy the security override set
 
@@ -47,4 +50,5 @@ own for `semver`, `vite`, `css-what` or `katex`, compare them with that block:
 - `semver` and `vite` need no override. Their fixes are inside their parents'
   ranges, so a refreshed lockfile (`pnpm update`) resolves them.
 - `css-what` and `katex` take the toolkit's entries. Replace yours with them, so
-  a later toolkit release that changes the set is one block to copy again.
+  a later toolkit release that changes the set is one block to copy again. With
+  npm, use the unscoped names the guide shows.
