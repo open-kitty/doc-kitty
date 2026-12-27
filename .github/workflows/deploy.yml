@@ -31,31 +31,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # --- Path gate: classify the pushed change surface (FR-013/FR-014). ----------
+  # --- Path gate: classify the undeployed change surface (FR-013/FR-014). -------
   # Reuses the SINGLE source of globs (.github/filters.yml, owned by WP04) via the
   # SAME dorny/paths-filter pin as ci.yml — no glob duplication here. On a push,
-  # paths-filter diffs the pushed range (github.event.before..sha). The filter is
-  # skipped on manual workflow_dispatch, which forces a deploy (see build `if`).
+  # paths-filter diffs from the LAST SUCCESSFUL Pages deployment to this sha
+  # (#276), not from github.event.before: the `pages` group keeps one pending run,
+  # so a repo_meta-only push can replace a waiting code deploy, and its own range
+  # would show no deployable change. deploy-base.mjs forces a deploy when the live
+  # SHA is unknown or not in this history. The filter is skipped on manual
+  # workflow_dispatch, which forces a deploy too (see build `if`).
   detect-changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: read # deploy-base.mjs reads the github-pages deployments
     outputs:
       code: ${{ steps.filter.outputs.code }}
       example_content: ${{ steps.filter.outputs.example_content }}
       repo_docs: ${{ steps.filter.outputs.repo_docs }}
       workflows: ${{ steps.filter.outputs.workflows }}
+      force: ${{ steps.base.outputs.force }}
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # The base can be any number of commits back (the last deployment).
+          fetch-depth: 0
+
+      - name: Find the last deployed SHA
+        id: base
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/deploy-base.mjs
 
       - name: Filter changed paths
         id: filter
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.base.outputs.force != 'true'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: .github/filters.yml
+          # A commit SHA here makes paths-filter diff base..ref directly.
+          base: ${{ steps.base.outputs.base }}
+          ref: ${{ github.sha }}
 
   # --- Build: only when a deployable group changed (or a manual dispatch). -----
-  # Gate = code || example_content || repo_docs || workflows. A push that touches
+  # Gate = force || code || example_content || repo_docs || workflows, over the
+  # change since the last successful deployment. A push that touches
   # only repo_meta (agents/, root Markdown other than CHANGELOG.md) skips → no
   # redeploy (FR-014; repo_docs is deployed since ADR-0093). Reuses the shared
   # composite builds (FR-015) — NO second
@@ -65,6 +87,7 @@ jobs:
     needs: detect-changes
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      needs.detect-changes.outputs.force == 'true' ||
       needs.detect-changes.outputs.code == 'true' ||
       needs.detect-changes.outputs.example_content == 'true' ||
       needs.detect-changes.outputs.repo_docs == 'true' ||
@@ -203,7 +226,7 @@ jobs:
           if [ "$DEPLOY" = "success" ]; then
             echo "Deployed \`${{ github.sha }}\` to GitHub Pages." >> "$GITHUB_STEP_SUMMARY"
           elif [ "$BUILD" = "skipped" ]; then
-            echo "Skipped: this push changed no deployable path. Nothing was built or published; the latest Pages deployment is \`$live\`." >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped: nothing deployable changed since the last successful deployment. Nothing was built or published; the latest Pages deployment is \`$live\`." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Not deployed (build: $BUILD, deploy: $DEPLOY). The latest Pages deployment is \`$live\`. Later pushes that change no deployable path will not retry this build; re-run it or dispatch the workflow." >> "$GITHUB_STEP_SUMMARY"
+            echo "Not deployed (build: $BUILD, deploy: $DEPLOY). The latest Pages deployment is \`$live\`. The next push deploys it, whatever it changes, because the gate diffs from the last successful deployment; to publish sooner, re-run this run or dispatch the workflow." >> "$GITHUB_STEP_SUMMARY"
           fi
