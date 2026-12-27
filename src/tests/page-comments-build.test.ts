@@ -84,6 +84,9 @@ describe('page comments: on from the site config alone', () => {
       const page = read(dist, 'guides/getting-started/index.html');
       expect(block(page)).toContain('Load comments');
       expect(block(page)).toContain('Comments are public.');
+      // Everything giscus.app receives, as its client.js sends it, and the session it keeps.
+      expect(block(page)).toContain('your IP address and browser details, and this page&#39;s address, description and thread title');
+      expect(block(page)).toContain('keeps your session in this site&#39;s local storage');
       expect(giscusOf(page)).toMatchObject({ ...GISCUS, mapping: 'specific', term: 'fixture:guides/getting-started', strict: true });
       expect(page).toContain(
         'href="https://github.com/example-org/example-docs/discussions?discussions_q=in%3Atitle%20%22fixture%3Aguides%2Fgetting-started%22"',
