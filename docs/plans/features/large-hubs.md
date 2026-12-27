@@ -2,11 +2,11 @@
 title: Large hubs
 description: "A sidebar child cap and paged, filterable hub listings, so a section with hundreds of generated children stays usable and cheap to build."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Feature
 kind: Feature
 moscow:
-  level: Should
+  level: Could
   rationale: Mission, Op, pack and Gherkin sections can each hold hundreds of children. Today every child lands in every page's sidebar and on its hub.
 tags: [sidebar, hubs, paging, scale, accessibility]
 related:
@@ -25,8 +25,13 @@ long tail benefit too.
 
 Scope: Core.
 
-Status: slices 1 and 2 shipped (#341 in 0.8.0; #342 and #429 in 0.8.1); slices
-3 (#343) and 4 (#344) are open.
+Status: slices 1 and 2 shipped (#341 in 0.8.0; #342 and #429 in 0.8.1). Slice 3
+(#343) is open. Slice 4 (#344) closed as a duplicate of #281, which carries the
+size-aware `llms.txt` under the corpus-scale epic #286.
+
+Epic: [#340](https://github.com/open-kitty/doc-kitty/issues/340), in the
+milestone "Navigation and listings fit the site". Tracker priority: P3, so the
+roadmap lists it as Could (it was Should before the 2026-12-27 triage).
 
 Design: [Missions and Ops as generated pages](../../architecture/research/missions-and-ops.md),
 sections "The sidebar child cap" and "Listing a large hub".

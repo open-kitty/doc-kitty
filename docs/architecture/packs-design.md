@@ -2,7 +2,7 @@
 title: Kitty packs
 description: "Kitty-packs support: bounded contexts, the pack reader and its contract snapshot as built, and the target design for generation, ownership and the slices."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Architecture
 kind: Explanation
 tags: [packs, doctrine, generated-pages, charter, open-packs]
@@ -311,7 +311,7 @@ All of rc.3's conformance cases pass.
 ## Slices
 
 Each slice is a child issue of epic #328. Slice 1, the ADR itself (#329), was
-accepted on 2026-11-13 and is done when PR #337 merges.
+accepted on 2026-11-13, and PR #337 merged the same day.
 
 | Slice | Issue | Builds |
 |---|---|---|

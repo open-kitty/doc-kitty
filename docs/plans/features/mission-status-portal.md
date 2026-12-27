@@ -2,7 +2,7 @@
 title: Missions and Ops pages
 description: "Generated pages for a kittified repository's Spec Kitty missions and Ops, at core's scale: a status hub, a page per mission and a monthly Op ledger."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Feature
 kind: Feature
 moscow:
@@ -25,6 +25,14 @@ Ops, and one Op ledger page per month. It reuses the shape of the
 section owned through the producer registry, and a `--check` drift gate.
 
 Scope: Extended.
+
+Epic: [#345](https://github.com/open-kitty/doc-kitty/issues/345), in the
+milestone "Ways of working and work records rendered". Tracker priority: P3.
+Status: planned. Slice 1, the ADR (#346, [ADR-0082](../../adr/0082-missions-and-ops-through-a-mission-status-contract-reader.md)),
+shipped in 0.8.0. Slices 2 to 4 are held by Clear Bearings G1, and wait on the
+core asks below. [Roadmap pages read from the tracker](https://github.com/open-kitty/doc-kitty/issues/350)
+(#350) sits under this epic too; it needs a design pass before it can be a
+Mission.
 
 Design: [Missions and Ops as generated pages](../../architecture/research/missions-and-ops.md).
 The earlier [mission status portal](../../architecture/research/mission-status-portal-research.md)

@@ -6,7 +6,7 @@ updated: 2026-12-27T00:00:00Z
 type: Feature
 kind: Feature
 moscow:
-  level: Should
+  level: Could
   rationale: Plan, ADR and open-pack review all need a reader feedback loop. The first slice reuses the existing repository settings.
 tags: [feedback, comments, edit-link]
 related:
@@ -20,6 +20,11 @@ default, and a site turns them on in its main config.
 
 Scope: Extended.
 
+Epic: [#318](https://github.com/open-kitty/doc-kitty/issues/318), in the
+milestone "Readers can respond". Tracker priority: P3, so the roadmap lists it
+as Could (it was Should before the 2026-12-27 triage). Page comments (slice 2)
+have landed on `main` and ship in 0.10.0.
+
 **First implementation: GitHub and giscus only.** Slices 1 and 2 target
 `repository.provider: github`. Every other provider is a later slice.
 
@@ -31,7 +36,7 @@ Design: [Page feedback](../../architecture/research/page-feedback-research.md).
    the same guards. It covers the GitHub edit URL first.
    Override Starlight's `EditLink` slot with it, and add a `feedback.editLink`
    toggle. Tests mirror the `sourceLink` table.
-2. **Page comments (giscus).** Landing in #545: see
+2. **Page comments (giscus).** Landed in #545 (#319), unreleased until 0.10.0: see
    [ADR-0094](../../adr/0094-page-comments-through-hosted-giscus.md), whose
    section on the plan lists where it differs from this slice, and the
    [Page comments guide](../../guides/page-comments.md). A `feedback.comments` option with
