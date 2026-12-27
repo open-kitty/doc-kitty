@@ -23,7 +23,7 @@
  *
  * Offline-capable the same way consumption-gap.test.ts is: installs use
  * `--prefer-offline`; the renderer (arm B) is the only package beyond the committed
- * lockfile and come from the pnpm store or the registry.
+ * lockfile and comes from the pnpm store or the registry.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -64,7 +64,7 @@ const ADD_ON_PINS = ['starlight-openapi@0.27.0'];
 /** The `@astrojs/markdown-satteri` versions a fixture's lockfile resolves. */
 function satteriVersions(dir: string): string[] {
   const lock = readFileSync(path.join(dir, 'pnpm-lock.yaml'), 'utf8');
-  return [...new Set([...lock.matchAll(/^  '@astrojs\/markdown-satteri@([^']+)':$/gm)].map((m) => m[1]))].sort();
+  return [...new Set([...lock.matchAll(/^ {2}'@astrojs\/markdown-satteri@([^']+)':$/gm)].map((m) => m[1]))].sort();
 }
 const BASE_REF = process.env.DK_CONSUMPTION_BASE_REF ?? 'main';
 const VERSION = JSON.parse(readFileSync(path.join(SRC_DIR, 'package.json'), 'utf8')).version as string;

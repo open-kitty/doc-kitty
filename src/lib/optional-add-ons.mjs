@@ -1,6 +1,7 @@
 /**
- * The toolkit's optional add-ons: `starlight-openapi`, `@astrojs/markdown-satteri`
- * and `playwright`. A site that uses OpenAPI pages, build-mode diagrams or PDFs
+ * The toolkit's optional add-ons: `starlight-openapi` and `playwright`. (The
+ * renderer's Markdown processor, `@astrojs/markdown-satteri`, is astro's own
+ * copy, not an add-on: #531.) A site that uses OpenAPI pages, build-mode diagrams or PDFs
  * installs the add-on itself, at the version the toolkit pins under
  * `dockitty.optionalPeers` in its package.json.
  *

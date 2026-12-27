@@ -532,6 +532,12 @@ describe('peer pins (the description splice and the loader are tied to one versi
     expect(JSON.parse(read('../../example/package.json')).dependencies?.[name]).toBeUndefined();
     expect(JSON.parse(read('../../example/package.json')).devDependencies?.[name]).toBeUndefined();
   });
+
+  it('the workspace resolves one copy of it, the one astro uses (#531)', () => {
+    const lock = read('../../pnpm-lock.yaml');
+    const versions = new Set([...lock.matchAll(/^ {2}'@astrojs\/markdown-satteri@([^']+)':$/gm)].map((m) => m[1]));
+    expect([...versions]).toHaveLength(1);
+  });
 });
 
 describe('example wiring', () => {

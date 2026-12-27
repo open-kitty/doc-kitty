@@ -99,19 +99,19 @@ describe('lookup order: the site first, then the toolkit', () => {
 });
 
 describe('the version check', () => {
-  const pins = { 'starlight-openapi': '0.27.0', '@astrojs/markdown-satteri': '0.4.4' };
+  const pins = { 'starlight-openapi': '0.27.0', 'dk-fake-addon': '1.0.0' };
 
   it('reads the version the site has installed, from the nearest node_modules up', () => {
-    fakePackage(tmp, '@astrojs/markdown-satteri', '0.4.10', '');
-    expect(installedAddOnVersion('@astrojs/markdown-satteri', { root: site })).toBe('0.4.10');
+    fakePackage(tmp, 'dk-fake-addon', '1.0.1', '');
+    expect(installedAddOnVersion('dk-fake-addon', { root: site })).toBe('1.0.1');
     expect(installedAddOnVersion('starlight-openapi', { root: site })).toBeUndefined();
   });
 
   it('warns on a version other than the pin, and only then', () => {
     fakePackage(site, 'starlight-openapi', '0.28.0', '');
-    fakePackage(site, '@astrojs/markdown-satteri', '0.4.4', '');
+    fakePackage(site, 'dk-fake-addon', '1.0.0', '');
     const warnings: string[] = [];
-    const mismatches = checkAddOnVersions(['starlight-openapi', '@astrojs/markdown-satteri'], {
+    const mismatches = checkAddOnVersions(['starlight-openapi', 'dk-fake-addon'], {
       root: site,
       pins,
       warn: (m) => warnings.push(m),
@@ -123,9 +123,9 @@ describe('the version check', () => {
   });
 
   it('says nothing for an add-on that is not installed, or one without a pin', () => {
-    fakePackage(site, 'dk-fake-addon', '9.9.9', '');
+    fakePackage(site, 'dk-unpinned-addon', '9.9.9', '');
     const warnings: string[] = [];
-    expect(checkAddOnVersions(['starlight-openapi', 'dk-fake-addon'], { root: site, pins, warn: (m) => warnings.push(m) })).toEqual([]);
+    expect(checkAddOnVersions(['starlight-openapi', 'dk-unpinned-addon'], { root: site, pins, warn: (m) => warnings.push(m) })).toEqual([]);
     expect(warnings).toEqual([]);
   });
 

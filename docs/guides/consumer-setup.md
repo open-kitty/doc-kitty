@@ -242,7 +242,10 @@ overrides:
 ```
 <!-- /dockitty:consumer-overrides -->
 
-With npm, put the same pairs under `overrides` in `package.json`. The toolkit
+With npm, use the package names without the range, under `overrides` in
+`package.json`: `"css-what": "^8.1.0"` and `"katex": "^0.19.0"`. npm does not
+apply a `name@<range` key to a copy it nests under another package, so a scoped
+key leaves a vulnerable `css-what` under `css-select`. The toolkit
 ships the set as `dockitty.consumerOverrides` in its `package.json`, and builds
 its own sites with it, so a release that changes the set says so in the
 changelog. Each override replaces only a version below the fix:
@@ -253,12 +256,12 @@ changelog. Each override replaces only a version below the fix:
 - `katex` 0.18.2 fixes a trust-check bypass. mermaid 11 asks for `^0.16.47`.
   The 0.18 line is deprecated upstream, so the override goes to 0.19. It covers
   the katex that client-side diagrams load. Build-mode diagrams run mermaid's
-  own browser bundle, which carries its copy of katex inside it, and no
-  override reaches that copy.
+  own browser bundle, which carries its copy of katex inside it. No override
+  reaches that script; only its stylesheet comes from the installed katex.
 
-The other advisories that reached consumers had a fix inside their parents'
-ranges, for example `semver` 7.8.6 and `vite` 8.3.7. A fresh lockfile picks
-them up, so refresh yours (`pnpm update`) rather than adding an override.
+The `semver` and `vite` advisories that reached consumers have a fix inside
+their parents' ranges. A fresh lockfile picks it up, so refresh yours
+(`pnpm update`) rather than adding an override.
 
 ## 3. `astro.config.mjs` — wire the integrations
 

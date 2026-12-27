@@ -88,7 +88,8 @@ const BASE = '/consumer-fixture';
 const EXPECTED_VERSION = JSON.parse(readFileSync(path.join(SRC_DIR, 'package.json'), 'utf8')).version;
 const TOOLKIT_MODULE = path.join(FIXTURE_DIR, 'node_modules', '@open-kitty', 'doc-toolkit');
 
-// Optional peers of the toolkit that only the `openapi` option needs.
+// Packages only the `openapi` option brings: the renderer add-on, and its
+// Markdown processor, which must not be the adopter's own top-level install (#531).
 const OPTIONAL_PEERS = ['starlight-openapi', '@astrojs/markdown-satteri'];
 
 const BOOTSTRAP = process.env.DK_CONSUMPTION_BOOTSTRAP === '1';

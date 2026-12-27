@@ -9,5 +9,6 @@ section: Changed
   a different one from the rest of the site. Now the toolkit pins only
   `starlight-openapi`, whose peer is served by the copy astro and Starlight
   bring, and the build no longer warns about the processor's version. A site
-  that pinned it runs `pnpm remove @astrojs/markdown-satteri`. See
+  that pinned it runs `pnpm remove @astrojs/markdown-satteri` and then
+  `pnpm dedupe`, so the lockfile drops the old copy. See
   [the migration note](docs/migrations/satteri-pin-and-security-overrides.md).
