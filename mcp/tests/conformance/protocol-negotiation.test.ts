@@ -33,18 +33,20 @@ interface WireReply {
 class RawStdioPeer {
   readonly child: ChildProcessByStdio<Writable, Readable, Readable>;
   readonly exited: Promise<number | null>;
+  readonly stderr: string[] = [];
   private buffer = '';
   private readonly waiting = new Map<string | number, (reply: WireReply) => void>();
 
   constructor(args: readonly string[]) {
     this.child = spawn(process.execPath, [MCP_BIN, ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
     this.child.stdout.on('data', (chunk: Buffer | string) => this.onData(String(chunk)));
+    this.child.stderr.on('data', (chunk: Buffer | string) => this.stderr.push(String(chunk)));
     this.exited = new Promise((resolve) => this.child.on('exit', (code) => resolve(code)));
   }
 
   request(id: string | number, method: string, params: Record<string, unknown>): Promise<WireReply> {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`no reply to ${method} within 15 s`)), 15_000);
+      const timer = setTimeout(() => reject(new Error(`no reply to ${method} within 4 s`)), 4_000);
       this.waiting.set(id, (reply) => {
         clearTimeout(timer);
         resolve(reply);
@@ -132,6 +134,8 @@ describe('protocol-revision negotiation over stdio (#408)', () => {
     expect(reply.result).toBeUndefined();
     expect(reply.error?.message).toMatch(/protocol version/i);
     expect(JSON.stringify(reply.error?.data)).toContain(MODERN);
+    expect(await peer.close()).toBe(0);
+    expect(peer.stderr.join('')).toMatch(/^doc-kitty-mcp: UNSUPPORTED_CLIENT_REVISION: /m);
   });
 
   it('keeps serving a 2025-era client that opens with initialize', async () => {

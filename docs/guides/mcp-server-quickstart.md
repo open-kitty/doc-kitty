@@ -123,7 +123,7 @@ with a toolkit before 0.9.0 still say "not published yet"; rebuilding with
 | Message | Meaning |
 |---|---|
 | UNKNOWN_CONTRACT_MAJOR | the site was built by an incompatible doc-kitty version; upgrade doc-kitty or pin the matching server major |
-| UNSUPPORTED_CLIENT_REVISION | your client claims an MCP spec revision the server cannot serve; the error lists the ones it can (2026-07-28 through `server/discover`, 2025-11-25 and older through `initialize`); upgrade the client or the server |
+| UNSUPPORTED_CLIENT_REVISION | your client claimed a 2026-era MCP spec revision the server cannot serve; the wire error names the ones it can (2026-07-28). A 2025-era client that opens with `initialize` is never refused: it is answered 2025-11-25 or the older revision it asked for |
 | UNREACHABLE_ENDPOINT | URL wrong or network down (one retry happened already) |
 | MALFORMED_CORPUS | a published artifact failed shape validation; rebuild the site |
 | PAGES_LINKS_GATED | the site config disables per-page artifacts; index-only tools available |
