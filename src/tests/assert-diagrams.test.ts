@@ -53,7 +53,8 @@ describe('diagramDefects (one built page)', () => {
 
 describe('dockitty-assert-diagrams <dist>', () => {
   const bin = fileURLToPath(new URL(`../${toolkitPkg.bin['dockitty-assert-diagrams']}`, import.meta.url));
-  const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
+  const runWith = (root: string[], ...args: string[]) => spawnSync(process.execPath, [bin, ...root, ...args], { encoding: 'utf8' });
+  const run = (...args: string[]) => runWith(TEMP_AND_REPO_ROOT, ...args);
 
   it('passes a build-mode site, skips redirect stubs, and fails a page that shipped a raw fence', () => {
     const dist = mkdtempSync(path.join(tmpdir(), 'dk-assert-diagrams-'));
@@ -78,7 +79,9 @@ describe('dockitty-assert-diagrams <dist>', () => {
     const none = run();
     expect(none.stderr).toMatch(/usage: dockitty-assert-diagrams <dist>/);
     expect(none.status).toBe(2);
-    const missing = run('/no/such/dist');
+    // `--root /` holds /no/such/dist wherever the checkout and the temp dir are
+    // (TEMP_AND_REPO_ROOT is the temp dir itself when the checkout is under it).
+    const missing = runWith(['--root', '/'], '/no/such/dist');
     expect(missing.stderr).toMatch(/\/no\/such\/dist is not a directory/);
     expect(missing.status).toBe(2);
   });

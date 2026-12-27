@@ -212,6 +212,30 @@ describe('writes the commands derive from a path, not only the arguments', () =>
     expect(r.out).toMatch(REFUSED);
   });
 
+  it('dockitty-generate-legacy-redirects refuses an --out that is a dangling symlink out, and creates nothing', () => {
+    // map.json -> ../out/new.json, which does not exist yet (the reproduction of the review).
+    const site = path.join(project, 'dangling-site');
+    mkdirSync(site);
+    writeFileSync(path.join(site, 'b.txt'), '/a.html\n');
+    symlinkSync(path.join('..', '..', 'out', 'new.json'), path.join(site, 'map.json'));
+    const r = run(BINS['dockitty-generate-legacy-redirects'], ['b.txt', '--out', 'map.json'], site);
+    expect(r.status, r.out).toBe(2);
+    expect(r.out).toMatch(REFUSED);
+    expect(r.out).toContain('--out');
+    expect(readdirSync(outside)).not.toContain('new.json');
+  });
+
+  it('dockitty-generate-legacy-redirects refuses an --out under a dangling directory symlink out', () => {
+    const site = path.join(project, 'dangling-dir-site');
+    mkdirSync(site);
+    writeFileSync(path.join(site, 'b.txt'), '/a.html\n');
+    symlinkSync(path.join('..', '..', 'out', 'gen'), path.join(site, 'gen'));
+    const r = run(BINS['dockitty-generate-legacy-redirects'], ['b.txt', '--out', 'gen/map.json'], site);
+    expect(r.status, r.out).toBe(2);
+    expect(r.out).toMatch(REFUSED);
+    expect(readdirSync(outside)).not.toContain('gen');
+  });
+
   it('dockitty-read-pack takes --root as its --repo-root, and refuses both at once', () => {
     const bin = BINS['dockitty-read-pack'];
     expect(run(bin, [O, '--root', base], project).out).not.toMatch(REFUSED);
