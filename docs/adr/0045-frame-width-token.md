@@ -2,7 +2,7 @@
 title: "ADR-0045: The page frame is full width by default; --dk-width-frame caps it"
 description: The fixed 90rem wide-screen cap gives way to a public frame-width token that defaults to 100%. Sidebar, header content and rail follow a capped frame.
 doc_status: active
-updated: 2026-10-13T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: ADR
 kind: ADR
 authors:
@@ -12,6 +12,8 @@ related:
   - adr/0013-m1-chrome-substrate-single-layer
   - architecture/theming
   - architecture/collapsible-toc-rail
+  - adr/0064-default-frame-cap
+  - adr/0095-full-width-frame-default
 ---
 
 # ADR-0045: The page frame is full width by default; `--dk-width-frame` caps it
@@ -65,11 +67,13 @@ and the toggle was 24px off. None of this was caught.
 
 1. **The frame is full width by default.** A cap is something a site opts into.
 
-   > **Superseded in part by [ADR-0064](./0064-default-frame-cap.md) (120rem
-   > default).** The frame is now capped at 120rem by default, and the `100%`
-   > default in decisions 2 and 3 became `120rem` (registered initial value
-   > `1920px`). A site restores full width with `:root { --dk-width-frame: 100%; }`.
-   > The token and the rest of this record stand.
+   > **Superseded in part by [ADR-0064](./0064-default-frame-cap.md), which
+   > [ADR-0095](./0095-full-width-frame-default.md) superseded in turn.** From
+   > 0.4.0 to 0.9.x the frame was capped at 120rem by default (registered
+   > initial value `1920px`). ADR-0095 makes it full width by default again,
+   > with `100%` as both the token default and the registered initial value, so
+   > this decision and the `100%` default of decisions 2 and 3 hold as written.
+   > A site keeps the former cap with `:root { --dk-width-frame: 120rem; }`.
 2. **One public token, `--dk-width-frame`, sets the frame's width.** Default
    `100%`. It accepts a length or a percentage:
 

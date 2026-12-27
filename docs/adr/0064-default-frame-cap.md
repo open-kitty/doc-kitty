@@ -2,13 +2,14 @@
 title: "ADR-0064: The page frame is capped at 120rem by default"
 description: --dk-width-frame now defaults to 120rem, keeping wide-screen navigation close to the text; one line restores full width. Supersedes ADR-0045 decision 1 and its 100% default.
 doc_status: active
-updated: 2026-10-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: ADR
 kind: ADR
 authors:
   - human:stijn
 related:
   - adr/0045-frame-width-token
+  - adr/0095-full-width-frame-default
   - adr/0053-reading-width
   - architecture/collapsible-toc-rail
   - architecture/theming
@@ -20,6 +21,8 @@ related:
 
 ## Status
 
+Superseded by [ADR-0095](0095-full-width-frame-default.md) (2026-12-27). The
+frame is full width by default again, and `120rem` is a cap a site opts into.
 Accepted (2026-10-19).
 
 Supersedes decision 1 of [ADR-0045](./0045-frame-width-token.md), "the frame is
