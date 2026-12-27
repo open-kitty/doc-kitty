@@ -900,11 +900,13 @@ also importable as `@open-kitty/doc-toolkit/scripts/<name>.mjs`.
 Every `dockitty-*` command keeps the paths it reads and writes inside the
 project root: the working directory, or the directory you pass with `--root`.
 A path argument that leads outside, written as `..`, as an absolute path
-elsewhere, or through a symlinked folder that points out, stops the command
+elsewhere, or through a symlink that points out (also one whose target does
+not exist yet), stops the command
 with exit 2 and a message that names the argument. Nothing is read or written.
 This keeps a mistyped path, or one an agent got wrong, from reaching files
 outside the project. `dockitty-export-okf --out`, for example, empties its
-folder before it writes the bundle.
+folder before it writes the bundle. Upgrading from 0.9? Follow
+[Command paths stay inside the project](../migrations/command-paths-stay-inside-the-project.md).
 
 Paths are compared after symlinks are resolved, so a project you reach through
 a symlink works as usual. Relative paths still resolve against the working

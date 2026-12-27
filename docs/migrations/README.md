@@ -16,6 +16,10 @@ One guide per toolkit release that asks adopters to change something. Each
 lists the steps in order; the [changelog](../changelog/releases.md) has the full
 before and after for every entry.
 
+- [Command paths stay inside the project](./command-paths-stay-inside-the-project.md):
+  from 0.10.0 every `dockitty-*` command refuses a path argument outside the
+  project root. A site that runs its gates from `site/` on `../docs` adds
+  `--root ..` to each of them.
 - [The Markdown processor pin and the security overrides](./satteri-pin-and-security-overrides.md):
   a site with OpenAPI pages removes its `@astrojs/markdown-satteri` pin, and
   any site can copy the toolkit's pnpm override set for `css-what` and `katex`.
