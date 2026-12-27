@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { run } from '../../src/cli.js';
+import { serveSnapshot } from '../../src/server.js';
 import type { LaunchConfiguration } from '../../src/cli.js';
 import type { CorpusSnapshot } from '../../src/corpus/snapshot.js';
 import { captureIo, fixture } from './helpers.js';
@@ -68,6 +69,19 @@ describe('doc-kitty-mcp CLI', () => {
     const code = await run(['--dir', fixture('pre-buildid')], io);
     expect(code).toBe(0);
     expect(io.err.join('\n')).toContain('migration allowance');
+  });
+
+  it('exits 2 when the stdio surface preflight rejects a bad launch configuration (#408)', async () => {
+    // serveSnapshot assembles one server before the stdio transport opens, so
+    // a configuration createServer refuses still rejects into the exit-2
+    // taxonomy rather than surfacing later as per-request internal errors.
+    // Without the preflight this test would attach to stdin and time out.
+    const io = captureIo();
+    const code = await run(['--dir', fixture('example')], io, (snapshot, config) =>
+      serveSnapshot(snapshot, { ...config, resourceListingThreshold: 0 }),
+    );
+    expect(code).toBe(2);
+    expect(io.err.join('\n')).toContain('MALFORMED_CORPUS: launch config: resourceListingThreshold');
   });
 
   it('exits 2 with usage on config mistakes (no source / both sources / bad threshold / link-base with --site)', async () => {
