@@ -20,8 +20,9 @@ related:
 
 ## Status
 
-Proposed (2026-12-27). Drafted on the Architect's ruling of 2026-12-27; it
-stays Proposed until the Architect accepts it.
+Proposed (2026-12-27). Drafted on the Architect's ruling, given first-hand in
+the Custodian Lab lander's session (`session_01E5wJU8tSDcj5XFeug4UgvZ`) on
+27 December 2026. It stays Proposed until the Architect accepts it.
 
 Supersedes [ADR-0064](./0064-default-frame-cap.md), which made `120rem` the
 default of `--dk-width-frame`. Restores the full-width default that ADR-0064
@@ -55,8 +56,11 @@ ADR-0064 records the trade-off. Uncapped, a rail page at 2560px has 512px of
 space on each side of the column, and the eye and pointer travel further
 between the navigation and the text. Capped, the layout shows the gutters
 described above. The Architect ruled that the full-width layout is the better
-default (option A of the diagnosis, "Supersede ADR-0064 in Doc Kitty"), with
-the cap kept as something a site opts into.
+default, with the cap kept as something a site opts into. He chose option A,
+"Supersede ADR-0064 in Doc Kitty", of the diagnosis put to him. That diagnosis
+is not in this repository or in the pull request. The ruling was given
+first-hand in the Custodian Lab lander's session
+(`session_01E5wJU8tSDcj5XFeug4UgvZ`) on 27 December 2026.
 
 ## Decision
 
