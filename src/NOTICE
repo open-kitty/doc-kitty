@@ -1,9 +1,37 @@
 DocKitty
 ========
 
-DocKitty is licensed under the MIT License (see LICENSE),
-Copyright (c) 2026 Spec Kitty, Inc.
-Copyright (c) 2026 Open Kitty Community
+DocKitty is licensed under the EUPL-1.2 or, at your option, any later version
+of the EUPL (SPDX: EUPL-1.2+; see LICENSE),
+Copyright (c) 2026 Open Kitty Community and contributors
+
+Output exception
+----------------
+
+As an additional permission, the Licensor grants everyone the right to use,
+copy, modify and distribute, on any terms they choose and without the
+obligations of the EUPL, the files that the Work generates in, or copies
+into, a user's project. These include templates, command files, skills and
+doctrine, and any other output of running the Work. This permission covers
+only those generated or copied files, as they sit in a user's project. It
+does not cover the Work itself, its source code, or copies of the Work
+distributed as such, which remain under the EUPL.
+
+Earlier grants under the MIT License
+------------------------------------
+
+DocKitty was released under the MIT License from commit b43ec5e (2026-09-06)
+until the EUPL-1.2 took effect. The MIT text and its copyright lines are kept
+in LICENSE-MIT:
+
+  Copyright (c) 2026 Spec Kitty, Inc.
+  Copyright (c) 2026 Open Kitty Community
+
+Their MIT terms still apply to the code released under them. The revisions of
+main from b43ec5e up to, and not including, the commit that added this
+paragraph, and the releases made from them, remain available under the MIT
+License. The last MIT release is the tag v0.9.1. Revisions before b43ec5e
+carried no licence.
 
 This product is based on the Common Docs documentation specification created by
 Christopher Skene. DocKitty adapts the Common Docs convention (specification
