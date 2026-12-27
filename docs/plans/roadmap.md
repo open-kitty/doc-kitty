@@ -18,13 +18,14 @@ This plan splits the work into an MVP and an extended scope, and prioritizes eac
 feature with MoSCoW. The per-feature detail lives in [features](./features/README.md); the
 reasoning behind the shape lives in the [decision records](../adr/README.md).
 
-**Status (2026-12-27): the toolkit is at `0.9.1`, and `0.10.0` is next.** The
+**Status (2026-12-27): the toolkit is at `0.10.0`.** The
 MVP and the whole first Should tier shipped by September 2026 (`0.1.0`).
 November and December added OpenAPI pages, print and PDF output, a pack
 reader, large-hub sidebars and listings, the MCP server package, and the
 Kitty Variation staged as doctrine. `0.10.0` carries opt-in page comments
-(landed, #545), the full-width page frame as the default again (PR #547,
-ADR-0095, in review) and the move to the EUPL-1.2 licence. See
+(#545), the full-width page frame as the default again (#547, ADR-0095),
+command paths kept inside the project (#558), release tarballs with
+`SHA256SUMS` (#552) and the move to the EUPL-1.2 licence (#542). See
 [Where we are now](#where-we-are-now-2026-12-27).
 
 **Source of truth.** The [tracker](https://github.com/open-kitty/doc-kitty/issues)
@@ -207,19 +208,23 @@ Those two are what the productization step closed.
 
 ## Where we are now (2026-12-27)
 
-The toolkit is at **`0.9.1`** (2026-12-26). Since `0.1.0` in September it has
+The toolkit is at **`0.10.0`** (2026-12-27). Since `0.1.0` in September it has
 had a release every week or two: OpenAPI pages (`0.6.0`, `0.7.0`), print and
 PDF output, the pack reader, the sidebar child cap and the Kitty Variation
 staged as doctrine (`0.8.0`), paged hub listings (`0.8.1`), the move to the
 `open-kitty` organisation and `@open-kitty/doc-toolkit` (`0.8.2`), the agent
 skills in the package (`0.8.4`), the published MCP server and the sub-processor
-catalog (`0.9.0`), and themes in their own package (`0.9.1`). The
+catalog (`0.9.0`), themes in their own package (`0.9.1`), and page comments,
+the full-width frame default, confined command paths and the EUPL-1.2 licence
+(`0.10.0`). The
 [changelog](../changelog/releases.md) has every entry.
 
-**`0.10.0` is next.** On `main` and unreleased: opt-in page comments through
-giscus (#545, [ADR-0094](../adr/0094-page-comments-through-hosted-giscus.md))
-and the EUPL-1.2 licence. In review: the full-width page frame as the default
-again (PR #547, ADR-0095, superseding ADR-0064).
+**`0.10.0` shipped** opt-in page comments through giscus (#545,
+[ADR-0094](../adr/0094-page-comments-through-hosted-giscus.md)), the full-width
+page frame as the default again (#547, ADR-0095, superseding ADR-0064), command
+paths kept inside the project (#558) and the EUPL-1.2 licence (#542). The
+[changelog](../changelog/releases.md) lists the breaking changes and their
+migration guides.
 
 **What is next by priority.** The P1 work is #539, an Open Kitty theme overlay
 to replace the theme derived from spec-kitty-design (ADR first), and #407, this

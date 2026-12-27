@@ -68,19 +68,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   [Releasing](docs/operations/releasing.md#release-assets-the-token-free-route)
   and [Consumer setup](docs/guides/consumer-setup.md#quick-install).
 
-- **Opt-in page comments through the hosted giscus.** Before, a page had no
-  place for readers to respond. Now a site that sets `feedback.comments`
-  (`provider: 'giscus'`, with its repository and discussion category ids) gets
-  a comments block after the article of each published page, stored in GitHub
-  Discussions. The block shows a third-party disclosure (what giscus.app and
-  GitHub receive, and the privacy policies; a site's label adds a note before
-  it and cannot replace it) and a "Discuss on GitHub" link, and loads giscus
-  only when the reader asks (or, with `load: 'visible'`, when it scrolls into
-  view). Drafts and generated pages (glossary, Gherkin) never get comments; a
-  page opts out with `feedback: false` or keeps a thread after a move with
-  `feedback.comments.number` or `.term`. The widget follows the site's light
-  and dark modes. Off by default: a site without the option builds the same
-  pages and makes no giscus request. See
+- **Opt-in page comments through the hosted giscus (#319, #545).** Before, a
+  page had no place for readers to respond. Now a site that sets
+  `feedback.comments` (`provider: 'giscus'`, with its repository and discussion
+  category ids) gets a comments block after the article of each published page,
+  stored in GitHub Discussions. The block shows a third-party disclosure (what
+  giscus.app and GitHub receive, and the privacy policies; a site's label adds a
+  note before it and cannot replace it) and a "Discuss on GitHub" link, and
+  loads giscus only when the reader asks (or, with `load: 'visible'`, when it
+  scrolls into view). Drafts and generated pages (glossary, Gherkin) never get
+  comments; a page opts out with `feedback: false` or keeps a thread after a
+  move with `feedback.comments.number` or `.term`. The widget follows the site's
+  light and dark modes. Off by default: a site without the option builds the
+  same pages and makes no giscus request. See
   [ADR-0094](docs/adr/0094-page-comments-through-hosted-giscus.md) and
   [Page comments](docs/guides/page-comments.md).
 
@@ -97,10 +97,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `pnpm dedupe`, so the lockfile drops the old copy. See
   [the migration note](docs/migrations/satteri-pin-and-security-overrides.md).
 
-- **DocKitty is licensed under the EUPL-1.2 or later.** Before, the toolkit,
-  `@open-kitty/doc-toolkit` and `@open-kitty/doc-kitty-mcp` were MIT-licensed.
-  Now `LICENSE` holds the EUPL-1.2 (SPDX `EUPL-1.2+`), with "Open Kitty
-  Community and contributors" as licensor. Releases up to v0.9.1 remain
+- **DocKitty is licensed under the EUPL-1.2 or later (#542).** Before, the
+  toolkit, `@open-kitty/doc-toolkit` and `@open-kitty/doc-kitty-mcp` were
+  MIT-licensed. Now `LICENSE` holds the EUPL-1.2 (SPDX `EUPL-1.2+`), with "Open
+  Kitty Community and contributors" as licensor. Releases up to v0.9.1 remain
   available under MIT, whose text and Spec Kitty, Inc. and Open Kitty Community
   notices stay in `LICENSE-MIT`. `NOTICE` adds an output exception: files the
   toolkit generates or copies into your project may be used on any terms.
