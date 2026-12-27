@@ -99,7 +99,7 @@ The reading pane is the area between sidebar and rail; the reading column is the
 text block centred in it, at most 960px (60rem). The frame is full width by
 default, as in stock Starlight. To cap it, set one token on `:root` in a
 stylesheet your theme loads through `customCss`. For the 120rem cap that was the
-default from 0.5.0 to 0.9.x, which spans the viewport up to 1920px and is
+default from 0.4.0 to 0.9.x, which spans the viewport up to 1920px and is
 centred on a wider screen:
 
 ```css

@@ -621,11 +621,11 @@ text block centred in it, at most 960px (60rem, see
 
 Since 0.10.0 the frame is full width by default, as in stock Starlight
 ([ADR-0095](../adr/0095-full-width-frame-default.md), which supersedes the
-120rem default of [ADR-0064](../adr/0064-default-frame-cap.md)). From 0.5.0 to
+120rem default of [ADR-0064](../adr/0064-default-frame-cap.md)). From 0.4.0 to
 0.9.x it was capped at 120rem; the two agree at 1920px and narrower.
 
 To cap the frame, set one token on `:root` in the same sheet. To keep the
-120rem cap of 0.5.0 to 0.9.x:
+120rem cap of 0.4.0 to 0.9.x:
 
 ```css
 /* src/theme/press.css */

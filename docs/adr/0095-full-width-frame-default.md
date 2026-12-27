@@ -34,7 +34,7 @@ to any cap a site sets.
 
 ## Context
 
-ADR-0064 capped the frame at 120rem (1920px), centred, from 0.5.0. Up to a
+ADR-0064 capped the frame at 120rem (1920px), centred, from 0.4.0. Up to a
 1920px viewport that changes nothing. On a wider viewport the frame has a gutter
 on each side: 40px at 2000px and 320px at 2560px. The header bar and the sidebar
 tint still run to the viewport edges (ADR-0045, ADR-0066), and the "On this
