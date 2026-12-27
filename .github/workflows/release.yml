@@ -18,8 +18,10 @@
 #             GITHUB_TOKEN. No external publish secret is needed.
 #   github-release — the ONLY job holding `contents: write`. After a successful
 #             publish of a tag, creates the GitHub Release (title, CHANGELOG
-#             notes, latest only for the newest stable version). A rehearsal
-#             runs the same script with --dry-run in `verify` and creates nothing.
+#             notes, latest only for the newest stable version) and attaches
+#             the same verified tarballs plus SHA256SUMS as release assets: the
+#             token-free install route (#544). A rehearsal runs both scripts
+#             with --dry-run in `verify` and creates nothing.
 #   visibility — `packages: read` only. Checks that each published package's
 #             visibility on GitHub Packages matches the record in releasing.md
 #             (#466); warns when the token cannot read it.
@@ -154,6 +156,13 @@ jobs:
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: node .github/scripts/github-release.mjs --version "$VERSION" --dry-run --notes-file "$RUNNER_TEMP/release-notes.md"
+      # Plans the release assets (#544): exactly the two verified tarballs plus
+      # SHA256SUMS, and the token-free install lines. Attaches nothing. Runs on
+      # a tag push too, so a wrong tarball set fails before anything is published.
+      - name: Release assets plan (dry run, attaches nothing)
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: node .github/scripts/release-assets.mjs --version "$VERSION" --dir "$RUNNER_TEMP/release" --dry-run
       - name: Upload the verified tarballs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -235,7 +244,7 @@ jobs:
 
   # GitHub Release for the pushed tag (the release page). Runs only after the
   # publish job succeeded, so a page never announces a version that is not on
-  # the registry. Title "DocKitty <version>", notes = that version's CHANGELOG
+  # the registry, and the release assets are the bytes the registry got. Title "DocKitty <version>", notes = that version's CHANGELOG
   # section verbatim, latest only for the newest stable version, prerelease for
   # a version with a `-`. The only job with `contents: write`; it installs
   # nothing. A rehearsal runs the same script with --dry-run in `verify`.
@@ -251,25 +260,40 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Download the verified tarballs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: npm-tarball
+          path: release
+      # Writes SHA256SUMS beside the tarballs and lists the files to attach.
+      - name: Prepare the release assets
+        id: assets
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: node .github/scripts/release-assets.mjs --version "$VERSION" --dir release
       - name: Prepare the release
         id: plan
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: node .github/scripts/github-release.mjs --version "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
-      - name: Create the GitHub Release
+      - name: Create the GitHub Release with its assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.plan.outputs.tag }}
           TITLE: ${{ steps.plan.outputs.title }}
           LATEST: ${{ steps.plan.outputs.latest }}
           PRERELEASE: ${{ steps.plan.outputs.prerelease }}
+          FILES: ${{ steps.assets.outputs.files }}
         run: |
+          read -r -a assets <<< "$FILES"
           # A re-run after the release was made by hand (the runbook's fallback)
-          # finds it and stops green instead of failing on "already exists".
+          # finds it, attaches the assets it lacks (same verified bytes, so
+          # --clobber is safe) and stops green instead of failing on "already exists".
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::notice::GitHub Release $TAG already exists; nothing to create."
+            echo "::notice::GitHub Release $TAG already exists; attaching the release assets."
+            gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
             exit 0
           fi
           args=(--verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md" --latest="$LATEST")
           if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
-          gh release create "$TAG" "${args[@]}" --repo "$GITHUB_REPOSITORY"
+          gh release create "$TAG" "${assets[@]}" "${args[@]}" --repo "$GITHUB_REPOSITORY"

@@ -18,8 +18,8 @@ related:
 
 # Consumer setup — build a docsite from the published toolkit
 
-**Audience.** An engineer standing up a net-new documentation site who has
-`@open-kitty/doc-toolkit` from the **GitHub Packages** registry and wants to wire
+**Audience.** An engineer standing up a net-new documentation site who installs
+`@open-kitty/doc-toolkit` (from a GitHub Release or GitHub Packages) and wants to wire
 it exactly as an external adopter would — through the package's published entry
 points only, with no reach into the toolkit's own source tree. If you are
 migrating an *existing* Common Docs `docs/` tree instead, start at
@@ -43,11 +43,27 @@ reuse contract (SC-005) and is machine-checked by
 
 If you just want the commands, this is the whole of
 [step 1](#1-authenticate-to-github-packages) and
-[step 2](#2-install-the-toolkit-and-its-peers) in one place. The toolkit lives on
-the **GitHub Packages** registry, so you need a GitHub token with `read:packages`.
-The package is public, so any such token works: your account needs no access to
-`open-kitty/doc-kitty`. It takes **two** `.npmrc` files, because pnpm expands
-`${ENV_VAR}` only in the user-level one:
+[step 2](#2-install-the-toolkit-and-its-peers) in one place. Install the
+toolkit from its **GitHub Release**: no account, token or `.npmrc` needed.
+
+```sh
+pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-toolkit-0.9.1.tgz astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
+```
+
+Each release attaches the toolkit and MCP server tarballs and a `SHA256SUMS`
+file to its [GitHub Release](https://github.com/open-kitty/doc-kitty/releases),
+starting with the first release after 0.9.1; v0.9.1 and earlier have none, so
+until that release is out use GitHub Packages below. The tarballs are the same
+bytes the release publishes to GitHub Packages. To check one before you
+install it, download it with `SHA256SUMS` and run `sha256sum -c --ignore-missing SHA256SUMS`.
+
+### Or from GitHub Packages, with a token
+
+The packages are also on the **GitHub Packages** registry. Installing from
+there needs a GitHub token with `read:packages`, even though the packages are
+public: GitHub Packages never serves npm packages anonymously. Any such token
+works: your account needs no access to `open-kitty/doc-kitty`. It takes **two**
+`.npmrc` files, because pnpm expands `${ENV_VAR}` only in the user-level one:
 
 ```ini
 # <project>/.npmrc   — maps the scope to the registry; no secret, commit it
@@ -74,10 +90,11 @@ configure, theme, and build the site.
 ## Prerequisites
 
 - Node `>=22.22.0` (the package's `engines` floor) and pnpm (`corepack enable`).
-- A GitHub account with a **personal access token** that has the `read:packages`
-  scope. GitHub Packages never serves npm packages anonymously, even public ones,
-  so you need this to install — see [step 1](#1-authenticate-to-github-packages).
-  The toolkit is public, so the token needs no access to `open-kitty/doc-kitty`.
+- Nothing else to install from a GitHub Release. Only to install from GitHub
+  Packages instead: a GitHub **personal access token** with the `read:packages`
+  scope, because GitHub Packages never serves npm packages anonymously, even
+  public ones — see [step 1](#1-authenticate-to-github-packages). The toolkit is
+  public, so the token needs no access to `open-kitty/doc-kitty`.
 - A project directory with a `docs/` tree that follows the
   [DocKitty](/context/convention/) (section folders, a
   `README.md` section index per folder, required frontmatter). An empty tree is
@@ -85,7 +102,10 @@ configure, theme, and build the site.
 
 ## 1. Authenticate to GitHub Packages
 
-`@open-kitty/doc-toolkit` is published to the **GitHub Packages** npm registry
+**Installing from the GitHub Release? Skip this step:** the release tarballs
+need no authentication (see [Quick install](#quick-install)).
+
+`@open-kitty/doc-toolkit` is also published to the **GitHub Packages** npm registry
 (`npm.pkg.github.com`), not the public npm registry, and GitHub Packages never
 serves a package anonymously. Authentication has two parts that belong in two
 different files: **map the scope to the registry**, and **supply a
@@ -182,8 +202,15 @@ need to add it; the command below keeps it explicit, as the consumption-test
 fixture does. Pin the version you want to track:
 
 ```sh
+# from the GitHub Release, no token
+pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-toolkit-0.9.1.tgz astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
+# or from GitHub Packages, with step 1's token
 pnpm add @open-kitty/doc-toolkit@0.9.1 astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
 ```
+
+Either way your `package.json` names `@open-kitty/doc-toolkit`, so imports are
+the same. The release URL names its version, so moving to a new release means
+changing the URL.
 
 Pin a real release (as above, 0.4.0) rather than a floating range so your build
 is reproducible against a known published surface. Upgrading from 0.3? Follow the
@@ -441,15 +468,17 @@ export const GET = agentIndexRoute({
 `links` takes `pages`, `rss`, `bibliography` and `scenarios`, and the opt-in
 `mcp`, which is off unless you set it. `llms` and `sitemap` follow detection
 alone. `mcp: true` advertises the generic MCP server,
-`@open-kitty/doc-kitty-mcp`, published to GitHub Packages with the toolkit from
-0.9.0 and at the same version:
+`@open-kitty/doc-kitty-mcp`, released with the toolkit and at the same version.
+Install it from the GitHub Release, with no token:
 
 ```sh
-npm i -g @open-kitty/doc-kitty-mcp@0.9.1   # or run it once: npx -y @open-kitty/doc-kitty-mcp --site <url>
+npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-kitty-mcp-0.9.1.tgz
+# or run it without installing:
+npx -y --package=https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-kitty-mcp-0.9.1.tgz doc-kitty-mcp --site <url>
 ```
 
-Like the toolkit, it installs from GitHub Packages only with a token that has
-`read:packages`, set up as in
+It is also on GitHub Packages (`npm i -g @open-kitty/doc-kitty-mcp@0.9.1`), which
+needs a token with `read:packages`, set up as in
 [Authenticate to GitHub Packages](#1-authenticate-to-github-packages). The advertised pointer names the package
 and links the build-from-source steps, which need no token; see
 [Let your own site advertise the wiring](./mcp-server-quickstart.md#let-your-own-site-advertise-the-wiring).
