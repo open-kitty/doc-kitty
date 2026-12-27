@@ -65,6 +65,10 @@ the skills carry how to operate the toolkit, the doctrine states the
 convention. The skills stay when open-packs ships the doctrine
 ([ADR-0092](./docs/adr/0092-ship-native-skills-in-the-toolkit.md)).
 
+Doc Kitty is the one owner of the Kitty Variation doctrine. Open Packs is to
+take the files from a Doc Kitty release rather than keep its own copy
+([ADR-0096](./docs/adr/0096-doc-kitty-owns-the-kitty-variation-doctrine.md)).
+
 ## Repository conventions
 
 - Package manager: **pnpm** (via `corepack enable`).
