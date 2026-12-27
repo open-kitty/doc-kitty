@@ -20,7 +20,7 @@
  * @module cli-paths
  */
 
-import { existsSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readlinkSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 /** The usage line every command lists for `--root`. */
@@ -62,10 +62,40 @@ export function leavesRoot(rel, p = path) {
   return rel === '..' || rel.startsWith(`..${p.sep}`) || p.isAbsolute(rel);
 }
 
+/** Symlinks followed to resolve one path before it counts as a loop (Linux's limit). */
+const MAX_LINK_HOPS = 40;
+
 /**
- * The real path of `abs`: symlinks resolved in its deepest existing ancestor,
+ * Does an entry exist at `abs`, as itself? Unlike `existsSync`, which follows
+ * links, a dangling symlink exists here: the command would write through it.
+ *
+ * @param {string} abs
+ * @returns {boolean}
+ */
+function entryExists(abs) {
+  try {
+    lstatSync(abs);
+    return true;
+  } catch (error) {
+    const code = /** @type {NodeJS.ErrnoException} */ (error).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return false;
+    if (code === 'ELOOP') throw new PathArgumentError(`${printable(abs)} leads through a symlink loop`);
+    throw error;
+  }
+}
+
+/**
+ * The real path of `abs`: symlinks resolved in its deepest existing entry,
  * with the part that does not exist yet appended as written (an output file
  * the command is about to create).
+ *
+ * The deepest existing entry may be a DANGLING symlink (#457): `map.json ->
+ * ../outside/new.json` when `new.json` does not exist yet. Writing to it
+ * creates the link's target, so the target is what must stay inside: the link
+ * is read and its target resolved the same way, through any further links. A
+ * symlink loop (one the system reports, or a chain of dangling links longer
+ * than {@link MAX_LINK_HOPS}) is refused with a
+ * {@link PathArgumentError}.
  *
  * @param {string} abs an absolute path
  * @returns {string}
@@ -74,13 +104,18 @@ export function realPathOf(abs) {
   /** @type {string[]} */
   const missing = [];
   let current = abs;
-  while (!existsSync(current)) {
-    const parent = path.dirname(current);
-    if (parent === current) break;
-    missing.unshift(path.basename(current));
-    current = parent;
+  for (let hops = 0; ; ) {
+    while (!entryExists(current)) {
+      const parent = path.dirname(current);
+      if (parent === current) break;
+      missing.unshift(path.basename(current));
+      current = parent;
+    }
+    if (existsSync(current)) return path.join(realpathSync(current), ...missing);
+    // `current` is a symlink whose target does not exist (yet): follow it by hand.
+    if (++hops > MAX_LINK_HOPS) throw new PathArgumentError(`${printable(abs)} leads through a symlink loop`);
+    current = path.resolve(realpathSync(path.dirname(current)), readlinkSync(current));
   }
-  return path.join(realpathSync(current), ...missing);
 }
 
 /**
@@ -144,7 +179,15 @@ export function takeRoot(args, cwd = process.cwd()) {
  * @returns {boolean}
  */
 export function isInside(root, value, cwd = process.cwd()) {
-  return !leavesRoot(path.relative(root, realPathOf(path.resolve(cwd, value))));
+  let real;
+  try {
+    real = realPathOf(path.resolve(cwd, value));
+  } catch (error) {
+    // A symlink loop resolves nowhere: refuse it, under the argument's name.
+    if (error instanceof PathArgumentError) return false;
+    throw error;
+  }
+  return !leavesRoot(path.relative(root, real));
 }
 
 /**

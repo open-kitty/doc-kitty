@@ -62,6 +62,31 @@ describe('confine', () => {
     expect(realPathOf(path.join(project, 'escape', 'new', 'x.json'))).toBe(path.join(outside, 'new', 'x.json'));
   });
 
+  it('refuses a dangling symlink as the final component, whose target is outside', () => {
+    // map.json -> ../out/new.json, which does not exist yet: writing map.json creates it.
+    symlinkSync(path.join('..', 'out', 'new.json'), path.join(project, 'map.json'));
+    expect(realPathOf(path.join(project, 'map.json'))).toBe(path.join(outside, 'new.json'));
+    expect(isInside(project, 'map.json', project)).toBe(false);
+    expect(() => confine(project, '--out', 'map.json', project)).toThrow('--out map.json is outside the project root');
+  });
+
+  it('refuses a dangling symlink as a directory component, through a chain of links', () => {
+    // gen -> hop -> ../out/gen (missing): gen/x.json would land in out/gen/x.json.
+    symlinkSync(path.join('..', 'out', 'gen'), path.join(project, 'hop'));
+    symlinkSync('hop', path.join(project, 'gen'));
+    expect(realPathOf(path.join(project, 'gen', 'x.json'))).toBe(path.join(outside, 'gen', 'x.json'));
+    expect(isInside(project, 'gen/x.json', project)).toBe(false);
+  });
+
+  it('accepts a dangling symlink whose target stays inside, and refuses a symlink loop', () => {
+    symlinkSync('later.json', path.join(project, 'soon.json'));
+    expect(confine(project, '--out', 'soon.json', project)).toBe(path.join(project, 'soon.json'));
+    symlinkSync('loop-b', path.join(project, 'loop-a'));
+    symlinkSync('loop-a', path.join(project, 'loop-b'));
+    expect(isInside(project, 'loop-a/x.json', project)).toBe(false);
+    expect(() => confine(project, '--out', 'loop-a', project)).toThrow('--out loop-a is outside the project root');
+  });
+
   it('names the argument and the root, and says how to widen it', () => {
     expect(() => confine(project, '--out', '../out', project)).toThrow(
       `--out ../out is outside the project root ${project}. Run the command from the project root, or pass --root <dir>.`,
