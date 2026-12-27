@@ -47,3 +47,20 @@ Issues being closed (#104, #400, #404, #444, #461, #532) get no routing label.
 - domain:ci: #276 #355 #381 #466 #506 #528
 - domain:own-docs: #407 #507
 - Remove status:triage from any issue that ends with nothing pending. None of the 107 carries it except #523, which keeps it if a ruling is still pending.
+
+## Phase 2 (relayed Operator rulings, 12:42 UTC). NOT applied: blocked by auto mode
+1. DPA/TOM: keep the shipped surface as an opt-in, with no new work.
+   - Comment the ruling on #437, #440, #441, #447 and #456.
+   - Move milestones: #440 → #5 (Authors get actionable feedback), #456 → #14 (Toolkit verification), #447 → #9 (Ways of working; the Role kind is a way-of-working artefact).
+   - Close milestone #12 once it is empty.
+2. Deferrals: add status:deferred, a "Reopen when:" note at the top of the body, and a comment.
+   - #320, #321, #323, #324: Reopen when #150 or #319 has shipped.
+   - #345, #347: Reopen when Clear Bearings G1 is released and Core publishes its mission-record contract.
+3. Close #357 completed. Both retired shapes have messages (schema.ts:170, vocabulary-loader.mjs:272-295). Note the leftover: `related: - ''` still passes.
+4. Native blocked_by links, from the dependencies the issue bodies state:
+   - #319 ← #325
+   - #331 ← #339
+   - #333 ← #338
+   - #334 ← #339
+   - #335 ← #333
+   - #150 ← #325 is NOT added: #150's body plans its own ADR and states no dependency on #325.
