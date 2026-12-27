@@ -25,6 +25,9 @@
  *   --astro-config  site config file, when it is not astro.config.* next to the
  *                docs folder. Missing or unloadable: exit 2. With no config at all
  *                the index name is README, with a warning.
+ *   --root       --base, --astro-config and the page written must resolve inside
+ *                this directory, or nothing is written and the command exits 2
+ *                (default: the working directory).
  *
  * Examples:
  *   node scripts/new-doc.mjs guides/deployment --title "Deployment"
@@ -32,6 +35,7 @@
  *   node scripts/new-doc.mjs --template incident-response
  *   node scripts/new-doc.mjs --template role operating-model/roles/dpo --title "Data Protection Officer"
  */
+import { PathArgumentError, confine, takeRoot } from '../lib/cli-paths.mjs';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { basename, dirname, join, sep } from 'node:path';
 // Single source of truth (#49 IC-02/NFR-001): the section→type derivation lives
@@ -74,16 +78,30 @@ function argumentError(message) {
 // the same, an unknown flag or an empty value exits 2, and `--section` never
 // takes the next argument as its value.
 let parsed;
+let projectRoot;
 try {
-  parsed = parseStubArgs(process.argv.slice(2), {
+  // #457: every path stays inside the project root (`--root`, default the
+  // working directory).
+  const { root, args } = takeRoot(process.argv.slice(2));
+  projectRoot = root;
+  parsed = parseStubArgs(args, {
     values: ['title', 'type', 'kind', 'base', 'template', 'index-basename', 'astro-config'],
     booleans: ['section'],
   });
 } catch (err) {
-  if (!(err instanceof StubArgError)) throw err;
+  if (!(err instanceof StubArgError) && !(err instanceof PathArgumentError)) throw err;
   argumentError(err.message);
 }
 const { positional, flags } = parsed;
+/** Refuse a path outside the project root (#457): write nothing, exit 2. */
+function inside(name, value) {
+  try {
+    return confine(projectRoot, name, value);
+  } catch (err) {
+    if (!(err instanceof PathArgumentError)) throw err;
+    return argumentError(err.message);
+  }
+}
 const slug = positional[0];
 
 // A title is one frontmatter line and the page's `# ` heading; a control
@@ -98,6 +116,10 @@ if (typeof flags.title === 'string' && CONTROL_CHARACTERS.test(flags.title)) {
 if (positional.length > 1) argumentError(`expected one slug, got ${positional.length}: ${positional.join(' ')}`);
 if (slug !== undefined && slug.split(/[\\/]/).includes('..')) {
   argumentError(`the slug must not contain a ".." segment: ${slug}`);
+}
+
+for (const name of ['base', 'astro-config']) {
+  if (typeof flags[name] === 'string') inside(`--${name}`, flags[name]);
 }
 
 if (flags.template !== undefined) writeTemplatePage();
@@ -122,6 +144,7 @@ function writeTemplatePage() {
   // A section index is a Hub: a template of another kind must not take its name (#450).
   if (record.kind !== 'Hub') refuseIndexName(relPath, base, record.kind, 'pass a slug with another file name');
   const target = join(base, relPath);
+  inside('<slug>', target);
   if (existsSync(target)) {
     console.error(`✖ refusing to overwrite existing file: ${target}`);
     process.exit(1);
@@ -172,6 +195,7 @@ function writePlainStub() {
   })();
   const relPath = flags.section ? join(slug, `${indexBasename}.md`) : `${slug}.md`;
   const target = join(base, relPath);
+  inside('<slug>', target);
   const type = flags.type ?? expectedDocType(relPath.split(sep).join('/'));
   const kind = flags.kind ?? expectedKind(relPath, Boolean(flags.section));
   // A page named like a section index is one: only a Hub may take the name (#450).

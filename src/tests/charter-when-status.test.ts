@@ -9,6 +9,7 @@
  *    (`docKittyDocsLoader`, fed through the real `docKittyFields` schema) reach
  *    the same verdict on the same pages.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -213,7 +214,7 @@ describe('the gate: validate() with whenStatus', () => {
       'guides/approved.md': page({ doc_status: 'active' }),
       'guides/ok.md': page({ doc_status: 'active', verified: VERIFIED }),
     });
-    const res = spawnSync('node', [validatorPath, docs], { encoding: 'utf8' });
+    const res = spawnSync('node', [validatorPath, ...TEMP_AND_REPO_ROOT, docs], { encoding: 'utf8' });
     const out = `${res.stdout}${res.stderr}`;
     expect(res.status).toBe(1);
     expect(out).toContain('guides/approved.md');
@@ -226,7 +227,7 @@ describe('the gate: validate() with whenStatus', () => {
       '_meta/charter.yaml': 'required_fields:\n  when_status:\n    approved: [verified]\n',
       'guides/ok.md': page({ doc_status: 'active' }),
     });
-    const res = spawnSync('node', [validatorPath, docs], { encoding: 'utf8' });
+    const res = spawnSync('node', [validatorPath, ...TEMP_AND_REPO_ROOT, docs], { encoding: 'utf8' });
     expect(res.status).toBe(1);
     expect(`${res.stdout}${res.stderr}`).toContain('"required_fields.when_status.approved" names an unknown status');
   });

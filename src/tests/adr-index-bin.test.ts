@@ -6,6 +6,7 @@
  * The installed-package run (through `node_modules/.bin`) is in the
  * consumption test (`tests/consumption/scripts/run-consumption-test.mjs`).
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
@@ -44,7 +45,7 @@ function adrTree(files: Record<string, string>, readme = README) {
 /** Run the bin target directly (shebang + executable bit), as a `.bin` shim would. */
 function bin(args: string[], cwd?: string) {
   const target = path.join(SRC, manifest.bin[BIN]);
-  const r = spawnSync(target, args, { encoding: 'utf8', cwd });
+  const r = spawnSync(target, [...args, ...TEMP_AND_REPO_ROOT], { encoding: 'utf8', cwd });
   if (r.error) throw r.error;
   return { code: r.status, stdout: r.stdout, stderr: r.stderr, out: `${r.stdout}${r.stderr}` };
 }

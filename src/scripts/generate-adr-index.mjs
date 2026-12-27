@@ -49,6 +49,7 @@
  * Zero new dependencies: `gray-matter` is already vendored (used by the
  * frontmatter gate); everything else is string/regex work.
  */
+import { PathArgumentError, confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { readFileSync, writeFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -353,7 +354,7 @@ export function check({ dir, readme, docsRoot }) {
   return { clean: next === current };
 }
 
-export const USAGE = `usage: dockitty-adr-index [--check | --check-ids] [--dir <adrDir>] [--readme <path>] [--docs-root <docsRoot>] [--docs <docsDir>]
+export const USAGE = `usage: dockitty-adr-index [--check | --check-ids] [--dir <adrDir>] [--readme <path>] [--docs-root <docsRoot>] [--docs <docsDir>] [--root <dir>]
 
   (no mode)     rewrite the ADR index table in the README
   --check       exit 1 when the README's table is not what the ADRs give
@@ -362,7 +363,9 @@ export const USAGE = `usage: dockitty-adr-index [--check | --check-ids] [--dir <
   --readme      the index README (default: <dir>/README.md)
   --docs-root   the docs root whose _meta/charter.yaml gives the adr.id rule
                 (default: the parent of --dir)
-  --docs        the site's docs folder; ADRs in its excluded folders are left out`;
+  --docs        the site's docs folder; ADRs in its excluded folders are left out
+  --root        every path argument must resolve inside this folder, or the
+                command exits 2 (default: the working directory)`;
 
 /** A command-line mistake: printed with the usage text, exit 2. */
 class UsageError extends Error {}
@@ -449,9 +452,18 @@ function usageExit(message, { withUsage = false } = {}) {
 async function main(argv) {
   let args;
   try {
-    args = parseArgs(argv);
+    // #457: every path argument stays inside the project root.
+    const { root, args: rest } = takeRoot(argv.slice(2));
+    args = parseArgs([argv[0], argv[1], ...rest]);
+    confineAll(root, [
+      ['--dir', args.dir],
+      ['--readme', args.readme],
+      ['--docs-root', args.docsRoot],
+      ['--docs', args.docs],
+    ]);
   } catch (err) {
     if (err instanceof UsageError) usageExit(err.message, { withUsage: true });
+    if (err instanceof PathArgumentError) usageExit(err.message);
     throw err;
   }
   if (args.help) {

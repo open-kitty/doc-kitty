@@ -5,7 +5,7 @@
  *
  * Usage:
  *   node src/scripts/validate-frontmatter.mjs [<root> ...] [--index-basename <a,b>] [--astro-config <path>]
- *                                             [--exclude <folder> ...]
+ *                                             [--exclude <folder> ...] [--root <dir>]
  *   # default root: docs
  *
  * The index names are read from the site's `astro.config.*` next to each root; with
@@ -40,6 +40,7 @@
  * schema, the path rules, and the canonical vocabularies are exported, and the
  * CLI runner only executes when the file is invoked directly.
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { readdirSync, statSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -734,7 +735,16 @@ export function validate(
  * `README` only when it has none (FR-007, NFR-003).
  */
 function parseCliArgs(argv) {
-  const args = argv.slice(2);
+  // #457: every path argument stays inside the project root (`--root`, default
+  // the working directory); a path outside exits 2.
+  let projectRoot;
+  let args;
+  try {
+    ({ root: projectRoot, args } = takeRoot(argv.slice(2)));
+  } catch (err) {
+    console.error(`✖ ${err.message}`);
+    process.exit(2);
+  }
   const flagIdx = args.indexOf('--index-basename');
   let indexBasename;
   let roots = args;
@@ -760,6 +770,16 @@ function parseCliArgs(argv) {
     }
     exclude.push(value);
     roots = [...roots.slice(0, i), ...roots.slice(i + 2)];
+  }
+  try {
+    confineAll(projectRoot, [
+      ['<root>', roots.length === 0 ? ['docs'] : roots],
+      ['--astro-config', astroConfig],
+      ['--exclude', exclude],
+    ]);
+  } catch (err) {
+    console.error(`✖ ${err.message}`);
+    process.exit(2);
   }
   return { roots, indexBasename, astroConfig, exclude };
 }

@@ -8,6 +8,7 @@
  *  - An empty consumer measures catalog is a warning, printed before the
  *    unknown-id problems it causes; a non-empty one warns nothing.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -139,7 +140,7 @@ describe('an empty consumer measures catalog (#439)', () => {
 
   it('the CLI prints the warning before the unknown-id problem it causes', () => {
     const root = rootWith({ 'bibliography.yaml': BIB, 'tools.yaml': TOOLS, 'measures.yaml': '' }, { 'README.md': CLASSIFIED });
-    const res = spawnSync(process.execPath, [script, root], { encoding: 'utf8' });
+    const res = spawnSync(process.execPath, [script, ...TEMP_AND_REPO_ROOT, root], { encoding: 'utf8' });
     expect(res.status).toBe(1);
     const warning = res.stderr.indexOf('has no records');
     const unknown = res.stderr.indexOf('unknown measure id "accountability"');
@@ -163,7 +164,7 @@ describe('the shared reader', () => {
   });
 
   it('an unknown option exits 2 instead of being read as a root', () => {
-    const res = spawnSync(process.execPath, [script, '--bogus'], { encoding: 'utf8' });
+    const res = spawnSync(process.execPath, [script, ...TEMP_AND_REPO_ROOT, '--bogus'], { encoding: 'utf8' });
     expect(res.status).toBe(2);
     expect(res.stderr).toMatch(/unknown option --bogus/);
   });

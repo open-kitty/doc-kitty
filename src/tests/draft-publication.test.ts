@@ -5,6 +5,7 @@
  *
  * Mission: sidebar-frame-header-carrier-01M4T3CB, WP05.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach } from 'vitest';
 import { restoreInternalEnv } from './helpers/restore-internal-env';
 import {
@@ -762,7 +763,7 @@ describe('redirect-coverage gate with drafts off (FR-015)', () => {
       return { dir, args: [gate, baseline, dir, '--docs', docs, '--declared-redirects', declared] };
     }
     const run = (args: string[], value: string) =>
-      spawnSync('node', args, { encoding: 'utf8', env: { ...process.env, [DK_PUBLISH_DRAFTS_ENV]: value } });
+      spawnSync('node', [...args, ...TEMP_AND_REPO_ROOT], { encoding: 'utf8', env: { ...process.env, [DK_PUBLISH_DRAFTS_ENV]: value } });
 
     it('off: exits 0 and names the unpublished URL with its draft', () => {
       const result = run(site().args, 'off');
@@ -866,7 +867,7 @@ describe('check-links: links to unpublished drafts (T030)', () => {
     const env = { ...process.env };
     delete env.DK_PUBLISH_DRAFTS;
     if (setting) env.DK_PUBLISH_DRAFTS = setting;
-    return spawnSync('node', [GATE, root], { encoding: 'utf8', env });
+    return spawnSync('node', [GATE, ...TEMP_AND_REPO_ROOT, root], { encoding: 'utf8', env });
   };
 
   const PAGES = {
@@ -954,7 +955,9 @@ describe('one resolver for the build and its gates', () => {
     delete env[DK_PUBLISH_DRAFTS_ENV];
     delete env[DK_PUBLISH_DRAFTS_RESOLVED_ENV];
     if (value !== undefined) env[DK_PUBLISH_DRAFTS_ENV] = value;
-    return spawnSync('node', [path.join(SCRIPTS, script), ...args], { encoding: 'utf8', env });
+    // assert-build-artifacts is not a bin command and takes no --root (#457).
+    const root = script === 'assert-build-artifacts.mjs' ? [] : TEMP_AND_REPO_ROOT;
+    return spawnSync('node', [path.join(SCRIPTS, script), ...root, ...args], { encoding: 'utf8', env });
   };
 
   /** What the integration records for a site root, with no value in the process environment. */

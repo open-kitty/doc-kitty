@@ -1,3 +1,4 @@
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -382,7 +383,7 @@ required_fields:
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     try {
       // With the fix, `run()` fails the forbidden `type: Epic` (exit 1) and names it.
-      expect(() => run(['node', 'validate-frontmatter.mjs', dir])).toThrow('process.exit:1');
+      expect(() => run(['node', 'validate-frontmatter.mjs', dir, ...TEMP_AND_REPO_ROOT])).toThrow('process.exit:1');
       const errors = errSpy.mock.calls.map((c) => c.join(' ')).join('\n');
       expect(errors).toMatch(/`type: Epic` is forbidden/);
     } finally {

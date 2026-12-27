@@ -6,6 +6,7 @@
  *
  * Mission: adopter-loader-migration-01M1KKYA, WP01.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -141,7 +142,7 @@ describe('FR-003 per-surface coverage — every index-detecting surface honours 
     try {
       const res = spawnSync(
         'node',
-        [scaffoldPath, dir, '--sections', 'guides', '--index-basename', 'index'],
+        [scaffoldPath, ...TEMP_AND_REPO_ROOT, dir, '--sections', 'guides', '--index-basename', 'index'],
         { encoding: 'utf8' },
       );
       expect(res.status).toBe(0);
@@ -160,7 +161,7 @@ describe('FR-003 per-surface coverage — every index-detecting surface honours 
 
       const res2 = spawnSync(
         'node',
-        [newDocPath, 'integrations', '--section', '--base', dir, '--index-basename', 'index'],
+        [newDocPath, ...TEMP_AND_REPO_ROOT, 'integrations', '--section', '--base', dir, '--index-basename', 'index'],
         { encoding: 'utf8' },
       );
       expect(res2.status).toBe(0);
@@ -173,7 +174,7 @@ describe('FR-003 per-surface coverage — every index-detecting surface honours 
   it('surface: scaffold.mjs / new-doc.mjs default to README (NFR-003 no-op)', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'dk-scaffold-default-'));
     try {
-      const res = spawnSync('node', [scaffoldPath, dir, '--sections', 'guides'], {
+      const res = spawnSync('node', [scaffoldPath, ...TEMP_AND_REPO_ROOT, dir, '--sections', 'guides'], {
         encoding: 'utf8',
       });
       expect(res.status).toBe(0);
@@ -203,7 +204,7 @@ describe('FR-004 route collision in the standalone validator', () => {
         mkdirSync(path.dirname(path.join(dir, 'docs', rel)), { recursive: true });
         writeFileSync(path.join(dir, 'docs', rel), page);
       }
-      return spawnSync('node', [validatorPath, path.join(dir, 'docs')], { encoding: 'utf8' });
+      return spawnSync('node', [validatorPath, ...TEMP_AND_REPO_ROOT, path.join(dir, 'docs')], { encoding: 'utf8' });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

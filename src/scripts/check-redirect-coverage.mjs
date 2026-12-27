@@ -78,6 +78,7 @@
  * build spawned (NFR-002) — this reads an already-built `<dist-dir>`.
  * Deterministic: pure filesystem reads, no network, same verdict on every run.
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -406,22 +407,35 @@ function parseArgs(argv) {
 
 export function run(argv) {
   let site;
+  let parsed;
   try {
-    site = takeSiteFlags(argv.slice(2));
+    // #457: every path argument stays inside the project root.
+    const { root, args } = takeRoot(argv.slice(2));
+    site = takeSiteFlags(args);
+    parsed = parseArgs(site.rest);
+    confineAll(root, [
+      ['<baseline-file>', parsed.baselineFile],
+      ['<dist-dir>', parsed.distDir],
+      ['--redirects', parsed.redirectsFile],
+      ['--docs', parsed.docsDir],
+      ['--astro-config', parsed.astroConfig],
+      ['--declared-redirects', parsed.declaredFiles?.filter((f) => f !== undefined)],
+      ['--site-root', site.siteRoot],
+      ['--env-dir', site.envDir === false ? undefined : site.envDir],
+    ]);
   } catch (err) {
     console.error(`redirect-coverage: ${err.message}`);
     process.exit(2);
     return;
   }
-  const { baselineFile, distDir, redirectsFile, docsDir, indexBasename, astroConfig, declaredFiles = [] } = parseArgs(
-    site.rest,
-  );
+  const { baselineFile, distDir, redirectsFile, docsDir, indexBasename, astroConfig, declaredFiles = [] } = parsed;
   const declaredFile = declaredFiles.length > 0 ? declaredFiles.join(', ') : undefined;
   if (!baselineFile || !distDir) {
     console.error(
       'Usage: check-redirect-coverage.mjs <baseline-file> <dist-dir> [--redirects <map-file>] ' +
         '[--docs <docs-dir> [--index-basename <a,b>] [--declared-redirects <map-file>]] ' +
-        '[--site-root <dir>] [--mode <mode>] [--env-dir <dir|false>] [--astro-config <file>]',
+        '[--site-root <dir>] [--mode <mode>] [--env-dir <dir|false>] [--astro-config <file>] [--root <dir>]\n' +
+        'Every path argument must resolve inside --root (default: the working directory), or the check exits 2.',
     );
     process.exit(2);
     return;

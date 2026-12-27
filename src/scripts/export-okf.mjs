@@ -6,6 +6,7 @@
  *   dockitty-export-okf [--dist <dir> | --graph <file>] [--docs <dir>] [--out <dir>]
  *                       [--index-basename README[,index]] [--base <path>] [--site-url <url>]
  *   dockitty-export-okf --check [--out <dir>]
+ *   (both forms take [--root <dir>])
  *
  * Export reads the built `<dist>/api/content-graph.json` (default `./dist`) and the
  * docs tree (default `./docs`), empties `--out` (default `./okf-export`) and writes
@@ -17,9 +18,16 @@
  *
  * `--check` only validates the existing bundle in `--out` (OKF §11).
  *
+ * Every path (`--dist`, `--graph`, `--docs`, `--out`, and the `tom-annex.json`
+ * read beside the graph) must resolve inside `--root`, default the working
+ * directory, compared as real paths; otherwise the command exits 2 (#457).
+ * `--out` is emptied before the bundle is written, so this keeps a mistyped
+ * path from emptying a directory outside the project.
+ *
  * Exit codes: 0 ok (advisory link warnings go to stderr), 1 conformance violation,
  * 2 usage or missing input.
  */
+import { confine, confineAll, printable, takeRoot } from '../lib/cli-paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -62,21 +70,30 @@ function report(outDir, { baseGiven = true } = {}) {
 
 /** @returns {number} the exit code */
 function run(argv) {
-  const { values } = parseArgs({ args: argv, options: OPTIONS, allowPositionals: false });
+  const { root, args } = takeRoot(argv);
+  const { values } = parseArgs({ args, options: OPTIONS, allowPositionals: false });
+  confineAll(root, [
+    ['--dist', values.dist],
+    ['--graph', values.graph],
+    ['--docs', values.docs],
+    ['--out', values.out],
+  ]);
   const outDir = path.resolve(values.out);
   if (values.check) {
-    if (!existsSync(outDir)) throw new Error(`no bundle at ${values.out}; export first`);
+    if (!existsSync(outDir)) throw new Error(`no bundle at ${printable(values.out)}; export first`);
     return report(outDir);
   }
-  const graphFile = path.resolve(values.graph ?? path.join(values.dist ?? 'dist', 'api', 'content-graph.json'));
+  const graphFile = confine(root, values.graph ? '--graph' : '--dist', values.graph ?? path.join(values.dist ?? 'dist', 'api', 'content-graph.json'));
   if (!existsSync(graphFile)) {
-    throw new Error(`no content graph at ${graphFile}; run the site build first, or pass --dist/--graph`);
+    throw new Error(`no content graph at ${printable(graphFile)}; run the site build first, or pass --dist/--graph`);
   }
   const flag = values['index-basename']?.split(',').filter(Boolean);
   const resolved = resolveSiteIndexBasenames(values.docs, { flag, tool: 'dockitty-export-okf' });
   announceIndexNames(resolved, { log: console.error });
   // The evidence index (#401) sits beside the graph when the site has classified pages; its absence is normal.
-  const annexFile = path.join(path.dirname(graphFile), 'tom-annex.json');
+  // Confined like the graph (S8707): a `tom-annex.json` that is a symlink out of
+  // the project is refused, not read.
+  const annexFile = confine(root, values.graph ? '--graph' : '--dist', path.join(path.dirname(graphFile), 'tom-annex.json'));
   const tomAnnex = existsSync(annexFile) ? readFileSync(annexFile, 'utf8') : undefined;
   const bundle = exportOkfToDisk({
     graphFile,
@@ -84,13 +101,13 @@ function run(argv) {
     outDir,
     options: { indexBasename: resolved.names, base: values.base ?? '', siteUrl: values['site-url'] ?? '', tomAnnex },
   });
-  console.error(`wrote ${bundle.size} file(s) to ${values.out}`);
+  console.error(`wrote ${bundle.size} file(s) to ${printable(values.out)}`);
   return report(outDir, { baseGiven: values.base !== undefined });
 }
 
 try {
   process.exitCode = run(process.argv.slice(2));
 } catch (err) {
-  console.error(`dockitty-export-okf: ${err instanceof Error ? err.message : String(err)}`);
+  console.error(`dockitty-export-okf: ${printable(err instanceof Error ? err.message : String(err))}`);
   process.exitCode = 2;
 }

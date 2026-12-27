@@ -2,6 +2,7 @@
  * #314 — `dockitty-assert-diagrams`: a built site's diagrams were all drawn at
  * build time. One case per rule on the page check, then the bin end to end.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -52,7 +53,7 @@ describe('diagramDefects (one built page)', () => {
 
 describe('dockitty-assert-diagrams <dist>', () => {
   const bin = fileURLToPath(new URL(`../${toolkitPkg.bin['dockitty-assert-diagrams']}`, import.meta.url));
-  const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8' });
+  const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
 
   it('passes a build-mode site, skips redirect stubs, and fails a page that shipped a raw fence', () => {
     const dist = mkdtempSync(path.join(tmpdir(), 'dk-assert-diagrams-'));

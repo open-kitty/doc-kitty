@@ -17,6 +17,7 @@
  *
  * The real-build half is `legacy-html-redirects-build.test.ts`.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -356,7 +357,7 @@ describe('mechanicalHtmlMap', () => {
     writeFile(dir, 'overrides.json', JSON.stringify({ '/a.html': '/z/' }));
     const r = spawnSync(
       process.execPath,
-      [mapperPath, path.join(dir, 'baseline.txt'), '--overrides', path.join(dir, 'overrides.json'), '--out', path.join(dir, 'map.json')],
+      [mapperPath, ...TEMP_AND_REPO_ROOT, path.join(dir, 'baseline.txt'), '--overrides', path.join(dir, 'overrides.json'), '--out', path.join(dir, 'map.json')],
       { encoding: 'utf8' },
     );
     expect(r.status, r.stderr).toBe(0);
@@ -461,7 +462,7 @@ describe('redirect-coverage gate: .html sources', () => {
     writeFile(dir, 'baseline.txt', '/guides/how-to/accept.html\n/guides/\n');
     // A dist with no Astro config above it: `--env-dir false` skips the config read.
     const run = () =>
-      spawnSync(process.execPath, [gatePath, path.join(dir, 'baseline.txt'), dist, '--env-dir', 'false'], {
+      spawnSync(process.execPath, [gatePath, ...TEMP_AND_REPO_ROOT, path.join(dir, 'baseline.txt'), dist, '--env-dir', 'false'], {
         encoding: 'utf8',
         env: { ...process.env, DK_PUBLISH_DRAFTS: 'on' },
       });

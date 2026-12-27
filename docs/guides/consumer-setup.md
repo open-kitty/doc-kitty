@@ -451,15 +451,16 @@ Point every path at the sibling folder, relative to the site project:
   page's path then leads to `docs/…` in the repository.
 - For source links, `repository.siteDir: 'site'`.
 
-Run the gates from the site project and name its config, because none
-sits next to `docs/`:
+Run the gates from the site project, name its config, because none sits next
+to `docs/`, and pass `--root ..`, because `../docs` is outside the site project:
 
 ```sh
-pnpm --dir site exec dockitty-check-links ../docs --strict --astro-config astro.config.mjs
+pnpm --dir site exec dockitty-check-links ../docs --strict --astro-config astro.config.mjs --root ..
 ```
 
 Without `--astro-config` the gates warn that they found no site config and
-assume `README` as the index name. The consumption test
+assume `README` as the index name. Without `--root ..` they refuse `../docs`
+and exit 2: see [Paths stay inside the project](#paths-stay-inside-the-project). The consumption test
 `tests/consumption/docs-outside-site.test.ts` builds this layout.
 
 ## 5. `src/pages/*` — add the route endpoints
@@ -893,6 +894,35 @@ The other binaries are `dockitty-check-redirect-coverage`,
 `dockitty-generate-feature-pages` (see
 [Gherkin feature pages](#optional-gherkin-feature-pages) below). The same files are
 also importable as `@open-kitty/doc-toolkit/scripts/<name>.mjs`.
+
+### Paths stay inside the project
+
+Every `dockitty-*` command keeps the paths it reads and writes inside the
+project root: the working directory, or the directory you pass with `--root`.
+A path argument that leads outside, written as `..`, as an absolute path
+elsewhere, or through a symlinked folder that points out, stops the command
+with exit 2 and a message that names the argument. Nothing is read or written.
+This keeps a mistyped path, or one an agent got wrong, from reaching files
+outside the project. `dockitty-export-okf --out`, for example, empties its
+folder before it writes the bundle.
+
+Paths are compared after symlinks are resolved, so a project you reach through
+a symlink works as usual. Relative paths still resolve against the working
+directory; `--root` only sets where they may lead. Run the commands from the
+project root, or pass `--root` when the files sit above the folder you run in,
+as with [docs outside the site project](#docs-outside-the-site-project):
+
+```sh
+pnpm --dir site exec dockitty-validate-frontmatter ../docs --root ..
+```
+
+Three commands keep a root of their own. `dockitty-generate-feature-pages`
+already had `--root`, the site folder its other paths are relative to, and its
+paths must stay inside it. `dockitty-read-pack` confines its paths to the
+repository root (`--repo-root`, or `--root`), the nearest folder with a `.git`
+entry by default. `dockitty-skills --target <dir>` is the one path that is not
+confined: naming a target is an explicit choice of any folder, such as a
+user-level skill folder. Its `--harness` roots must stay inside `--root`.
 
 ### Keep the ADR index honest
 
@@ -2278,20 +2308,27 @@ script reads your index names from `astro.config.mjs`, so you do not pass
 
 ```sh
 # Regenerate locally without a build:
-pnpm exec dockitty-generate-feature-pages --sources ../features --docs docs \
-  --section behaviour --source-root .. \
+pnpm --dir site exec dockitty-generate-feature-pages --root .. \
+  --sources features --docs site/docs --astro-config astro.config.mjs \
+  --section behaviour \
   --source-url-prefix https://github.com/you/repo/blob/main/ --titles hr=HR \
   --default-glossary-context shipping=shipping --default-glossary-context hr=hr
 
 # CI drift gate (same flags, plus --check):
-pnpm exec dockitty-generate-feature-pages --sources ../features --docs docs \
-  --section behaviour --source-root .. \
+pnpm --dir site exec dockitty-generate-feature-pages --root .. \
+  --sources features --docs site/docs --astro-config astro.config.mjs \
+  --section behaviour \
   --source-url-prefix https://github.com/you/repo/blob/main/ --titles hr=HR \
   --default-glossary-context shipping=shipping --default-glossary-context hr=hr --check
 ```
 
-Run it from the site directory, or pass `--root <site dir>`; every other path is
-relative to that root. `--help` (or `-h`) prints the flags. `--check` lists each `added`, `changed`, `stale` or
+`--root` is the folder every other path is relative to, and every path must
+stay inside it: the features at the repository root are outside `site/`, so
+`--root ..` names the repository, and `--docs` and `--sources` are relative to
+it. `--source-root` defaults to `--root`, so the source links already start at
+the repository. `--astro-config` is relative to the folder you run in, here
+`site/`, because no config sits at the repository root. A path outside
+`--root` stops the command with exit 2. `--help` (or `-h`) prints the flags. `--check` lists each `added`, `changed`, `stale` or
 `authored` path it finds. Add `--allow-empty` to remove the pages when no source
 yields a feature, the command-line twin of `allowEmpty`. Pass one
 `--titles <dir>=<title>` per entry of `titles`, and quote a title with spaces:

@@ -16,17 +16,33 @@
  *
  * Exits 0 on pass, 1 on a defect, 2 on a usage error. Node built-ins only.
  */
+import { ROOT_USAGE, confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { diagramDefects, isRedirectStub } from './diagram-artifacts.mjs';
 
 const NAME = 'assert-diagrams';
-const args = process.argv.slice(2);
+const USAGE = `${NAME}: usage: dockitty-assert-diagrams <dist> [--root <dir>]\n  ${ROOT_USAGE}`;
+let args;
+let projectRoot;
+try {
+  ({ root: projectRoot, args } = takeRoot(process.argv.slice(2)));
+} catch (err) {
+  console.error(`${NAME}: ${err.message}`);
+  process.exit(2);
+}
 if (args.length !== 1 || args[0].startsWith('-')) {
-  console.error(`${NAME}: usage: dockitty-assert-diagrams <dist>`);
+  console.error(USAGE);
   process.exit(2);
 }
 const dist = args[0];
+// #457: the dist must resolve inside the project root.
+try {
+  confineAll(projectRoot, [['<dist>', dist]]);
+} catch (err) {
+  console.error(`${NAME}: ${err.message}`);
+  process.exit(2);
+}
 let isDir = false;
 try {
   isDir = statSync(dist).isDirectory();

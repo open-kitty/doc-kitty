@@ -18,6 +18,7 @@
  * checks apply. The CLI cases at the end drive both through the real entry
  * point.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach } from 'vitest';
 import { clearInternalEnv } from '../lib/internal-env.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -143,7 +144,7 @@ describe('check-links CLI — agrees with the build on relative Markdown links',
     const env = { ...process.env };
     delete env.DK_PUBLISH_DRAFTS;
     if (drafts) env.DK_PUBLISH_DRAFTS = drafts;
-    return spawnSync('node', [GATE, root, ...args], { encoding: 'utf8', env });
+    return spawnSync('node', [GATE, ...TEMP_AND_REPO_ROOT, root, ...args], { encoding: 'utf8', env });
   };
 
   it('accepts a .md link to a published page on a tree that is not example/docs, with no flag', () => {
@@ -449,7 +450,7 @@ describe('check-links CLI — index names come from the site config', () => {
     const env = { ...process.env };
     delete env.DK_PUBLISH_DRAFTS;
     clearInternalEnv(env);
-    return spawnSync('node', [GATE, ...roots, '--strict', ...args], { encoding: 'utf8', env });
+    return spawnSync('node', [GATE, ...TEMP_AND_REPO_ROOT, ...roots, '--strict', ...args], { encoding: 'utf8', env });
   };
 
   it('holds folder links to the names the site config sets, and says where it read them', () => {

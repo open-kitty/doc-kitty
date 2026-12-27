@@ -4,6 +4,7 @@
  * Pure and in-memory: fixtures under `fixtures/okf-export/` are read here, the
  * core never touches the file system.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -265,16 +266,16 @@ describe('dockitty-export-okf CLI base hint', () => {
       const graph = { schema: 'dockitty.content-graph/1', okf_version: '0.2', nodes: [page('README', '/'), page('setup', '/setup/')], edges: [] };
       writeFileSync(path.join(dir, 'graph.json'), JSON.stringify(graph));
       const args = ['--graph', path.join(dir, 'graph.json'), '--docs', path.join(dir, 'docs'), '--index-basename', 'README', '--out', path.join(dir, 'out')];
-      const bare = spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8' });
+      const bare = spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
       expect(bare.status, bare.stderr).toBe(0);
       expect(bare.stderr).toContain('pass --base /docs');
-      const based = spawnSync(process.execPath, [bin, ...args, '--base', '/docs'], { encoding: 'utf8' });
+      const based = spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args, '--base', '/docs'], { encoding: 'utf8' });
       expect(based.status, based.stderr).toBe(0);
       expect(based.stderr).not.toContain('hint:');
       expect(based.stderr).not.toContain('not in the bundle');
       // One stray link is not evidence of a base: no hint.
       writeFileSync(path.join(dir, 'docs', 'setup.md'), '---\ntitle: Setup\n---\nBack [home](/docs/).\n');
-      const single = spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8' });
+      const single = spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
       expect(single.stderr, single.stderr).toContain('not in the bundle');
       expect(single.stderr).not.toContain('hint:');
     } finally {
@@ -293,7 +294,7 @@ describe('dockitty-export-okf CLI README body links (#238)', () => {
       const graph = { schema: 'dockitty.content-graph/1', okf_version: '0.2', nodes: [{ id: 'README', kind: 'page', type: 'Context', title: 'Home', href: '/' }], edges: [] };
       writeFileSync(path.join(dir, 'graph.json'), JSON.stringify(graph));
       const args = ['--graph', path.join(dir, 'graph.json'), '--docs', path.join(dir, 'docs'), '--index-basename', 'README', '--out', path.join(dir, 'out')];
-      const res = spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8' });
+      const res = spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
       expect(res.status, res.stderr).toBe(0);
       expect(readFileSync(path.join(dir, 'out', 'README.md'), 'utf8')).toContain('ghost-page');
       expect(res.stderr).toContain('not in the bundle');
@@ -308,7 +309,7 @@ describe('dockitty-export-okf CLI', () => {
   it('exports to a conformant bundle (0), --check flags a violation (1), no graph is a usage error (2)', () => {
     const bin = path.join(import.meta.dirname, '..', 'scripts', 'export-okf.mjs');
     const out = mkdtempSync(path.join(tmpdir(), 'okf-cli-'));
-    const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8' });
+    const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
     try {
       const exported = run('--graph', path.join(FIX, 'graph.json'), '--docs', path.join(FIX, 'docs'), '--index-basename', 'README', '--out', out);
       expect(exported.status, exported.stderr).toBe(0);
@@ -335,7 +336,7 @@ describe('dockitty-export-okf CLI site URL (#237)', () => {
       writeFileSync(path.join(dir, 'graph.json'), JSON.stringify({ schema: 'dockitty.content-graph/1', okf_version: '0.2', nodes, edges: [] }));
       const args = ['--graph', path.join(dir, 'graph.json'), '--docs', path.join(dir, 'docs'), '--index-basename', 'README', '--out', path.join(dir, 'out'), '--base', '/docs'];
       for (const site of ['https://s.example', 'https://s.example/docs/']) {
-        const run1 = spawnSync(process.execPath, [bin, ...args, '--site-url', site], { encoding: 'utf8' });
+        const run1 = spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, ...args, '--site-url', site], { encoding: 'utf8' });
         expect(run1.status, run1.stderr).toBe(0);
         expect(readFileSync(path.join(dir, 'out', 'page.md'), 'utf8')).toContain('[data](https://s.example/docs/api/x.json)');
       }
@@ -457,10 +458,10 @@ describe('section README bodies become overview pages (#238)', () => {
       writeFileSync(path.join(dir, 'docs', 'README.md'), '---\ntitle: Home\n---\nWelcome.\n');
       writeFileSync(path.join(dir, 'graph.json'), JSON.stringify({ schema: 'dockitty.content-graph/1', okf_version: '0.2', nodes: [page('README', { type: 'Context' })], edges: [] }));
       const out = path.join(dir, 'out');
-      const exported = spawnSync(process.execPath, [bin, '--graph', path.join(dir, 'graph.json'), '--docs', path.join(dir, 'docs'), '--index-basename', 'README', '--out', out], { encoding: 'utf8' });
+      const exported = spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, '--graph', path.join(dir, 'graph.json'), '--docs', path.join(dir, 'docs'), '--index-basename', 'README', '--out', out], { encoding: 'utf8' });
       expect(exported.status, exported.stderr).toBe(0);
       expect(readFileSync(path.join(out, 'README.md'), 'utf8')).toContain('\nWelcome.\n');
-      expect(spawnSync(process.execPath, [bin, '--check', '--out', out], { encoding: 'utf8' }).status).toBe(0);
+      expect(spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, '--check', '--out', out], { encoding: 'utf8' }).status).toBe(0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

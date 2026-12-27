@@ -79,6 +79,7 @@
  * `related:` ref into one is reported as "excluded from the site". A non-strict
  * root is read as files and does not read the list.
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { readdirSync, statSync, existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative, dirname, resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -295,6 +296,9 @@ Options:
                                 Repeatable. A folder that does not exist stops the check with
                                 exit 2.
   --site-root <dir>             Astro project whose env files set DK_PUBLISH_DRAFTS.
+  --root <dir>                  Every path argument (roots, --astro-config, --exclude,
+                                --site-root, --env-dir) must resolve inside this directory, or
+                                the check stops with exit 2 (default: the working directory).
   --mode <mode>                 Astro mode for those env files (default production).
   --help                        Show this text.
 `;
@@ -414,8 +418,17 @@ export function run(argv) {
   let site;
   let flags;
   try {
-    site = takeSiteFlags(argv.slice(2));
+    // #457: every path argument stays inside the project root.
+    const { root, args } = takeRoot(argv.slice(2));
+    site = takeSiteFlags(args);
     flags = takeCheckFlags(site.rest);
+    confineAll(root, [
+      ['<root>', flags.rest],
+      ['--astro-config', flags.astroConfig],
+      ['--exclude', flags.exclude],
+      ['--site-root', site.siteRoot],
+      ['--env-dir', site.envDir === false ? undefined : site.envDir],
+    ]);
   } catch (err) {
     console.error(`✖ ${err.message}`);
     process.exit(2);

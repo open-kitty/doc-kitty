@@ -10,6 +10,7 @@
  * dispatchable, the bot workflow pins its actions by SHA, and its permissions
  * are job-scoped least privilege.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
@@ -44,7 +45,7 @@ function adrDir(files: Record<string, string>) {
 }
 
 function cli(args: string[]) {
-  const r = spawnSync('node', [SCRIPT, ...args], { encoding: 'utf8' });
+  const r = spawnSync('node', [SCRIPT, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 }
 

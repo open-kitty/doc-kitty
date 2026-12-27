@@ -113,10 +113,11 @@ describe('docs outside the site project: docsDir ../docs (#266)', () => {
     expect(checkOkfBundle(path.join(dist, 'okf'))).toEqual([]);
   });
 
-  // As consumer-setup.md documents it: `pnpm --dir site exec <gate> ../docs …`.
-  it('runs the gates from the site project on ../docs with --astro-config', () => {
+  // As consumer-setup.md documents it: `pnpm --dir site exec <gate> ../docs … --root ..`.
+  // `../docs` is outside the site project, so the gates need `--root ..` (#457).
+  it('runs the gates from the site project on ../docs with --astro-config and --root ..', () => {
     const bin = (name: string) => path.join(site, 'node_modules', '.bin', name);
-    const args = ['../docs', '--astro-config', 'astro.config.mjs'];
+    const args = ['../docs', '--astro-config', 'astro.config.mjs', '--root', '..'];
     for (const gate of ['dockitty-validate-frontmatter', 'dockitty-check-links']) {
       const run = capture(bin(gate), gate === 'dockitty-check-links' ? [...args, '--strict'] : args, { cwd: site });
       expect(run.status, `${gate}:\n${run.output}`).toBe(0);
@@ -125,9 +126,15 @@ describe('docs outside the site project: docsDir ../docs (#266)', () => {
     }
     const built = capture(
       bin('dockitty-assert-no-broken-links'),
-      ['dist', '--base', BASE, '--site', 'https://consumer.example.com', '--docs', '../docs'],
+      ['dist', '--base', BASE, '--site', 'https://consumer.example.com', '--docs', '../docs', '--root', '..'],
       { cwd: site },
     );
     expect(built.status, built.output).toBe(0);
+  });
+
+  it('negative: without --root, ../docs is refused as outside the site project (#457)', () => {
+    const run = capture(path.join(site, 'node_modules', '.bin', 'dockitty-check-links'), ['../docs', '--strict', '--astro-config', 'astro.config.mjs'], { cwd: site });
+    expect(run.status).toBe(2);
+    expect(run.output).toContain('<root> ../docs is outside the project root');
   });
 });

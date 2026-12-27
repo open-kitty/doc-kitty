@@ -1,3 +1,4 @@
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
@@ -319,7 +320,7 @@ describe('--check sync-check — BOTH polarities (SC-003a lockfile)', () => {
 /** Run the generator CLI in `--check` mode; return its exit code. */
 function runCheck(dir: string, readme: string): number {
   try {
-    execFileSync('node', [SCRIPT, '--check', '--dir', dir, '--readme', readme], {
+    execFileSync('node', [SCRIPT, ...TEMP_AND_REPO_ROOT, '--check', '--dir', dir, '--readme', readme], {
       stdio: 'pipe',
     });
     return 0;

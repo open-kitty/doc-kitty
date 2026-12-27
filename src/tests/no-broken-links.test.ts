@@ -7,6 +7,7 @@
  * a correct relative directory link must pass; external/anchor/protocol-
  * relative links are never resolved at all.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -537,7 +538,7 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
     writeDistFile(dist, 'index.html', page('Home', ['/doc-kitty/adr/']));
     writeDistFile(dist, path.join('adr', 'index.html'), page('ADR', []));
 
-    const result = spawnSync('node', [gatePath, dist, '--base', '/doc-kitty'], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--base', '/doc-kitty'], { encoding: 'utf8' });
 
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/OK/);
@@ -547,7 +548,7 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
     const dist = makeTmpDir();
     writeDistFile(dist, 'index.html', page('Home', ['/architecture/overview/']));
 
-    const result = spawnSync('node', [gatePath, dist, '--base', '/doc-kitty'], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--base', '/doc-kitty'], { encoding: 'utf8' });
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('index.html');
@@ -555,7 +556,7 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
   });
 
   it('exits 2 with a usage message when the dist dir arg is missing', () => {
-    const result = spawnSync('node', [gatePath], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT], { encoding: 'utf8' });
     expect(result.status).toBe(2);
     expect(result.stderr).toMatch(/Usage/);
   });
@@ -571,7 +572,7 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
 
     const result = spawnSync(
       'node',
-      [gatePath, dist, '--base', '/doc-kitty', '--site', 'https://example.github.io'],
+      [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--base', '/doc-kitty', '--site', 'https://example.github.io'],
       { encoding: 'utf8' },
     );
 
@@ -591,7 +592,7 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
 
     const result = spawnSync(
       'node',
-      [gatePath, dist, '--base', '/doc-kitty', '--site', 'https://example.github.io'],
+      [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--base', '/doc-kitty', '--site', 'https://example.github.io'],
       { encoding: 'utf8' },
     );
 
@@ -601,7 +602,7 @@ describe('CLI (assert-no-broken-links.mjs run directly)', () => {
 
   it('exits 2 when the dist dir does not exist (never builds itself)', () => {
     const dist = makeTmpDir();
-    const result = spawnSync('node', [gatePath, path.join(dist, 'no-such-dist')], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT, path.join(dist, 'no-such-dist')], { encoding: 'utf8' });
     expect(result.status).toBe(2);
     expect(result.stderr).toMatch(/dist dir not found/);
   });
@@ -660,18 +661,18 @@ describe('findExternalImages (#194)', () => {
   it('fails the CLI on an external image unless its host is allowed', () => {
     const dist = makeTmpDir();
     writeDistFile(dist, 'index.html', '<img src="https://example.com/mac.jpg">');
-    const red = spawnSync(process.execPath, [gatePath, dist, '--base', '', '--site', SITE, '--no-external-images'], {
+    const red = spawnSync(process.execPath, [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--base', '', '--site', SITE, '--no-external-images'], {
       encoding: 'utf8',
     });
     expect(red.status).toBe(1);
     expect(red.stderr).toContain('https://example.com/mac.jpg');
     const green = spawnSync(
       process.execPath,
-      [gatePath, dist, '--base', '', '--site', SITE, '--no-external-images', '--allow-image-host', 'example.com'],
+      [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--base', '', '--site', SITE, '--no-external-images', '--allow-image-host', 'example.com'],
       { encoding: 'utf8' },
     );
     expect(green.status).toBe(0);
-    const optOut = spawnSync(process.execPath, [gatePath, dist, '--base', '', '--site', SITE], { encoding: 'utf8' });
+    const optOut = spawnSync(process.execPath, [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--base', '', '--site', SITE], { encoding: 'utf8' });
     expect(optOut.status).toBe(0);
   });
 
@@ -693,7 +694,7 @@ describe('findExternalImages (#194)', () => {
   it('warns when --no-external-images has no --site', () => {
     const dist = makeTmpDir();
     writeDistFile(dist, 'index.html', '<p>x</p>');
-    const r = spawnSync(process.execPath, [gatePath, dist, '--no-external-images'], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--no-external-images'], { encoding: 'utf8' });
     expect(r.status).toBe(0);
     expect(r.stderr).toContain('--no-external-images without --site');
   });
@@ -701,7 +702,7 @@ describe('findExternalImages (#194)', () => {
   it('exits 2 with usage for --allow-image-host without --no-external-images', () => {
     const dist = makeTmpDir();
     writeDistFile(dist, 'index.html', '<p>x</p>');
-    const r = spawnSync(process.execPath, [gatePath, dist, '--allow-image-host', 'example.com'], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [gatePath, ...TEMP_AND_REPO_ROOT, dist, '--allow-image-host', 'example.com'], { encoding: 'utf8' });
     expect(r.status).toBe(2);
     expect(r.stderr).toContain('Usage:');
   });

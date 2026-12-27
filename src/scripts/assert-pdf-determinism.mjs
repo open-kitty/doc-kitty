@@ -10,6 +10,7 @@
  * normalisation (as `diffDist` does for HTML) would be unsound for binary PDF.
  * Exit 0 identical, 1 different or failed, 2 usage error.
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -46,11 +47,14 @@ if (isMain()) {
   let options;
   let epochSeconds;
   try {
-    const [dist, ...rest] = process.argv.slice(2);
+    // #457: <dist> must resolve inside the project root.
+    const { root, args } = takeRoot(process.argv.slice(2));
+    const [dist, ...rest] = args;
     options = parseArgs(['--dist', dist ?? '', ...rest]);
+    confineAll(root, [['<dist>', options.dist]]);
     epochSeconds = sourceDateEpoch(process.env, manifestEpoch(options.dist));
   } catch (err) {
-    process.stderr.write(`assert:pdf-determinism: ${err instanceof Error ? err.message : String(err)}\nusage: assert-pdf-determinism <dist> --base <path>\n`);
+    process.stderr.write(`assert:pdf-determinism: ${err instanceof Error ? err.message : String(err)}\nusage: assert-pdf-determinism <dist> --base <path> [--root <dir>]\n`);
     process.exit(2);
   }
   const runs = [mkdtempSync(path.join(tmpdir(), 'dk-pdf-a-')), mkdtempSync(path.join(tmpdir(), 'dk-pdf-b-'))];

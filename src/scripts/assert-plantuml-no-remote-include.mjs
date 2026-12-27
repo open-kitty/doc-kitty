@@ -9,7 +9,10 @@
  *     [--service-container <docker container id or name>] \
  *     [--canary-port <1-65535>] \
  *     [--astro-config <path to the site's astro.config.*>] \
- *     [--print-declared]
+ *     [--print-declared] [--root <dir>]
+ *
+ * `--astro-config` must resolve inside `--root`, default the working directory,
+ * compared as real paths, or the check exits 2 (#457).
  *
  * `--server` defaults to DK_PLANTUML_SERVER_URL, then http://localhost:8091/svg/.
  *
@@ -37,6 +40,7 @@
  * Node built-ins only at load time (C-006): site-config-eval.mjs is imported dynamically,
  * and only when `--astro-config` is given.
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { checkRemoteIncludesRefused } from './plantuml-include-guard.mjs';
 import {
   PLANTUML_ALLOW_EXTERNAL_ENV,
@@ -92,7 +96,10 @@ function parseArgs(argv) {
 
 let opts;
 try {
-  opts = parseArgs(process.argv.slice(2));
+  // #457: `--astro-config` must resolve inside `--root` (default: the working directory).
+  const { root, args } = takeRoot(process.argv.slice(2));
+  opts = parseArgs(args);
+  confineAll(root, [['--astro-config', opts['astro-config']]]);
 } catch (err) {
   console.error(`${NAME}: ${err.message}`);
   process.exit(2);

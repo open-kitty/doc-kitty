@@ -3,6 +3,7 @@
  * Chromium's output: classic xref, an info dictionary with wall-clock dates, a tagged
  * catalog with an outline, and drifting structure ids.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -156,7 +157,7 @@ describe('dockitty-pdf arguments', () => {
 
   it('exits 2 on a usage error or missing input, as a command', () => {
     const cli = fileURLToPath(new URL('../scripts/dockitty-pdf.mjs', import.meta.url));
-    const run = (args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, SOURCE_DATE_EPOCH: '0' } });
+    const run = (args: string[]) => spawnSync(process.execPath, [cli, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8', env: { ...process.env, SOURCE_DATE_EPOCH: '0' } });
     expect(run(['--base', '/']).status).toBe(2);
     expect(run(['--dist', path.join(tmpdir(), 'dk-no-such-dist'), '--base', '/']).status).toBe(2);
     const empty = mkdtempSync(path.join(tmpdir(), 'dk-pdf-nomanifest-'));

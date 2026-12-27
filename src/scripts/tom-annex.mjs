@@ -24,7 +24,7 @@
  *
  * Exit codes: 0 ok, 1 drift (or a refused target), 2 usage or input error.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { PRODUCER_REGISTRY } from '../lib/producers.mjs';
@@ -32,10 +32,10 @@ import { isProducerOwnedPage } from '../lib/producer-output.mjs';
 import { TOM_ANNEX_FORMAT } from '../lib/tom-annex/core.mjs';
 import { checkHub, checkSnapshot, hubToWrite, isOwnedSnapshot, snapshotToWrite } from '../lib/tom-annex/check.mjs';
 import { TOM_ANNEX_PRODUCER } from '../lib/tom-annex/stamp.mjs';
-import { resolveInside } from '../lib/tom-annex/paths.mjs';
+import { leavesRoot, printable, realPathOf, takeRoot } from '../lib/cli-paths.mjs';
 
 const TOOL = 'dockitty-tom-annex';
-const USAGE = `usage: ${TOOL} --dist <dir> [--snapshot <path>] [--hub <path>] [--check]\n  Run it from the project root: every path must resolve inside the working directory (symlinks resolved), or it exits 2.`;
+const USAGE = `usage: ${TOOL} --dist <dir> [--snapshot <path>] [--hub <path>] [--check] [--root <dir>]\n  Run it from the project root: every path must resolve inside the working directory, or --root (symlinks resolved), or it exits 2.`;
 
 const OPTIONS = {
   dist: { type: 'string' },
@@ -58,12 +58,16 @@ class UsageError extends Error {}
  * @returns {string} the real absolute path
  */
 function insideProject(flag, value) {
-  const { root, real } = resolveInside(value);
-  if (real === undefined) {
-    throw new UsageError(`${flag} ${value} is outside the working directory ${root}; run the command from the project root`);
+  const real = realPathOf(path.resolve(value));
+  if (leavesRoot(path.relative(projectRoot, real))) {
+    const where = projectRoot === realpathSync(process.cwd()) ? 'the working directory' : 'the project root';
+    throw new UsageError(`${flag} ${printable(value)} is outside ${where} ${projectRoot}; run the command from the project root, or pass --root <dir>`);
   }
   return real;
 }
+
+/** The project root every path stays inside: the working directory, or `--root` (#457). */
+let projectRoot = '';
 
 /** @param {string} file @returns {string | undefined} */
 const readIfPresent = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : undefined);
@@ -96,7 +100,9 @@ function run(argv) {
   /** @type {any} */
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: /** @type {any} */ (OPTIONS), allowPositionals: false }));
+    const taken = takeRoot(argv);
+    projectRoot = taken.root;
+    ({ values } = parseArgs({ args: taken.args, options: /** @type {any} */ (OPTIONS), allowPositionals: false }));
   } catch (err) {
     throw new UsageError(`${err instanceof Error ? err.message : String(err)}\n${USAGE}`);
   }

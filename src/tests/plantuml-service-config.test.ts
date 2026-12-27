@@ -3,6 +3,7 @@
  * and `dockerProbe` against the strict fake `docker`, fed with the real `docker inspect`
  * captures (env: the WP01 spike; command line: the pinned image, 2026-11-03).
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -220,7 +221,7 @@ function runCli(args: string[], cli = CLI_PATH): Promise<{ stdout: string; stder
   delete env.DK_PLANTUML_ALLOW_EXTERNAL;
   delete env.DK_PLANTUML_ALLOW_EXTERNAL_RESOLVED;
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cli, ...args], { env });
+    const child = spawn(process.execPath, [cli, ...TEMP_AND_REPO_ROOT, ...args], { env });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (d) => (stdout += d));
