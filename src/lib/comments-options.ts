@@ -254,6 +254,14 @@ export function pageSlug(entryId: string): string {
   return entryId === 'index' || entryId === '' ? '/' : entryId.replace(/\/index$/, '');
 }
 
+/**
+ * The term giscus's `pathname` mapping gives a page: the path without its leading
+ * slash or a file extension, `index` for the root (giscus `client.js`).
+ */
+export function pathnameTerm(pathname: string): string {
+  return pathname.length < 2 ? 'index' : pathname.substring(1).replace(/\.\w+$/, '');
+}
+
 /** The thread or the thread search on GitHub, for the fallback link. */
 export function fallbackUrl(giscus: Pick<GiscusClientConfig, 'repo' | 'mapping' | 'term'>): string {
   const base = `https://github.com/${giscus.repo}/discussions`;
@@ -277,6 +285,8 @@ export interface PageCommentsRequest {
   feedback: unknown;
   /** True on a route that is not a reader's page, such as a print document. */
   excludedRoute?: boolean;
+  /** The page's URL path, base included, for the fallback link of the `pathname` mapping. */
+  pathname?: string;
 }
 
 /**
@@ -328,7 +338,9 @@ export function resolvePageComments(request: PageCommentsRequest): PageComments 
   return {
     load: comments.load ?? 'click',
     giscus,
-    fallbackUrl: fallbackUrl(giscus),
+    fallbackUrl: fallbackUrl(
+      mapping === 'pathname' && request.pathname !== undefined ? { ...giscus, term: pathnameTerm(request.pathname) } : giscus,
+    ),
     labels: { ...DEFAULT_LABELS, ...comments.labels },
   };
 }

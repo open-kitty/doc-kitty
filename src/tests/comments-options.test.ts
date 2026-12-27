@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fallbackUrl,
   pageSlug,
+  pathnameTerm,
   resolvePageComments,
   validateFeedbackOptions,
   validatePageFeedback,
@@ -160,6 +161,17 @@ describe('resolvePageComments: which thread a page maps to', () => {
     expect(resolved?.giscus.mapping).toBe('pathname');
     expect(resolved?.giscus.term).toBeUndefined();
     expect(resolved?.fallbackUrl).toBe('https://github.com/example-org/example-docs/discussions');
+  });
+
+  it('searches for the pathname term giscus will use, when the page path is known', () => {
+    const comments = { ...COMMENTS, giscus: { ...GISCUS, mapping: 'pathname' as const } };
+    const resolved = resolvePageComments(request({ comments, pathname: '/doc-kitty/guides/getting-started/' }));
+    expect(resolved?.giscus.term).toBeUndefined();
+    expect(resolved?.fallbackUrl).toBe(
+      'https://github.com/example-org/example-docs/discussions?discussions_q=in%3Atitle%20%22doc-kitty%2Fguides%2Fgetting-started%2F%22',
+    );
+    expect(pathnameTerm('/')).toBe('index');
+    expect(pathnameTerm('/a/b.html')).toBe('a/b');
   });
 
   it('points a page at another repository and category', () => {

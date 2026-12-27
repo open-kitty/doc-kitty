@@ -162,6 +162,11 @@ exact term matches. The mapping says where the term comes from:
 | `og:title` | the page's `og:title` | the page title changes; two pages with one title share a thread. |
 | `number` (per page only) | a discussion number | never. The discussion has to exist first. |
 
+`pathname` with strict matching is a sound choice when the site's host and
+base path are settled and every site sharing the category has its own base
+path, as project sites under one `<org>.github.io` do. The block's GitHub link
+then searches for the page's pathname term.
+
 The default, `specific`, uses the slug: it does not change with the domain, the
 base path or the title, and it is unique within a site. `termPrefix` makes it
 unique across sites. Without one, two sites that share a category would both
@@ -191,7 +196,9 @@ feedback:
 ```
 
 `number` is the most stable: it survives any later move too. A pinned `term`
-is used as written, without `termPrefix`. To move the thread to the new term
+is used as written, without `termPrefix`. On a site that uses the `pathname`
+mapping, pin the old page's pathname term: its path without the leading slash,
+as giscus writes it, such as `doc-kitty/guides/old-name/`. To move the thread to the new term
 instead, edit the discussion on GitHub: set its title to the new term. In strict
 mode, giscus matches on the SHA-1 hash of the term in the discussion body
 (`<!-- sha1: … -->`), so also put the hash of the new term in the body, or pin

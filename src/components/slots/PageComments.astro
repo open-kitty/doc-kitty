@@ -33,6 +33,7 @@ const comments = resolvePageComments({
   isDraft: entry.data.doc_status !== undefined && isDraftEntry(entry),
   feedback: entry.data.feedback,
   excludedRoute: Astro.url.pathname.startsWith(printRoute),
+  pathname: Astro.url.pathname,
 });
 const headingId = 'dk-comments-heading';
 ---
