@@ -1,0 +1,17 @@
+{
+  "baseSha": "802de407b2de0dd4f17e22ae5d1e50bcc3f1f4cc",
+  "headRef": "fix/full-width-frame-default",
+  "reason": "PR #547 (ADR-0095) changes the default of --dk-width-frame and its registered initial value from the 120rem cap back to 100%, in every site's CSS. Arm A of openapi-optin.test.ts therefore cannot equal this merge-base byte for byte. The token sheet is in two bundles (common and theme), so each literal stands twice. The base build is rewritten with exactly these literals and must then equal the head build. Expires by itself once the PR merges (the merge-base moves); delete this file then. If main moves first, arm A goes red: check that the new main brings no other output change, then set baseSha to the new merge-base.",
+  "cssLiterals": [
+    {
+      "from": "--dk-width-frame:120rem",
+      "to": "--dk-width-frame:100%",
+      "count": 2
+    },
+    {
+      "from": "@property --dk-width-frame{syntax:\"<length-percentage>\";inherits:true;initial-value:1920px}",
+      "to": "@property --dk-width-frame{syntax:\"<length-percentage>\";inherits:true;initial-value:100%}",
+      "count": 2
+    }
+  ]
+}
