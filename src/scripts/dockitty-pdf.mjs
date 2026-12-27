@@ -27,7 +27,7 @@
  * Exit codes, as `dockitty-export-okf`: 0 success; 1 a print, wait or post-pass
  * failed; 2 a usage error or missing input.
  */
-import { PathArgumentError, ROOT_USAGE, confineAll, takeRoot } from '../lib/cli-paths.mjs';
+import { PathArgumentError, ROOT_USAGE, confineAll, printable, takeRoot } from '../lib/cli-paths.mjs';
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -356,8 +356,10 @@ async function main() {
     // #457: --dist and --out must resolve inside the project root.
     const { root, args } = takeRoot(process.argv.slice(2));
     options = parseArgs(args);
+    // The folder the PDFs are written to, too: a `pdf` symlink out of the project is refused.
     confineAll(root, [['--dist', options.dist], ['--out', options.out]]);
-    if (!existsSync(options.dist)) throw new UsageError(`--dist ${options.dist}: no such directory`);
+    confineAll(root, [[options.out ? '--out' : '--dist', path.join(options.out ?? options.dist, 'pdf')]]);
+    if (!existsSync(options.dist)) throw new UsageError(`--dist ${printable(options.dist)}: no such directory`);
     epochSeconds = sourceDateEpoch(process.env, manifestEpoch(options.dist));
   } catch (err) {
     if (err instanceof UsageError || err instanceof PathArgumentError) {

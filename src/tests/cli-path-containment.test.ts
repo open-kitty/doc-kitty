@@ -191,6 +191,37 @@ describe('every bin command is covered here', () => {
   });
 });
 
+describe('writes the commands derive from a path, not only the arguments', () => {
+  it('dockitty-scaffold refuses a default section folder that is a symlink out, and writes nothing outside', () => {
+    const site = path.join(project, 'scaffold-site');
+    mkdirSync(path.join(site, 'docs'), { recursive: true });
+    symlinkSync(outside, path.join(site, 'docs', 'guides'), 'dir');
+    const before = readdirSync(outside, { recursive: true });
+    const r = run(BINS['dockitty-scaffold'], [path.join(site, 'docs')], project);
+    expect(r.status, r.out).toBe(2);
+    expect(r.out).toMatch(REFUSED);
+    expect(readdirSync(outside, { recursive: true })).toEqual(before);
+  });
+
+  it('dockitty-pdf refuses a pdf/ output folder that is a symlink out', () => {
+    const dist = path.join(project, 'pdf-dist');
+    mkdirSync(dist, { recursive: true });
+    symlinkSync(outside, path.join(dist, 'pdf'), 'dir');
+    const r = run(BINS['dockitty-pdf'], ['--dist', dist, '--base', '/'], project);
+    expect(r.status, r.out).toBe(2);
+    expect(r.out).toMatch(REFUSED);
+  });
+
+  it('dockitty-read-pack takes --root as its --repo-root, and refuses both at once', () => {
+    const bin = BINS['dockitty-read-pack'];
+    expect(run(bin, [O, '--root', base], project).out).not.toMatch(REFUSED);
+    expect(run(bin, [O], project).out).toMatch(REFUSED);
+    const both = run(bin, [`${P}/pack`, '--root', base, '--repo-root', base], project);
+    expect(both.status).toBe(2);
+    expect(both.out).toContain('not both');
+  });
+});
+
 describe.each(Object.entries(BINS))('%s', (_name, bin) => {
   it.each(bin.cases.map((k) => [k.arg, k] as const))('refuses %s outside the project: exit 2, the argument named, nothing touched', (arg, k) => {
     const before = readdirSync(outside, { recursive: true });
