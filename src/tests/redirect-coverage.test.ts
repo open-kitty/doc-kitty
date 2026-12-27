@@ -8,6 +8,7 @@
  *
  * Mission: adopter-loader-migration-01M1KKYA, WP02.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -270,7 +271,7 @@ describe('CLI (check-redirect-coverage.mjs run directly)', () => {
     const baselineFile = path.join(dist, 'url-baseline.txt');
     writeFileSync(baselineFile, '/adr/\n', 'utf8');
 
-    const result = spawnSync('node', [gatePath, baselineFile, dist], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT, baselineFile, dist], { encoding: 'utf8' });
 
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/OK/);
@@ -281,7 +282,7 @@ describe('CLI (check-redirect-coverage.mjs run directly)', () => {
     const baselineFile = path.join(dist, 'url-baseline.txt');
     writeFileSync(baselineFile, '/never-built/\n', 'utf8');
 
-    const result = spawnSync('node', [gatePath, baselineFile, dist], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT, baselineFile, dist], { encoding: 'utf8' });
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('/never-built/');
@@ -293,14 +294,14 @@ describe('CLI (check-redirect-coverage.mjs run directly)', () => {
     const baselineFile = path.join(dist, 'url-baseline.txt');
     writeFileSync(baselineFile, '/guides/old-getting-started/\n', 'utf8');
 
-    const result = spawnSync('node', [gatePath, baselineFile, dist], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT, baselineFile, dist], { encoding: 'utf8' });
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('/guides/getting-started/');
   });
 
   it('exits 2 with a usage message when required args are missing', () => {
-    const result = spawnSync('node', [gatePath], { encoding: 'utf8' });
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT], { encoding: 'utf8' });
     expect(result.status).toBe(2);
     expect(result.stderr).toMatch(/Usage/);
   });
@@ -310,7 +311,7 @@ describe('CLI (check-redirect-coverage.mjs run directly)', () => {
     const baselineFile = path.join(dist, 'url-baseline.txt');
     writeFileSync(baselineFile, '/adr/\n', 'utf8');
 
-    const result = spawnSync('node', [gatePath, baselineFile, path.join(dist, 'no-such-dist')], {
+    const result = spawnSync('node', [gatePath, ...TEMP_AND_REPO_ROOT, baselineFile, path.join(dist, 'no-such-dist')], {
       encoding: 'utf8',
     });
 
@@ -330,7 +331,7 @@ describe('CLI (check-redirect-coverage.mjs run directly)', () => {
 
     const result = spawnSync(
       'node',
-      [gatePath, baselineFile, path.join(tmp, 'a', 'dist'), '--docs', path.join(tmp, 'a', 'docs'), '--site-root', path.join(tmp, 'b')],
+      [gatePath, ...TEMP_AND_REPO_ROOT, baselineFile, path.join(tmp, 'a', 'dist'), '--docs', path.join(tmp, 'a', 'docs'), '--site-root', path.join(tmp, 'b')],
       { encoding: 'utf8' },
     );
 
@@ -353,7 +354,7 @@ describe('CLI (check-redirect-coverage.mjs run directly)', () => {
 
     const result = spawnSync(
       'node',
-      [gatePath, baselineFile, path.join(tmp, 'site', 'dist'), '--docs', path.join(tmp, 'site', 'content', 'docs')],
+      [gatePath, ...TEMP_AND_REPO_ROOT, baselineFile, path.join(tmp, 'site', 'dist'), '--docs', path.join(tmp, 'site', 'content', 'docs')],
       { encoding: 'utf8' },
     );
 

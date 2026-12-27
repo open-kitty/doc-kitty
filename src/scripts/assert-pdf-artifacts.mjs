@@ -10,7 +10,8 @@
  * Same `ok`/`FAIL` reporting as `assert-build-artifacts`; exit 1 on the first failure,
  * 2 on a usage error.
  */
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { confine, takeRoot } from '../lib/cli-paths.mjs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -109,12 +110,32 @@ function isMain() {
 }
 
 if (isMain()) {
-  const arg = process.argv[2];
-  // The gate reads only a build inside the working directory: resolve the argument and
-  // refuse anything that climbs out of it (`..`, another drive, an absolute path elsewhere).
-  const dist = arg ? existingDirUnder(process.cwd(), arg) : null;
-  if (!dist) {
-    process.stderr.write('usage: assert-pdf-artifacts <dist> (a directory inside the working directory)\n');
+  // The gate reads only a build inside the project root (#457): the working directory,
+  // or --root. The shared rule compares real paths, so a dist symlinked out of the
+  // project is refused, and a project reached through a symlink is not.
+  let projectRoot;
+  let args;
+  try {
+    ({ root: projectRoot, args } = takeRoot(process.argv.slice(2)));
+  } catch (err) {
+    process.stderr.write(`assert:pdf: ${err.message}\n`);
+    process.exit(2);
+  }
+  const arg = args[0];
+  const usage = 'usage: assert-pdf-artifacts <dist> [--root <dir>] (a directory inside the project root)\n';
+  if (!arg || args.length !== 1) {
+    process.stderr.write(usage);
+    process.exit(2);
+  }
+  let dist;
+  try {
+    dist = confine(projectRoot, '<dist>', arg);
+  } catch (err) {
+    process.stderr.write(`assert:pdf: ${err.message}\n`);
+    process.exit(2);
+  }
+  if (!existsSync(dist) || !statSync(dist).isDirectory()) {
+    process.stderr.write(`assert:pdf: ${arg} is not a directory\n${usage}`);
     process.exit(2);
   }
   const failures = checkPdfs(dist, (m) => process.stdout.write(`assert:pdf: ok — ${m}\n`));

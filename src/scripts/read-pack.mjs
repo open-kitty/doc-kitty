@@ -6,6 +6,10 @@
  *
  *   dockitty-read-pack <dir> [--json] [--charter-lock <file>] [--contract <dir>] [--repo-root <dir>]
  *
+ * Every path must resolve inside the repository root: `--repo-root` (or `--root`,
+ * its name in the other dockitty commands), default the nearest directory with a
+ * `.git` entry. Paths are compared as real paths.
+ *
  * Exit 0 when a model is printed, warnings included. Exit 2 for a usage error, a
  * directory with no `pack.yaml`, a path outside the repository root, or a
  * contract snapshot that fails its lock.
@@ -14,6 +18,7 @@
  * `--repo-root`, else the nearest directory upward that holds `.git`, else the
  * working directory. That is ADR-0079 D5's rule for pack sources.
  */
+import { leavesRoot, printable, realPathOf } from '../lib/cli-paths.mjs';
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -21,7 +26,7 @@ import { parseArgs } from 'node:util';
 import { readPack } from '../lib/packs/index.mjs';
 
 const USAGE =
-  'usage: dockitty-read-pack <dir> [--json] [--charter-lock <file>] [--contract <dir>] [--repo-root <dir>]';
+  'usage: dockitty-read-pack <dir> [--json] [--charter-lock <file>] [--contract <dir>] [--repo-root <dir> | --root <dir>]';
 
 /**
  * A short human summary of a model.
@@ -66,16 +71,11 @@ export function findRepoRoot(start) {
  * @param {string} arg
  */
 function insideRoot(root, arg) {
-  const abs = path.resolve(arg);
-  let real;
-  try {
-    real = realpathSync(abs);
-  } catch {
-    // A path that does not exist yet (a charter lock the reader will warn
-    // about) is checked as written.
-    real = abs;
-  }
-  return real === root || real.startsWith(root + path.sep) ? real : undefined;
+  // The shared rule (#457): real paths, with a part that does not exist yet (a
+  // charter lock the reader will warn about) resolved through its deepest
+  // existing ancestor, so a symlinked parent cannot lead it out.
+  const real = realPathOf(path.resolve(arg));
+  return leavesRoot(path.relative(root, real)) ? undefined : real;
 }
 
 /**
@@ -93,6 +93,8 @@ export function main(argv) {
         'charter-lock': { type: 'string' },
         contract: { type: 'string' },
         'repo-root': { type: 'string' },
+        // The name every other dockitty command uses for the same escape (#457).
+        root: { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
       },
     });
@@ -111,9 +113,10 @@ export function main(argv) {
   }
   let root;
   try {
-    root = realpathSync(values['repo-root'] ? path.resolve(values['repo-root']) : findRepoRoot(process.cwd()));
+    const given = values['repo-root'] ?? values.root;
+    root = realpathSync(given ? path.resolve(given) : findRepoRoot(process.cwd()));
   } catch {
-    process.stderr.write(`[dk-packs] repository root ${values['repo-root'] ?? process.cwd()} does not exist\n${USAGE}\n`);
+    process.stderr.write(`[dk-packs] repository root ${values['repo-root'] ?? values.root ?? process.cwd()} does not exist\n${USAGE}\n`);
     return 2;
   }
   /** @type {Record<string, string | undefined>} */
@@ -126,7 +129,8 @@ export function main(argv) {
     if (arg === undefined) continue;
     const resolved = insideRoot(root, arg);
     if (resolved === undefined) {
-      process.stderr.write(`[dk-packs] ${arg} is outside the repository root ${root}; pass --repo-root to widen it\n`);
+      const flag = name === 'dir' ? '<dir>' : `--${name}`;
+      process.stderr.write(`[dk-packs] ${flag} ${printable(arg)} is outside the repository root ${root}; pass --repo-root to widen it\n`);
       return 2;
     }
     paths[name] = resolved;

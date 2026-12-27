@@ -39,6 +39,7 @@
  * today. Wiring the gate's type/kind resolver onto `resolveGovernance` (parallel to
  * the already-wired statuses/required axes) is a documented fast-follow.
  */
+import { TEMP_AND_REPO_ROOT } from '../../src/tests/helpers/cli-root';
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   cpSync,
@@ -71,7 +72,8 @@ const CHARTER_ONLY = path.join(HERE, 'charter-fixtures', 'charter-only');
 
 /** Run the shipped gate over a docs root; capture combined stdout+stderr + status. */
 function runGate(root: string): { status: number; output: string } {
-  const res = spawnSync('node', [GATE, root, '--index-basename', 'README,index'], {
+  // The roots are temp copies, outside the repository the gate runs from (#457).
+  const res = spawnSync('node', [GATE, root, '--index-basename', 'README,index', ...TEMP_AND_REPO_ROOT], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,

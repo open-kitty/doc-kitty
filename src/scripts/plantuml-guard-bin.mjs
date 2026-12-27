@@ -16,6 +16,7 @@
  *
  * Exits 0 on pass, 1 on a failed check, 2 on a usage error. Node built-ins only.
  */
+import { ROOT_USAGE, confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,17 +27,30 @@ const TOOLKIT_LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 
 function usage(message) {
   console.error(`${NAME}: ${message}`);
-  console.error(`usage: dockitty-plantuml-guard [--astro-config <astro.config.mjs>]`);
+  console.error(`usage: dockitty-plantuml-guard [--astro-config <astro.config.mjs>] [--root <dir>]`);
+  console.error(`  ${ROOT_USAGE}`);
   process.exit(2);
 }
 
-const argv = process.argv.slice(2);
+// #457: `--astro-config` must resolve inside the project root.
+let argv;
+let projectRoot;
+try {
+  ({ root: projectRoot, args: argv } = takeRoot(process.argv.slice(2)));
+} catch (err) {
+  usage(err.message);
+}
 let astroConfig;
 for (let i = 0; i < argv.length; i += 1) {
   if (argv[i] !== '--astro-config') usage(`unknown argument: ${argv[i]}`);
   astroConfig = argv[i + 1];
   if (astroConfig === undefined || astroConfig === '') usage('--astro-config needs a path');
   i += 1;
+}
+try {
+  confineAll(projectRoot, [['--astro-config', astroConfig]]);
+} catch (err) {
+  usage(err.message);
 }
 if (astroConfig !== undefined && !existsSync(astroConfig)) usage(`no such config file: ${astroConfig}`);
 

@@ -54,6 +54,7 @@
  * Usage:
  *   node src/scripts/validate-catalog.mjs [--astro-config <path>] [<root> ...]
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { readdirSync, readFileSync, existsSync, realpathSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { walkMarkdownPaths } from '../lib/docs-walk.mjs';
@@ -255,7 +256,14 @@ export function validateRoot(root, problems, options = {}) {
 
 /** CLI entry point: validate each given root (default `docs` + `example/docs`). */
 export function run(argv) {
-  const args = argv.slice(2);
+  let projectRoot;
+  let args;
+  try {
+    ({ root: projectRoot, args } = takeRoot(argv.slice(2)));
+  } catch (err) {
+    console.error(`✖ ${err.message}`);
+    process.exit(2);
+  }
   let astroConfig;
   const roots = [];
   for (let i = 0; i < args.length; i++) {
@@ -268,13 +276,24 @@ export function run(argv) {
       }
       astroConfig = value;
     } else if (arg.startsWith('--')) {
-      console.error(`✖ unknown option ${arg}. Usage: validate-catalog [--astro-config <path>] [<root> ...]`);
+      console.error(`✖ unknown option ${arg}. Usage: validate-catalog [--astro-config <path>] [--root <dir>] [<root> ...]`);
       process.exit(2);
     } else {
       roots.push(arg);
     }
   }
   if (roots.length === 0) roots.push('docs', 'example/docs');
+  // #457: every path argument stays inside the project root (`--root`, default
+  // the working directory); a path outside exits 2.
+  try {
+    confineAll(projectRoot, [
+      ['<root>', roots],
+      ['--astro-config', astroConfig],
+    ]);
+  } catch (err) {
+    console.error(`✖ ${err.message}`);
+    process.exit(2);
+  }
 
   const problems = [];
   const warnings = [];

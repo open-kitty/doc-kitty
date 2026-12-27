@@ -5,6 +5,7 @@
  * node, and the self-hosted `serverUrl` guard. Astro-free: everything here is a
  * pure string / hast-node exercise (the config-side resolver reads only env).
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -320,7 +321,7 @@ describe('no-plantuml.com source guard (the build gate\'s C-001 step)', () => {
   // package's `bin` map so a broken mapping fails here too.
   const guardBin = fileURLToPath(new URL(`../${toolkitPkg.bin['dockitty-plantuml-guard']}`, import.meta.url));
   const runGuard = (args: string[], env: Record<string, string>) =>
-    spawnSync(process.execPath, [guardBin, ...args], {
+    spawnSync(process.execPath, [guardBin, ...TEMP_AND_REPO_ROOT, ...args], {
       encoding: 'utf8',
       env: { PATH: process.env.PATH ?? '', ...env },
     });

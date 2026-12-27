@@ -24,6 +24,7 @@
  *
  * Mission: sidebar-frame-header-carrier-01M4T3CB, WP05.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { clearInternalEnv } from '../lib/internal-env.mjs';
 import { diffDist, listFiles } from './helpers/diff-dist';
@@ -367,6 +368,7 @@ describe('WP05 — draft publication in the built example', () => {
             'node',
             [
               path.join(REPO_ROOT, 'src/scripts/check-redirect-coverage.mjs'),
+              ...TEMP_AND_REPO_ROOT,
               baseline,
               abs('offRedirect', ''),
               '--docs',

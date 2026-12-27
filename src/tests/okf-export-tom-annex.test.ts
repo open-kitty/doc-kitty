@@ -4,6 +4,7 @@
  * `tom-annex.json` and the root index links it with its label. A site without
  * the index gets the bundle it always got (FR-012).
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync, existsSync } from 'node:fs';
@@ -123,7 +124,7 @@ describe('the export CLI picks the index up from the build (WP04 T019)', () => {
     if (withAnnex) writeFileSync(path.join(dist, 'api', 'tom-annex.json'), ANNEX);
     cpSync(path.join(FIX, 'docs'), path.join(root, 'docs'), { recursive: true });
     const out = path.join(root, 'okf');
-    const run = spawnSync(process.execPath, [bin, '--dist', dist, '--docs', path.join(root, 'docs'), '--out', out], {
+    const run = spawnSync(process.execPath, [bin, ...TEMP_AND_REPO_ROOT, '--dist', dist, '--docs', path.join(root, 'docs'), '--out', out], {
       encoding: 'utf8',
     });
     return { run, out };

@@ -1,3 +1,4 @@
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -290,12 +291,12 @@ describe('date-named ADRs — the generated index matches the hub one to one (#2
       cpSync(ROOT, tmp, { recursive: true });
       const dir = path.join(tmp, 'adr');
       expect(check({ dir, readme: path.join(dir, 'README.md') }).clean).toBe(false);
-      execFileSync('node', [SCRIPT, '--dir', dir], { encoding: 'utf8' });
+      execFileSync('node', [SCRIPT, ...TEMP_AND_REPO_ROOT, '--dir', dir], { encoding: 'utf8' });
       const readme = readFileSync(path.join(dir, 'README.md'), 'utf8');
       expect(readme).toContain('| [2026-03-09-10](./2.x/2026-03-09-10-prompts-do-not-discover-context.md) | Prompts do not discover context | Accepted | 2026-03-09 |');
       expect(readme.indexOf('[2026-03-09-2]')).toBeLessThan(readme.indexOf('[2026-03-09-10]'));
       expect(readme).toContain('Trailing prose.');
-      execFileSync('node', [SCRIPT, '--dir', dir, '--check'], { encoding: 'utf8' }); // exits 0
+      execFileSync('node', [SCRIPT, ...TEMP_AND_REPO_ROOT, '--dir', dir, '--check'], { encoding: 'utf8' }); // exits 0
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
@@ -306,7 +307,7 @@ describe('date-named ADRs — the generated index matches the hub one to one (#2
     try {
       const dir = path.join(tmp, 'decisions');
       cpSync(ADR_DIR, dir, { recursive: true });
-      execFileSync('node', [SCRIPT, '--dir', dir, '--docs-root', ROOT], { encoding: 'utf8' });
+      execFileSync('node', [SCRIPT, ...TEMP_AND_REPO_ROOT, '--dir', dir, '--docs-root', ROOT], { encoding: 'utf8' });
       expect(readFileSync(path.join(dir, 'README.md'), 'utf8')).toContain('| [2025-11-02-1](');
     } finally {
       rmSync(tmp, { recursive: true, force: true });
@@ -365,7 +366,7 @@ describe('upper-case ADR id patterns are normalised — hub cards and index agre
     try {
       cpSync(UPPER_ROOT, tmp, { recursive: true });
       const dir = path.join(tmp, 'adr');
-      execFileSync('node', [SCRIPT, '--dir', dir], { encoding: 'utf8' });
+      execFileSync('node', [SCRIPT, ...TEMP_AND_REPO_ROOT, '--dir', dir], { encoding: 'utf8' });
       const readme = readFileSync(path.join(dir, 'README.md'), 'utf8');
       // The whole generated table, pinned: a change to the header, the divider,
       // the column order or the row shape fails here.
@@ -380,7 +381,7 @@ describe('upper-case ADR id patterns are normalised — hub cards and index agre
         ].join('\n') + '\n',
       );
       expect(readme).not.toMatch(/NOTES/i);
-      execFileSync('node', [SCRIPT, '--dir', dir, '--check'], { encoding: 'utf8' }); // exits 0
+      execFileSync('node', [SCRIPT, ...TEMP_AND_REPO_ROOT, '--dir', dir, '--check'], { encoding: 'utf8' }); // exits 0
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

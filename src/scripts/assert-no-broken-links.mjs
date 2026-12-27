@@ -79,6 +79,7 @@
  * `check-redirect-coverage.mjs`'s shape (positional `distDir`, sync fs, exit
  * non-zero with one line per failure).
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { existsSync, readFileSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -476,10 +477,26 @@ async function excludedRoutesOf(docs, astroConfig) {
 
 const USAGE =
   'Usage: assert-no-broken-links.mjs <distDir> [--base <prefix>] [--site <origin>] ' +
-  '[--no-external-images [--allow-image-host <host>]...] [--docs <dir> [--astro-config <path>]]';
+  '[--no-external-images [--allow-image-host <host>]...] [--docs <dir> [--astro-config <path>]] [--root <dir>]\n' +
+  'Every path argument must resolve inside --root (default: the working directory), or the gate exits 2.';
 
 export async function run(argv) {
-  const { distDir, base, site, noExternalImages, allowImageHosts, docs, astroConfig } = parseArgs(argv.slice(2));
+  let parsed;
+  try {
+    // #457: every path argument stays inside the project root.
+    const { root, args } = takeRoot(argv.slice(2));
+    parsed = parseArgs(args);
+    confineAll(root, [
+      ['<distDir>', parsed.distDir],
+      ['--docs', parsed.docs],
+      ['--astro-config', parsed.astroConfig],
+    ]);
+  } catch (err) {
+    console.error(`assert-no-broken-links: ${err.message}`);
+    process.exit(2);
+    return;
+  }
+  const { distDir, base, site, noExternalImages, allowImageHosts, docs, astroConfig } = parsed;
   if (!distDir) {
     console.error(USAGE);
     process.exit(2);

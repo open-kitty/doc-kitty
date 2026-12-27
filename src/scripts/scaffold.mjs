@@ -26,7 +26,12 @@
  * The index names are read from the site's astro.config.* next to the docs folder;
  * with none, they are README and a warning says so. `--astro-config <path>` names a
  * config that lives elsewhere (missing or unloadable: exit 2).
+ *
+ * `--root <dir>`: the base folder, `--astro-config` and every section folder must
+ * resolve inside this directory, or nothing is written and the command exits 2
+ * (default: the working directory; #457).
  */
+import { PathArgumentError, confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 // Single source of truth (#49 IC-02/NFR-001): import the section→type derivation
@@ -50,15 +55,29 @@ function argumentError(message) {
 // the same, and an unknown flag or an empty value exits 2 instead of being read
 // as the base folder.
 let parsed;
+let projectRoot;
 try {
-  parsed = parseStubArgs(process.argv.slice(2), { values: ['sections', 'index-basename', 'astro-config', 'preset'] });
+  const { root, args } = takeRoot(process.argv.slice(2));
+  projectRoot = root;
+  parsed = parseStubArgs(args, { values: ['sections', 'index-basename', 'astro-config', 'preset'] });
 } catch (err) {
-  if (!(err instanceof StubArgError)) throw err;
+  if (!(err instanceof StubArgError) && !(err instanceof PathArgumentError)) throw err;
   argumentError(err.message);
 }
 const { positional, flags } = parsed;
 if (positional.length > 1) argumentError(`expected one base folder, got ${positional.length}: ${positional.join(' ')}`);
 const base = positional[0] ?? 'docs';
+// #457: every path stays inside the project root; refuse before writing anything.
+try {
+  confineAll(projectRoot, [
+    ['[base]', base],
+    ['--astro-config', typeof flags['astro-config'] === 'string' ? flags['astro-config'] : undefined],
+    ['--sections', typeof flags.sections === 'string' ? flags.sections.split(',').map((x) => join(base, x.trim())) : undefined],
+  ]);
+} catch (err) {
+  if (!(err instanceof PathArgumentError)) throw err;
+  argumentError(err.message);
+}
 
 // `--preset <id>` (#402). Only `operating-model` exists.
 const PRESETS = ['operating-model'];

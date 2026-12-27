@@ -19,13 +19,22 @@
  * Without `--out` it is printed. The baseline itself is never generated: it is
  * what the old site published, captured before the move.
  */
+import { confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { mechanicalHtmlMap } from '../lib/legacy-html-redirects.mjs';
 
 export function run(argv) {
-  const args = argv.slice(2);
+  let root;
+  let args;
+  try {
+    ({ root, args } = takeRoot(argv.slice(2)));
+  } catch (err) {
+    console.error(`generate-legacy-redirects: ${err.message}`);
+    process.exit(2);
+    return;
+  }
   const flags = {};
   const positional = [];
   for (let i = 0; i < args.length; i += 1) {
@@ -35,7 +44,20 @@ export function run(argv) {
     } else positional.push(args[i]);
   }
   if (positional.length !== 1) {
-    console.error('Usage: generate-legacy-redirects.mjs <baseline-file> [--overrides <map.json>] [--out <map.json>]');
+    console.error('Usage: generate-legacy-redirects.mjs <baseline-file> [--overrides <map.json>] [--out <map.json>] [--root <dir>]');
+    process.exit(2);
+    return;
+  }
+  // #457: every path argument stays inside the project root (`--root`, default
+  // the working directory); a path outside exits 2.
+  try {
+    confineAll(root, [
+      ['<baseline-file>', positional[0]],
+      ['--overrides', flags.overrides],
+      ['--out', flags.out],
+    ]);
+  } catch (err) {
+    console.error(`generate-legacy-redirects: ${err.message}`);
     process.exit(2);
     return;
   }

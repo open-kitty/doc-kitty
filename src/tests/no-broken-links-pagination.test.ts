@@ -3,6 +3,7 @@
  * WP06, T027; FR-015, SC-004): a pagination link to a built listing page passes,
  * and the same link with the listing page missing fails the gate.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -38,7 +39,7 @@ function dist(withPage2: boolean): string {
   return root;
 }
 
-const gate = (root: string) => spawnSync(process.execPath, [GATE, root, '--base', '/site'], { encoding: 'utf8' });
+const gate = (root: string) => spawnSync(process.execPath, [GATE, ...TEMP_AND_REPO_ROOT, root, '--base', '/site'], { encoding: 'utf8' });
 
 describe('the link gate on pagination links (T027)', () => {
   it('passes when every listing page the pagination links to is built', () => {

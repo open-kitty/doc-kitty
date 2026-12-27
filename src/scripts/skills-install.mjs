@@ -10,6 +10,7 @@
  * Node built-ins only; reads nothing from the environment but the working
  * directory and the arguments.
  */
+import { leavesRoot, takeRoot } from '../lib/cli-paths.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -36,9 +37,13 @@ ${USAGE}
 Root:
   --harness claude   .claude/skills/ under the working directory (the project root)
   --harness agents   .agents/skills/ under the working directory
-  --target <dir>     any directory, relative to the working directory
+  --target <dir>     any directory, relative to the working directory. This is an
+                     explicit choice, so it is the one path that is not confined
+                     to the project root (for example a user-level skill folder).
+  --root <dir>       the project root a --harness root must stay inside
+                     (default: the working directory)
   The root must not be a symlink. A --harness root must also resolve, through
-  any symlinked parent, to a path inside the working directory.
+  any symlinked parent, to a path inside the project root.
 
 Ownership:
   Each installed skill directory carries ${MARKER}
@@ -70,6 +75,15 @@ or any skill not current (stale, drifted, missing or foreign) or any copy
 orphaned; 2 usage error.`;
 
 const cwd = process.cwd();
+// #457: `--root` (default: the working directory) is taken out before parsing.
+let projectRoot;
+let cliArgs;
+try {
+  ({ root: projectRoot, args: cliArgs } = takeRoot(process.argv.slice(2)));
+} catch (err) {
+  console.error(`dockitty-skills: ${err.message}`);
+  process.exit(2);
+}
 const show = (p) => path.relative(cwd, p) || '.';
 
 function usageError(message) {
@@ -147,10 +161,13 @@ function resolveRoot(opts) {
   if (stat && !stat.isDirectory()) refuse([`${show(root)} exists and is not a directory`]);
   if (opts.harness !== undefined) {
     const real = realpathAllowingMissing(root);
-    const base = realpathSync(cwd);
+    // #457: the shared rule's root (the working directory, or --root).
+    const base = projectRoot;
     const rel = path.relative(base, real);
-    if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) {
-      refuse([`--harness ${opts.harness}: ${show(root)} resolves to ${real}, outside the working directory`]);
+    if (rel === '' || leavesRoot(rel)) {
+      refuse([
+        `--harness ${opts.harness}: ${show(root)} resolves to ${real}, outside the ${base === realpathSync(cwd) ? 'working directory' : `project root ${base}`}`,
+      ]);
     }
   }
   return root;
@@ -332,5 +349,5 @@ function list(opts) {
   for (const o of orphans) console.log(`  ${orphanLine(o)}`);
 }
 
-const opts = parseArgs(process.argv.slice(2));
+const opts = parseArgs(cliArgs);
 ({ install, check, remove, list })[opts.command](opts);

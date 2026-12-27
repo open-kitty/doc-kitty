@@ -7,6 +7,7 @@
  * overwrite an existing file (FR-009), and a run without --template or --preset
  * must produce exactly what it produced before this mission (FR-014).
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ const newDoc = fileURLToPath(new URL('../scripts/new-doc.mjs', import.meta.url))
 const scaffold = fileURLToPath(new URL('../scripts/scaffold.mjs', import.meta.url));
 const gate = fileURLToPath(new URL('../scripts/validate-frontmatter.mjs', import.meta.url));
 
-const run = (script: string, args: string[]) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+const run = (script: string, args: string[]) => spawnSync(process.execPath, [script, ...TEMP_AND_REPO_ROOT, ...args], { encoding: 'utf8' });
 
 /** Every file under `dir`, as sorted paths relative to `base`. */
 function files(dir: string, base = dir): string[] {
@@ -307,7 +308,7 @@ describe('review folds (WP04 cycle 1)', () => {
 describe('flag values are checked before writing (R24 squad)', () => {
   for (const flag of ['--base', '--type', '--title'] as const) {
     it(`new-doc --template with a bare ${flag} exits 2 with a message, not a stack trace`, () => {
-      const res = spawnSync(process.execPath, [newDoc, '--template', 'people', flag], { encoding: 'utf8', cwd: root });
+      const res = spawnSync(process.execPath, [newDoc, ...TEMP_AND_REPO_ROOT, '--template', 'people', flag], { encoding: 'utf8', cwd: root });
       expect(res.status).toBe(2);
       expect(res.stderr).toMatch(new RegExp(`✖ ${flag} needs a value`));
       expect(res.stderr).not.toMatch(/TypeError|at /);

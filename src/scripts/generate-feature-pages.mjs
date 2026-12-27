@@ -11,6 +11,8 @@
  *     [--default-glossary-context <dir>=<context> ...] [--check] [--allow-empty]
  *
  *   --root               Site directory every other path is relative to (default: cwd).
+ *                        Every path argument must also resolve inside it, compared as
+ *                        real paths, or the command exits 2 (#457).
  *   --sources            Comma-separated `.feature` source directories (required).
  *   --docs               The site's docs directory (default: `docs`).
  *   --section            Section folder the pages land under (default: `behaviour`).
@@ -58,6 +60,7 @@
  * a single owner). Exit codes: 0 in sync, 1 drift or any `[dk-gherkin]` error
  * (missing source dir, parse error, output collision, authored intrusion).
  */
+import { confineAll, realPathOf } from '../lib/cli-paths.mjs';
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -207,6 +210,14 @@ export function parseArgs(argv) {
   validateIndexBasenames(flagIndexBasename, '--index-basename');
 
   const root = path.resolve(raw.root);
+  // #457: `--root` is this command's project root. Every path argument must stay
+  // inside it (`--docs`, `--sources` and `--source-root` are relative to it,
+  // `--astro-config` to the working directory).
+  // A root that does not exist yet is checked as written: loading the sources
+  // reports it, as before.
+  const realRoot = realPathOf(root);
+  confineAll(realRoot, [['--docs', raw.docs], ['--sources', sourceList], ['--source-root', raw.sourceRoot]], root);
+  confineAll(realRoot, [['--astro-config', raw.astroConfig]]);
   const docsRoot = path.resolve(root, raw.docs);
   // The site config (`<root>/astro.config.*`) is the source of the index names
   // (FR-007); the flag must agree with it (FR-008), and is the value for a site

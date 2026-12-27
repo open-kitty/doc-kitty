@@ -9,6 +9,7 @@
  *    gate warns, naming the key and the quoted form.
  *  - An over-long `description` says its length and the limit, in both.
  */
+import { TEMP_AND_REPO_ROOT } from './helpers/cli-root';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -81,7 +82,7 @@ describe('the gate', () => {
     docs = path.join(mkdtempSync(path.join(tmpdir(), 'dk-hints-')), 'docs');
     mkdirSync(docs);
   });
-  const run = () => spawnSync(process.execPath, [gate, docs], { encoding: 'utf8' });
+  const run = () => spawnSync(process.execPath, [gate, ...TEMP_AND_REPO_ROOT, docs], { encoding: 'utf8' });
 
   it('prints the quoting hint under the parse error', () => {
     writeFileSync(path.join(docs, 'README.md'), COLON);
