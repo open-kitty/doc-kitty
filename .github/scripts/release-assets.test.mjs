@@ -72,7 +72,9 @@ test('release.yml attaches the verified tarballs and SHA256SUMS to the Release, 
   assert.match(job, /name: npm-tarball/, 'the same verified artifact the publish job used');
   assert.match(job, /release-assets\.mjs --version "\$VERSION" --dir release\n/, 'the real run, not a dry run');
   assert.match(job, /gh release create "\$TAG" "\$\{assets\[@\]\}"/, 'a new release carries the assets');
-  assert.match(job, /gh release upload "\$TAG" "\$\{assets\[@\]\}"/, 'a release made by hand gets them too');
+  assert.match(job, /\$\{#assets\[@\]\}" -ne 3/, 'an empty or short asset list fails before anything is created');
+  assert.match(job, /draft" = "true"[\s\S]*gh release upload "\$TAG" "\$\{assets\[@\]\}"[\s\S]*gh release edit "\$TAG" --draft=false/, 'a draft left by a stopped run is finished');
+  assert.match(job, /immutable, so its assets cannot be added[\s\S]*exit 1/, 'a published release without assets fails loudly');
   const verify = yml.slice(yml.indexOf('\n  verify:'), yml.indexOf('\n  publish:'));
   const plan = verify.slice(verify.indexOf('Release assets plan'), verify.indexOf('Upload the verified tarballs'));
   assert.match(plan, /release-assets\.mjs --version "\$VERSION" --dir "\$RUNNER_TEMP\/release" --dry-run/);

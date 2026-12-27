@@ -66,10 +66,16 @@ it.** Both are fed from one place: the `verify` job packs and tests the two
 tarballs once and uploads them as the `npm-tarball` artifact. `publish` sends
 exactly those files to GitHub Packages, and `github-release`, which runs only
 after `publish` succeeded, attaches the same files to the release. A version
-is therefore on both routes or on neither, with identical bytes.
+goes on both routes with identical bytes, or the run is red. If
+`github-release` fails after `publish`, the version is on GitHub Packages only
+until a release with its assets is created ([step 8](#cutting-a-release)).
 `.github/scripts/release-assets.mjs` checks that the artifact holds exactly the
 two expected tarballs, writes `SHA256SUMS` and lists the files to attach.
-Releases up to v0.9.1 were cut before this and carry no assets.
+**Releases are immutable here** (an owner-enforced repository setting): once a
+release is published, no asset can be added, replaced or removed.
+`gh release create <tag> <files>` uploads to a draft and publishes it only
+after every upload succeeded, so the job never publishes a release without its
+assets. Releases up to v0.9.1 were cut before this and never will carry assets.
 
 ## One-time setup
 
@@ -172,7 +178,10 @@ here, and drop the hedge from the README and the consumer setup guide.
    The version also appears in places that CI checks against it. Update the
    `pnpm add @open-kitty/doc-toolkit@<version>` lines and the
    `@open-kitty/doc-kitty-mcp@<version>` install line in
-   `docs/guides/consumer-setup.md` (the only install guide), and the
+   `docs/guides/consumer-setup.md` (the only install guide), the release asset
+   URLs (`…/releases/download/v<version>/open-kitty-<package>-<version>.tgz`,
+   two versions each) in that guide, `README.md` and
+   `docs/guides/mcp-server-quickstart.md`, and the
    version in the shipped skills, `src/skills/*/SKILL.md`, in two places: each
    tag-pinned link (`https://github.com/open-kitty/doc-kitty/blob/v<version>/…`)
    names the new tag, and each provenance line reads "Doc Kitty skill, shipped
@@ -238,14 +247,24 @@ here, and drop the hedge from the README and the consumer setup guide.
    <version>" --notes-file release-notes.md --latest=<the printed value>`,
    adding `--prerelease` for a version with a `-`. Do not leave `--latest`
    out: GitHub would otherwise mark an older backfilled version latest. A
-   re-run of the job after that finds the release, attaches the assets to it
-   and stops green. Check that the release lists the two `.tgz` files and
-   `SHA256SUMS`, and that a token-free
-   `npm install <asset URL>` works. If the assets are missing, download the
-   run's `npm-tarball` artifact, run
+   re-run of the job after that finds the release and stops green, or fails if
+   the release has no assets. Check that the release lists the two `.tgz`
+   files and `SHA256SUMS`, and that a token-free `npm install <asset URL>`
+   works.
+
+   **Creating it by hand, attach the assets in the same command:** releases are
+   immutable, so a release published without them can never get them. Download
+   the run's `npm-tarball` artifact into a folder (it is kept 7 days; after
+   that, `npm pack @open-kitty/doc-toolkit@<version>` and
+   `npm pack @open-kitty/doc-kitty-mcp@<version>` fetch the same bytes from
+   GitHub Packages with a `read:packages` token). Run
    `node .github/scripts/release-assets.mjs --version <version> --dir <folder>`
-   to write `SHA256SUMS`, and attach the three files with
-   `gh release upload v<version> <files> --clobber`.
+   to check the set and write `SHA256SUMS`, and pass the three files to
+   `gh release create v<version> <folder>/open-kitty-doc-toolkit-<version>.tgz
+   <folder>/open-kitty-doc-kitty-mcp-<version>.tgz <folder>/SHA256SUMS
+   --verify-tag …` with the flags above. A release already published without
+   assets cannot be repaired: the version stays on GitHub Packages only, and
+   the next patch release carries assets again.
 9. **Check the visibility.** Read the `visibility` job of the release run. If it
    read the value, it passed. If it warned that the visibility was not verified,
    do the [manual check](#how-it-is-checked) and record the date. This applies to

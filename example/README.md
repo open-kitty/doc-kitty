@@ -21,9 +21,10 @@ pnpm --filter example dev
 ### As a standalone docs repo
 
 1. Copy the contents of this `example/` directory to your new repo's root.
-2. Install the toolkit from GitHub Packages, with its peers, as
+2. Install the toolkit with its peers, as
    [Consumer setup](https://open-kitty.github.io/doc-kitty/guides/consumer-setup/)
-   describes (the registry needs a token with `read:packages`).
+   describes: from the GitHub Release with no token, or from GitHub Packages
+   with a token that has `read:packages`.
 3. Edit `astro.config.mjs`: set the `OWNER` / `REPO` constants at the top (they
    drive `site`, `base` and the GitHub links) plus `title`, and set `SUBPATH` to
    `''`: it puts this repository's copy under `/example/` and your site needs

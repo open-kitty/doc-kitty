@@ -41,7 +41,7 @@ reuse contract (SC-005) and is machine-checked by
 
 ## Quick install
 
-If you just want the commands, this is the whole of
+If you just want the commands, this covers
 [step 1](#1-authenticate-to-github-packages) and
 [step 2](#2-install-the-toolkit-and-its-peers) in one place. Install the
 toolkit from its **GitHub Release**: no account, token or `.npmrc` needed.
@@ -52,8 +52,8 @@ pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-k
 
 Each release attaches the toolkit and MCP server tarballs and a `SHA256SUMS`
 file to its [GitHub Release](https://github.com/open-kitty/doc-kitty/releases),
-starting with the first release after 0.9.1; v0.9.1 and earlier have none, so
-until that release is out use GitHub Packages below. The tarballs are the same
+from the first release after 0.9.1 on. Releases are immutable, so v0.9.1 and
+earlier never will have assets: install those from GitHub Packages below. The tarballs are the same
 bytes the release publishes to GitHub Packages. To check one before you
 install it, download it with `SHA256SUMS` and run `sha256sum -c --ignore-missing SHA256SUMS`.
 

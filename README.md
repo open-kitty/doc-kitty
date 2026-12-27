@@ -57,8 +57,8 @@ pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-k
 
 Each release attaches the toolkit and MCP server tarballs, with a `SHA256SUMS`
 file, to its [GitHub Release](https://github.com/open-kitty/doc-kitty/releases),
-starting with the first release after 0.9.1. Until that release is out, use
-GitHub Packages below.
+from the first release after 0.9.1 on. Releases are immutable, so v0.9.1 and
+earlier never will have assets: install those from GitHub Packages below.
 
 ### Or from GitHub Packages, with a token
 
