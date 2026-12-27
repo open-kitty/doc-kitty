@@ -22,7 +22,8 @@
  * read beside the graph) must resolve inside `--root`, default the working
  * directory, compared as real paths; otherwise the command exits 2 (#457).
  * `--out` is emptied before the bundle is written, so this keeps a mistyped
- * path from emptying a directory outside the project.
+ * path from emptying a directory outside the project. An `--out` inside the
+ * project is still emptied, as before: point it at a folder of its own.
  *
  * Exit codes: 0 ok (advisory link warnings go to stderr), 1 conformance violation,
  * 2 usage or missing input.

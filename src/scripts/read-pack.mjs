@@ -113,10 +113,16 @@ export function main(argv) {
   }
   let root;
   try {
+    if (values['repo-root'] !== undefined && values.root !== undefined) throw new Error('both');
     const given = values['repo-root'] ?? values.root;
-    root = realpathSync(given ? path.resolve(given) : findRepoRoot(process.cwd()));
-  } catch {
-    process.stderr.write(`[dk-packs] repository root ${values['repo-root'] ?? values.root ?? process.cwd()} does not exist\n${USAGE}\n`);
+    if (given === '') throw new Error('empty');
+    root = realpathSync(given !== undefined ? path.resolve(given) : findRepoRoot(process.cwd()));
+  } catch (err) {
+    if (/** @type {Error} */ (err).message === 'both') {
+      process.stderr.write(`[dk-packs] give --repo-root or --root, not both\n${USAGE}\n`);
+      return 2;
+    }
+    process.stderr.write(`[dk-packs] repository root ${printable(values['repo-root'] ?? values.root ?? process.cwd())} does not exist\n${USAGE}\n`);
     return 2;
   }
   /** @type {Record<string, string | undefined>} */

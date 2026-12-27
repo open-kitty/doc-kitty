@@ -31,7 +31,7 @@
  * resolve inside this directory, or nothing is written and the command exits 2
  * (default: the working directory; #457).
  */
-import { PathArgumentError, confineAll, takeRoot } from '../lib/cli-paths.mjs';
+import { PathArgumentError, confine, confineAll, takeRoot } from '../lib/cli-paths.mjs';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 // Single source of truth (#49 IC-02/NFR-001): import the section→type derivation
@@ -72,8 +72,11 @@ try {
   confineAll(projectRoot, [
     ['[base]', base],
     ['--astro-config', typeof flags['astro-config'] === 'string' ? flags['astro-config'] : undefined],
-    ['--sections', typeof flags.sections === 'string' ? flags.sections.split(',').map((x) => join(base, x.trim())) : undefined],
   ]);
+  // Each section as the user typed it, so the message names it.
+  for (const section of typeof flags.sections === 'string' ? flags.sections.split(',').map((x) => x.trim()) : []) {
+    confine(projectRoot, `--sections ${section}:`, join(base, section));
+  }
 } catch (err) {
   if (!(err instanceof PathArgumentError)) throw err;
   argumentError(err.message);
@@ -202,6 +205,15 @@ const skipped = [];
 
 function write(relPath, content) {
   const full = join(base, relPath);
+  // #457: every file is confined as well, so a section folder that is a symlink
+  // out of the project is refused (exit 2), with the default sections and --preset
+  // too. The files written before it stay; they are inside the project.
+  try {
+    confine(projectRoot, '[base]', full);
+  } catch (err) {
+    if (!(err instanceof PathArgumentError)) throw err;
+    argumentError(`${err.message}${written.length ? ` Stopped after ${written.length} file(s) inside the project.` : ''}`);
+  }
   if (existsSync(full)) { skipped.push(relPath); return; }
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, content, 'utf8');

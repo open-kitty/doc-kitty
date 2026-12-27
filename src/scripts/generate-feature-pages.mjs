@@ -216,8 +216,15 @@ export function parseArgs(argv) {
   // A root that does not exist yet is checked as written: loading the sources
   // reports it, as before.
   const realRoot = realPathOf(root);
-  confineAll(realRoot, [['--docs', raw.docs], ['--sources', sourceList], ['--source-root', raw.sourceRoot]], root);
-  confineAll(realRoot, [['--astro-config', raw.astroConfig]]);
+  try {
+    confineAll(realRoot, [['--docs', raw.docs], ['--sources', sourceList], ['--source-root', raw.sourceRoot]], root);
+    confineAll(realRoot, [['--astro-config', raw.astroConfig]]);
+  } catch (err) {
+    // Here --root also sets what --docs, --sources and --source-root are relative to.
+    throw Object.assign(err, {
+      message: `${err.message} Here --root also sets what --docs, --sources and --source-root are relative to: give them relative to the new root.`,
+    });
+  }
   const docsRoot = path.resolve(root, raw.docs);
   // The site config (`<root>/astro.config.*`) is the source of the index names
   // (FR-007); the flag must agree with it (FR-008), and is the value for a site

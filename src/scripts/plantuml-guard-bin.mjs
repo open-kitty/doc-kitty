@@ -16,7 +16,7 @@
  *
  * Exits 0 on pass, 1 on a failed check, 2 on a usage error. Node built-ins only.
  */
-import { ROOT_USAGE, confineAll, takeRoot } from '../lib/cli-paths.mjs';
+import { ROOT_USAGE, confineAll, printable, takeRoot } from '../lib/cli-paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,7 +52,7 @@ try {
 } catch (err) {
   usage(err.message);
 }
-if (astroConfig !== undefined && !existsSync(astroConfig)) usage(`no such config file: ${astroConfig}`);
+if (astroConfig !== undefined && !existsSync(astroConfig)) usage(`no such config file: ${printable(astroConfig)}`);
 
 const failures = [];
 const sources = checkPlantumlSources(TOOLKIT_LIB);

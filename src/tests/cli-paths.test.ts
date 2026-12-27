@@ -26,9 +26,10 @@ describe('takeRoot', () => {
     expect(takeRoot(['a', '--x', 'b'], path.join(base, 'alias'))).toEqual({ root: project, args: ['a', '--x', 'b'] });
   });
 
-  it('takes --root <dir> and --root=<dir> from anywhere; the last one wins', () => {
+  it('takes --root <dir> and --root=<dir> from anywhere, once', () => {
     expect(takeRoot(['a', '--root', 'docs', 'b'], project)).toEqual({ root: path.join(project, 'docs'), args: ['a', 'b'] });
-    expect(takeRoot(['--root=docs', '--root', '..'], project).root).toBe(base);
+    expect(takeRoot(['--root=..'], project).root).toBe(base);
+    expect(() => takeRoot(['--root=docs', '--root', '..'], project)).toThrow('give --root once');
   });
 
   it('refuses a missing value and a --root that is not a directory', () => {

@@ -10,7 +10,7 @@
  * Same `ok`/`FAIL` reporting as `assert-build-artifacts`; exit 1 on the first failure,
  * 2 on a usage error.
  */
-import { confine, takeRoot } from '../lib/cli-paths.mjs';
+import { confine, printable, takeRoot } from '../lib/cli-paths.mjs';
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -135,7 +135,7 @@ if (isMain()) {
     process.exit(2);
   }
   if (!existsSync(dist) || !statSync(dist).isDirectory()) {
-    process.stderr.write(`assert:pdf: ${arg} is not a directory\n${usage}`);
+    process.stderr.write(`assert:pdf: ${printable(arg)} is not a directory\n${usage}`);
     process.exit(2);
   }
   const failures = checkPdfs(dist, (m) => process.stdout.write(`assert:pdf: ok — ${m}\n`));

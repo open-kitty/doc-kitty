@@ -101,7 +101,7 @@ export function resolveRoot(value, cwd = process.cwd()) {
 
 /**
  * Take `--root <dir>` (or `--root=<dir>`) out of a command's arguments, so the
- * command's own parser never sees it. The last one given wins.
+ * command's own parser never sees it. Giving it twice is an error.
  *
  * @param {readonly string[]} args the arguments, without `node` and the script
  * @param {string} [cwd]
@@ -112,16 +112,22 @@ export function takeRoot(args, cwd = process.cwd()) {
   const rest = [];
   /** @type {string | undefined} */
   let value;
+  const set = (/** @type {string} */ v) => {
+    // A second --root is refused rather than silently winning: which one was meant?
+    if (value !== undefined) throw new PathArgumentError('give --root once');
+    value = v;
+  };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--root') {
       const next = args[i + 1];
       if (next === undefined || next.startsWith('--')) throw new PathArgumentError('--root needs a value: --root <dir>');
-      value = next;
+      set(next);
       i++;
     } else if (arg.startsWith('--root=')) {
-      value = arg.slice('--root='.length);
-      if (value === '') throw new PathArgumentError('--root needs a value: --root <dir>');
+      const v = arg.slice('--root='.length);
+      if (v === '') throw new PathArgumentError('--root needs a value: --root <dir>');
+      set(v);
     } else {
       rest.push(arg);
     }
