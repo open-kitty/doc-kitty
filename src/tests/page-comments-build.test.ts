@@ -118,10 +118,15 @@ describe('page comments: on from the site config alone', () => {
         files: FILES,
       });
       expect(block(read(dist, 'guides/getting-started/index.html'))).toBeUndefined();
-      const reference = block(read(dist, 'reference/moved/index.html'));
+      const reference = block(read(dist, 'reference/moved/index.html')) ?? '';
       expect(reference).toContain('Discussion');
+      // The site's disclosure text comes first; it adds to the third-party facts and cannot drop them.
       expect(reference).toContain('Hosted by giscus.app and GitHub.');
-      expect(reference).not.toContain('Comments are public.');
+      expect(reference.indexOf('Hosted by giscus.app and GitHub.')).toBeLessThan(reference.indexOf('Comments are public.'));
+      expect(reference).toContain('giscus.app and GitHub, which receive');
+      expect(reference).toContain('href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md"');
+      expect(reference).toContain('href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"');
+      expect(reference).toContain('Nothing is loaded until you choose to.');
     },
     BUILD_TIMEOUT,
   );

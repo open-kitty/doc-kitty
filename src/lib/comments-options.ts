@@ -54,7 +54,10 @@ export interface GiscusInput {
 /** The reader-facing text of the block. Every key is optional. */
 export interface CommentsLabels {
   heading?: string;
-  /** Replaces the whole disclosure paragraph. */
+  /**
+   * The site's own note, shown before the disclosure: a translation of it, a
+   * moderation rule. It adds to the third-party facts and never replaces them.
+   */
   disclosure?: string;
   load?: string;
   fallback?: string;

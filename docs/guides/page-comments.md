@@ -88,7 +88,7 @@ toolkit has to change.
 | `giscus.theme` | `{ light: 'light', dark: 'dark' }` | The widget theme in the site's light and dark modes. See [Themes](#themes). |
 | `load` | `click` | When the widget loads: `click` waits for the reader, `visible` loads it when the block scrolls into view. |
 | `sections` | every section | Registry section ids that get comments, such as `['plans', 'adr']`. |
-| `labels` | English text | `heading`, `disclosure`, `load` and `fallback`: the block's own text, for another language or tone. `disclosure` replaces the whole paragraph. |
+| `labels` | English text | `heading`, `load` and `fallback` replace the block's own text, for another language or tone. `disclosure` is a note shown before the disclosure, such as a translation of it or a site rule; it never replaces it. |
 
 A bad value fails the build with a `[dk-config]` error that names the key.
 
@@ -97,12 +97,18 @@ A bad value fails the build with a `[dk-config]` error that names the key.
 Before anything leaves your site, the block shows:
 
 - a **Comments** heading;
+- your `labels.disclosure` note, when you set one;
 - a disclosure: comments are public and stored in the Discussions of your
   repository, posting needs a GitHub account, and loading them connects the
   browser to giscus.app and GitHub, which receive the reader's IP address and
   browser details, with links to both privacy policies;
 - a **Load comments** button;
 - a **Discuss on GitHub** link straight to the thread on GitHub.
+
+The disclosure's facts are fixed: who the third parties are, what they
+receive, the two privacy links and when the widget loads. A site cannot drop
+them by setting a label. On a site in another language, put a translation in
+`labels.disclosure`; the fixed English facts follow it.
 
 giscus.app is first contacted when the reader presses the button. With
 `load: 'visible'` it is contacted when the block scrolls into view; the

@@ -62,6 +62,10 @@ The constraints:
    the reader presses the button, or with `load: 'visible'`, which the site
    chooses and the disclosure states, when the block scrolls into view. The
    return from a giscus sign-in (`?giscus=`) loads it too: the reader started it.
+   The disclosure's facts are fixed: the provider, the data it receives, both
+   privacy links and when it loads. A site's `labels.disclosure` is a note shown
+   before them, for a translation or a site rule; it adds to the facts and
+   cannot remove them.
 4. **Never on a page that is not public.** The block resolves to nothing on a
    draft (the shared `isDraftEntry` predicate), on the 404 page, on a print
    document, on a generated page (an ownership `generated` stamp, the guard
