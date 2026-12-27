@@ -100,13 +100,20 @@ The constraints:
 - GitHub only. Sites on other hosts need slice 3 (an issue link) or a later
   provider.
 - giscus's `client.js` runs in the page once loaded, with the page's
-  privileges. A site with a Content Security Policy must allow giscus.app.
+  privileges. A site with a Content Security Policy must allow giscus.app in
+  `script-src`, `frame-src` and `style-src` (the script adds giscus's
+  `default.css` to the page).
 - A moved page needs an author to pin its thread; nothing does it for them yet.
 
 ### Risks
 
 - giscus is a third-party service with no service level. When it is down the
   **Discuss on GitHub** link still works.
+- The hosted `client.js` is unversioned and loaded without Subresource
+  Integrity: giscus publishes no pinned build or hash. It can change under the
+  site at any time, and the changed script runs with the page's privileges.
+  The disclosure, the reader's click and the off-by-default option limit who
+  runs it; they do not limit what it does.
 - giscus's attributes and messages could change. The loader uses only the ones
   giscus documents, and the browser suite checks them against a stand-in.
 

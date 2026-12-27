@@ -267,8 +267,17 @@ default theme and any brand theme. A theme restyles it through the
 ## Content Security Policy
 
 A site with a Content Security Policy must allow `https://giscus.app` in
-`script-src` and `frame-src`. giscus's `client.js` runs in the page, and the
-comments run in its iframe.
+three directives:
+
+- `script-src`: giscus's `client.js` runs in the page;
+- `frame-src`: the comments run in its iframe;
+- `style-src`: `client.js` adds a stylesheet link to the page's head,
+  `https://giscus.app/default.css`, which sizes the iframe.
+
+The hosted `client.js` is not versioned and DocKitty loads it without
+Subresource Integrity, because giscus publishes no pinned build or hash. giscus
+can change it at any time, and the changed script runs in your pages with
+their privileges. A site that cannot accept that should leave comments off.
 
 ## How it is checked
 
