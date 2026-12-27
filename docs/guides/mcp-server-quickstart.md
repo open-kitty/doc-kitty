@@ -110,8 +110,10 @@ with a toolkit before 0.9.0 still say "not published yet"; rebuilding with
   `search_pages` (registry order, capped at 25, published fields only),
   `list_scenarios`.
 - Each page's standing: `list_pages`, `search_pages` and `get_page` carry its
-  `doc_status` (for example `draft`, `active` or `superseded`) and its `kind`,
-  so your agent can tell a draft from an approved page.
+  `doc_status` (for example `active` or `superseded`) and its `kind`, so your
+  agent can tell an active page from a superseded one. Drafts are never served
+  to MCP clients: the agent surfaces drop them, whatever the build's draft
+  setting (the policy is open as #476).
 - Resources at `docs://<site>/pages/<id>` when the corpus is at or below the
   listing threshold (default 1000 pages; `--resource-threshold <n>` changes
   it); above the threshold the tools carry each page's `uri` so read-by-URI
