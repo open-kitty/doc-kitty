@@ -10,6 +10,10 @@
  *      output equals the output of the same fixture built from the merge-base
  *      tarball. A URL list is not enough: every output file is compared by bytes.
  *      Positive control: the compare is made to FAIL on a mutated copy of the output.
+ *      One self-expiring exception: fixtures/intentional-output-change.json names one
+ *      merge-base and branch, and the exact CSS literals that PR changes on purpose.
+ *      The base build is rewritten with exactly those literals and must then equal the
+ *      head build byte for byte (see rewriteBaseForAllowance).
  *   B. With the renderer: `starlight-openapi@0.27.0` and `@astrojs/markdown-satteri@0.4.4`
  *      are added to a copy and one spec is configured; the build publishes the
  *      reference pages, the raw document and its `.sha256` sidecar.
@@ -24,8 +28,10 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import {
+  cpSync,
   existsSync,
   mkdirSync,
+  renameSync,
   readFileSync,
   readdirSync,
   realpathSync,
@@ -67,7 +73,7 @@ const VERSION = JSON.parse(readFileSync(path.join(SRC_DIR, 'package.json'), 'utf
  * Nothing else: the OpenAPI chrome styles live in their own sheet that is added only
  * when the option is set, so even the CSS bundles (and their content hashes) are equal.
  * Do not add a PR's intentional default-output change here: this list applies to every
- * future PR.
+ * future PR. That is what the allowance below is for.
  */
 const RFC822 = /\w{3}, \d{2} \w{3} \d{4} \d{2}:\d{2}:\d{2} GMT/g;
 const ISO8601 = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g;
@@ -119,6 +125,91 @@ function normalize(bytes: Buffer, versions: string[], relpath: string): string {
 /** Differences between two build outputs once the listed differences are removed. */
 function diffDist(a: string, b: string, versions: string[] = []): string[] {
   return diffBuilds(a, b, (bytes, relpath) => normalize(bytes, versions, relpath));
+}
+
+/**
+ * The self-expiring allowance for a PR that changes the default output on purpose
+ * (PR #294 used the same file, in a looser form; 68be34d8 retired it). It applies
+ * only while the computed merge-base IS `baseSha` and the branch under test IS
+ * `headRef`:
+ *  - once the PR merges, the merge-base moves, the sha stops matching and the strict
+ *    comparison resumes with no edit (delete the file then);
+ *  - a branch stacked on the PR, or a local `main` still at `baseSha`, gets the
+ *    strict comparison;
+ *  - if main moves first, arm A goes RED on its next run, on purpose: someone checks
+ *    what the new main changed and consciously refreshes `baseSha`. CI checks out a
+ *    merge of the PR into main, so there the merge-base is main's tip.
+ * It does not loosen the comparison by class. It lists literal CSS substitutions,
+ * and the base build is rewritten with exactly those: each `from` must stand in the
+ * base CSS as often as listed, and each rewritten sheet must equal a head sheet byte
+ * for byte, whose content-hashed name then replaces the base name everywhere. The
+ * byte comparison then runs as usual, so any other output change still fails.
+ */
+const ALLOWANCE_FILE = path.join(REPO_ROOT, 'tests', 'consumption', 'fixtures', 'intentional-output-change.json');
+
+interface OutputChangeAllowance {
+  baseSha: string;
+  headRef: string;
+  reason: string;
+  /** `count`: how often `from` stands in the base CSS, all of it rewritten (default 1). */
+  cssLiterals: Array<{ from: string; to: string; count?: number }>;
+}
+
+function readOutputChangeAllowance(): OutputChangeAllowance | null {
+  return existsSync(ALLOWANCE_FILE) ? JSON.parse(readFileSync(ALLOWANCE_FILE, 'utf8')) : null;
+}
+
+/** The PR's head branch in CI (`GITHUB_HEAD_REF`), else the checked-out branch. */
+function branchUnderTest(): string | null {
+  return process.env.GITHUB_HEAD_REF || gitOk(['rev-parse', '--abbrev-ref', 'HEAD']);
+}
+
+/**
+ * A copy of `baseDist` with the allowance's CSS literals applied, each rewritten sheet
+ * renamed to the head sheet it now equals, and every reference to the old name
+ * rewritten. Throws when a literal does not stand in the base CSS as often as listed or a rewritten
+ * sheet matches no head sheet: then the allowance does not describe the change.
+ */
+function rewriteBaseForAllowance(
+  baseDist: string,
+  headDist: string,
+  literals: OutputChangeAllowance['cssLiterals'],
+  into: string,
+): string {
+  cpSync(baseDist, into, { recursive: true });
+  const css = listFiles(into).filter((f) => f.endsWith('.css'));
+  const texts = new Map(css.map((f) => [f, readFileSync(path.join(into, f), 'latin1')]));
+  for (const { from, to, count = 1 } of literals) {
+    const total = [...texts.values()].reduce((n, t) => n + t.split(from).length - 1, 0);
+    if (total !== count) {
+      throw new Error(`allowance: expected ${from} exactly ${count} time(s) in the base CSS, found ${total}`);
+    }
+    for (const [f, t] of texts) texts.set(f, t.split(from).join(to));
+  }
+  const headCss = new Map(
+    listFiles(headDist)
+      .filter((f) => f.endsWith('.css'))
+      .map((f) => [readFileSync(path.join(headDist, f), 'latin1'), f]),
+  );
+  const renames: Array<[string, string]> = [];
+  for (const [file, text] of texts) {
+    if (text === readFileSync(path.join(into, file), 'latin1')) continue;
+    const match = headCss.get(text);
+    if (!match) throw new Error(`allowance: the rewritten ${file} equals no head stylesheet`);
+    writeFileSync(path.join(into, file), text, 'latin1');
+    if (match !== file) {
+      renameSync(path.join(into, file), path.join(into, match));
+      renames.push([path.basename(file), path.basename(match)]);
+    }
+  }
+  for (const f of listFiles(into)) {
+    const full = path.join(into, f);
+    let text = readFileSync(full, 'latin1');
+    const before = text;
+    for (const [from, to] of renames) text = text.split(from).join(to);
+    if (text !== before) writeFileSync(full, text, 'latin1');
+  }
+  return into;
 }
 
 /**
@@ -287,7 +378,7 @@ describe('opt-in openapi option — consumption proof (FR-010, SC-004, FR-007)',
       expect(grep.stdout.trim().split('\n').filter(Boolean)).toEqual([]);
     });
 
-    it('builds, and its output equals the merge-base build byte for byte (SC-004)', () => {
+    it('builds, and its output equals the merge-base build byte for byte, or the allowance for this merge-base holds (SC-004)', () => {
       const head = buildFixture(headDir);
       expect(head.status, `head build must succeed:\n${head.output}`).toBe(0);
       const base = buildFixture(baseDir);
@@ -296,7 +387,16 @@ describe('opt-in openapi option — consumption proof (FR-010, SC-004, FR-007)',
       const headDist = path.join(headDir, 'dist');
       const baseDist = path.join(baseDir, 'dist');
       expect(listFiles(headDist).length).toBeGreaterThan(20);
-      const differences = diffDist(baseDist, headDist, [VERSION, baseVersion]);
+      const allowance = readOutputChangeAllowance();
+      let compared = baseDist;
+      if (allowance?.baseSha === mergeBaseSha && allowance.headRef === branchUnderTest()) {
+        console.log(
+          `[SC-004] intentional-output-change allowance applied: merge-base ${mergeBaseSha}, branch ${allowance.headRef}; ` +
+            `${allowance.cssLiterals.length} CSS literal(s) rewritten in the base build, then the byte comparison`,
+        );
+        compared = rewriteBaseForAllowance(baseDist, headDist, allowance.cssLiterals, path.join(craftRoot, 'base-dist-allowed'));
+      }
+      const differences = diffDist(compared, headDist, [VERSION, baseVersion]);
       expect(differences).toEqual([]);
       // No route of the new feature leaks into a site that does not use it.
       expect(listFiles(headDist).filter((f) => f.startsWith('reference/api/'))).toEqual([]);
@@ -313,6 +413,43 @@ describe('opt-in openapi option — consumption proof (FR-010, SC-004, FR-007)',
       expect(problems.some((p) => p.startsWith('bytes differ: index.html'))).toBe(true);
       expect(problems).toEqual(expect.arrayContaining(['only in A: 404.html', 'only in B: extra.txt']));
 
+    });
+
+    it('the allowance rewrite passes only the listed literals', () => {
+      const make = (name: string, files: Record<string, string>) => {
+        const dir = path.join(craftRoot, name);
+        for (const [f, body] of Object.entries(files)) {
+          mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+          writeFileSync(path.join(dir, f), body);
+        }
+        return dir;
+      };
+      const literals = [{ from: '--w:120rem', to: '--w:100%' }];
+      const base = make('allow-base', {
+        '_astro/a.OLD.css': ':root{--w:120rem}',
+        'index.html': '<link href="/_astro/a.OLD.css"><p>x</p>',
+      });
+      const head = make('allow-head', {
+        '_astro/a.NEW.css': ':root{--w:100%}',
+        'index.html': '<link href="/_astro/a.NEW.css"><p>x</p>',
+      });
+      expect(diffDist(rewriteBaseForAllowance(base, head, literals, path.join(craftRoot, 'allow-ok')), head)).toEqual([]);
+
+      // Any other change still fails the byte comparison.
+      const other = make('allow-other', {
+        '_astro/a.NEW.css': ':root{--w:100%}',
+        'index.html': '<link href="/_astro/a.NEW.css"><p>y</p>',
+      });
+      expect(diffDist(rewriteBaseForAllowance(base, other, literals, path.join(craftRoot, 'allow-other-out')), other)).not.toEqual([]);
+
+      // A literal that is not in the base, or a sheet that then equals no head sheet, throws.
+      expect(() =>
+        rewriteBaseForAllowance(base, head, [{ from: '--w:90rem', to: '--w:100%' }], path.join(craftRoot, 'allow-missing')),
+      ).toThrow('exactly 1 time(s)');
+      const drifted = make('allow-drifted', { '_astro/a.NEW.css': ':root{--w:100%;--x:1}', 'index.html': '' });
+      expect(() => rewriteBaseForAllowance(base, drifted, literals, path.join(craftRoot, 'allow-drift'))).toThrow(
+        'equals no head stylesheet',
+      );
     });
 
     it('the marker check finds each marker, in a path, a body and a gzipped body', () => {
