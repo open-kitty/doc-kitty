@@ -2,7 +2,7 @@
 section: Breaking
 ---
 
-- **The page frame is full width by default again.** Before, from 0.5.0, the
+- **The page frame is full width by default again.** Before, from 0.4.0, the
   frame was capped at 120rem (1920px) and centred. On a wider screen that left
   a gutter on each side, with the header and the sidebar tint running to the
   edges and the "On this page" rail and its toggle ending at the frame's edge.
