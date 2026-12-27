@@ -40,10 +40,22 @@ const OPTIONAL = toolkit.dockitty?.optionalPeers ?? {};
 
 const guide = readFileSync(GUIDE, 'utf8');
 
-/** One `pnpm add …` line, as `name -> spec`. */
+/**
+ * A GitHub Release asset URL for one of the two packages (#544):
+ * `…/releases/download/v<version>/open-kitty-<pkg>-<version>.tgz`.
+ */
+const RELEASE_ASSET =
+  /https:\/\/github\.com\/open-kitty\/doc-kitty\/releases\/download\/v([^/\s]+)\/open-kitty-(doc-toolkit|doc-kitty-mcp)-([^/\s]+?)\.tgz/g;
+
+/** One `pnpm add …` line, as `name -> spec`. A release asset URL counts as its package at its version. */
 function pnpmAdd(line: string): Map<string, string> {
   const specs = new Map<string, string>();
   for (const token of line.trim().split(/\s+/).slice(2)) {
+    const asset = [...token.matchAll(RELEASE_ASSET)][0];
+    if (asset !== undefined && asset[0] === token) {
+      specs.set(`@open-kitty/${asset[2]}`, asset[3]!);
+      continue;
+    }
     const at = token.lastIndexOf('@');
     if (at > 0) specs.set(token.slice(0, at), token.slice(at + 1));
     else specs.set(token, '');
@@ -89,6 +101,20 @@ describe('the install guide: docs/guides/consumer-setup.md', () => {
     for (const [, version] of guide.matchAll(/@open-kitty\/doc-kitty-mcp@(\d+\.\d+\.\d+)/g)) {
       expect(version).toBe(toolkit.version);
     }
+    // #544: a release asset URL names its version twice (tag and file); both
+    // move with each release, for both packages.
+    const assets = [...guide.matchAll(RELEASE_ASSET)];
+    expect(assets.map((a) => a[2]).sort()).toEqual(expect.arrayContaining(['doc-kitty-mcp', 'doc-toolkit']));
+    for (const [url, tagVersion, , fileVersion] of assets) {
+      expect(tagVersion, url).toBe(toolkit.version);
+      expect(fileVersion, url).toBe(toolkit.version);
+    }
+  });
+
+  it('leads with the token-free release install (#544)', () => {
+    const quick = guide.slice(guide.indexOf('## Quick install'), guide.indexOf('## Prerequisites'));
+    const firstAdd = quick.split('\n').find((l) => l.trim().startsWith('pnpm add '));
+    expect(firstAdd, 'the first command in Quick install').toMatch(RELEASE_ASSET);
   });
 
   it('names every required peer with its own declared range', () => {
