@@ -29,8 +29,7 @@
  * the SDK routes template reads by RFC 6570 expansion, and its `{id}` variable
  * does not cross '/' - corpus page ids NEST (`guides/getting-started`), so
  * SDK template routing provably fails read-by-URI for nested pages. The
- * low-level seam (setRequestHandler/registerCapabilities, already used by
- * server.ts for onclose) is the SDK's public escape hatch and keeps exact
+ * low-level seam (setRequestHandler/registerCapabilities) is the SDK's public escape hatch and keeps exact
  * control of the gated-empty list and the single pinned template string.
  *
  * Byte-projection (the FR-010 carve-out in contracts/mcp-surface.md):

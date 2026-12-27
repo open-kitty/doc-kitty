@@ -14,6 +14,7 @@ a dishonest implementation cannot pass.
 | `serve-fixture.ts` | Local static server for the https input mode (rebases the fixture's baked origin onto loopback, can pin a 500 status for chosen paths, and mints a guaranteed-dead loopback port for the UNREACHABLE rows). |
 | `harness.ts` | Per-mode server/client wiring through the REAL adapters + `createServer`. |
 | `golden.test.ts` | T020: SC-003 minimum matrix - all 5 tools, >=10 example pages including the empty-slug home, BOTH input modes plus the fs `--link-base` carve-out run, a pages-links-gated run, and the three SC-002 discriminating controls (own fixture terms). Resources assertions run unconditionally (the resources surface is part of the server since WP04). |
+| `protocol-negotiation.test.ts` | #408: spawns `dist/cli.js` and speaks raw JSON-RPC on both protocol eras - the 2026-07-28 `server/discover` offer and tools on the modern wire, an unsupported claimed revision (wire error and the stderr taxonomy line), a 2025-era `initialize` client, and exit 0 on stdin close. |
 | `seeded-fault.test.ts` | T020 auto-vacuity control: re-runs the SAME sweep against `createServer(snapshot, { ...config, faults: { uppercaseTitles: true } })` and asserts the comparisons GO RED. |
 | `failure-matrix.test.ts` | T021: SC-004 - one fixture+assertion per named error, each inside a hard time budget, measured numbers printed to the test output. |
 

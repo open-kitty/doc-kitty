@@ -3,7 +3,8 @@
  * snapshot.
  *
  *   - One `McpServer({ name: 'doc-kitty-mcp', version: <package version> })`,
- *     stdio transport via the SDK's `./stdio` subpath (`StdioServerTransport`).
+ *     served over stdio by the SDK's `./stdio` subpath (`serveStdio`, which
+ *     pins one instance per connection to the era of its opening message).
  *   - NO HTTP listener is imported anywhere in this package (C-003); WP05's
  *     boundary test proves it structurally.
  *   - Optional surfaces hang off ONE hook, `registerOptionalSurfaces`
@@ -11,7 +12,7 @@
  *     resources registration without touching this file.
  *   - `createServer` is pure assembly (no I/O) so tests drive it in-process
  *     over the SDK's InMemoryTransport; `serveSnapshot` is the cli's
- *     ServerSurface for the real binary: connect stdio, resolve on clean
+ *     ServerSurface for the real binary: serve stdio, resolve on clean
  *     shutdown (the client closing stdin), let anything else propagate for
  *     the cli's exit-2 taxonomy.
  */
@@ -122,7 +123,10 @@ export function normalizeHandshakeError(error: unknown): unknown {
  * transport that fails to start rejects, for the cli's exit-2 taxonomy.
  */
 export async function serveSnapshot(snapshot: CorpusSnapshot, config: LaunchConfiguration): Promise<void> {
-  assertLaunchConfiguration(config); // fail a bad launch before the transport opens (exit 2)
+  // Preflight: assemble one server before the transport opens, so a bad
+  // launch configuration or a failing registration still rejects (exit 2)
+  // instead of surfacing later as per-request internal errors.
+  createServer(snapshot, config);
   const transport = new ClosingStdioTransport();
   serveStdio(() => createServer(snapshot, config), {
     transport,
@@ -157,8 +161,11 @@ class ClosingStdioTransport extends StdioServerTransport {
   }
 
   override async close(): Promise<void> {
-    await super.close();
-    this.settle.resolve();
+    try {
+      await super.close();
+    } finally {
+      this.settle.resolve();
+    }
   }
 }
 
