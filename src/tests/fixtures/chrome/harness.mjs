@@ -34,7 +34,17 @@ export const TOOLKIT_PATHS = ['src/index.ts', 'src/lib', 'src/components', 'src/
  * wrong site, so playwright.config.ts reads the names from here.
  */
 export const CHROME_DISTS = {
-  'title-as-index': { sidebar: { titleIsIndex: true } },
+  // The themed dist also turns page comments on (ADR-0094), with placeholder giscus
+  // values: page-comments.spec.ts stubs giscus.app, so no test reaches it.
+  'title-as-index': {
+    sidebar: { titleIsIndex: true },
+    feedback: {
+      comments: {
+        provider: 'giscus',
+        giscus: { repo: 'example-org/example-docs', repoId: 'R_placeholder', category: 'Page comments', categoryId: 'DIC_placeholder', termPrefix: 'fixture:' },
+      },
+    },
+  },
   // The unthemed dist also carries the print control (#379) and one section PDF
   // (guides), so the a11y lane checks the control and its download link in both modes.
   unthemed: {

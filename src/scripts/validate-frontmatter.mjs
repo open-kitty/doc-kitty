@@ -269,6 +269,10 @@ export const frontmatterSchema = z
     // The hub's sidebar child cap (#341), mirrored from `docKittyFields`.
     sidebar_child_cap: z.number().int('must be a positive whole number').positive('must be a positive whole number').optional(),
     hub_page_size: z.number().int('must be a positive whole number').positive('must be a positive whole number').optional(),
+    // Page comments (ADR-0094), mirrored from `docKittyFields`; the build checks the keys.
+    feedback: z
+      .union([z.literal(false), z.object({ comments: z.union([z.literal(false), z.record(z.string(), z.unknown())]).optional() }).strict()])
+      .optional(),
     agent: z
       .object({
         discoverable: z.boolean().optional(),

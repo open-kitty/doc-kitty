@@ -507,6 +507,22 @@ export interface DocKittyOptions {
    */
   printControl?: ChromeOptionsInput['printControl'];
   /**
+   * Reader feedback (ADR-0094). `comments` puts a giscus comments block, backed by
+   * the GitHub Discussions of a repository the site names, after the article of
+   * every published page. Off by default: with no `feedback.comments` the build
+   * carries no comments markup, script or style, and no page contacts giscus.app.
+   *
+   * `provider: 'giscus'` and `giscus: { repoId, category, categoryId }` are
+   * required; `giscus.repo` defaults to `repository.repo` on a GitHub site. A
+   * draft page never gets comments. The block shows a third-party disclosure and
+   * a direct "Discuss on GitHub" link, and loads giscus on the reader's click
+   * (`load: 'click'`, the default) or once it scrolls into view
+   * (`load: 'visible'`). A page opts out with `feedback: false` in its
+   * frontmatter, or pins its thread with `feedback.comments.term` or `.number`.
+   * See the page comments guide.
+   */
+  feedback?: ChromeOptionsInput['feedback'];
+  /**
    * Print documents and PDFs (ADR-0081). `sections` is the default for a section that
    * authors no `pdf` key in `sections.yaml` (an authored value wins); `site` turns on
    * the whole-site PDF at `/pdf/site.pdf`; `exclude` adds sections and page kinds to
@@ -745,6 +761,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     pageFormats,
     repository,
     printControl,
+    feedback,
     pdf,
     print,
     starlight: overrides,
@@ -762,7 +779,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
   // The page-chrome options: validated EAGERLY, so a bad value throws before any hook
   // runs, and published for the carriers and routes, which must not import this
   // module. `chromeOptions()` is the one reader, and it owns the defaults.
-  const chromeInput = validateChromeOptions({ sidebar: sidebarChromeInput, metadataBlocks, footer, pageFormats, repository, printControl });
+  const chromeInput = validateChromeOptions({ sidebar: sidebarChromeInput, metadataBlocks, footer, pageFormats, repository, printControl, feedback });
   setInternalEnv(DK_CHROME_OPTIONS_ENV, JSON.stringify(chromeInput));
 
   // Opt-in gherkin seam (ADR-0046/0051): normalised + validated EAGERLY here, so a
@@ -1232,7 +1249,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     // carriers as `virtual:doc-kitty/manifest` (synchronous `resolveLayout`, no
     // dynamic import — C-006). Present in EVERY build: `kind-layouts.ts` imports
     // the manifest even on the no-theme path (Hub registered, else Default).
-    docKittyManifest(resolved, buildState, { printLayer }),
+    docKittyManifest(resolved, buildState, { printLayer, pageComments: feedback?.comments !== undefined }),
     // Make the theme's package-asset favicon actually servable at the path
     // handed to Starlight above (no-op with no theme favicon, or when the theme
     // points at a `public/` path the consumer already ships).

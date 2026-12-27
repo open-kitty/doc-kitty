@@ -1,0 +1,175 @@
+---
+/*
+ * Page comments (ADR-0094): a giscus thread, stored in GitHub Discussions, after the
+ * article. The Footer carrier renders this before Starlight's article footer.
+ *
+ * Opt-in. `virtual:doc-kitty/manifest` exports it only on a site that sets
+ * `feedback.comments`, so any other site carries none of its markup, script or
+ * style, and no page contacts giscus.app. On such a site it renders nothing on a
+ * draft, on the 404 page, on a print document, outside the listed sections, and
+ * on a page that opts out (`resolvePageComments`).
+ *
+ * What the reader gets, before anything leaves the site: a heading, a disclosure
+ * of the third party, a "Load comments" button and a direct "Discuss on GitHub"
+ * link. giscus.app is first contacted when the reader presses the button, or, with
+ * `load: 'visible'`, when the block scrolls into view. `giscus.client.ts` owns the
+ * loading, the theme sync and the link's narrowing to the thread. Prop-less: it
+ * reads `Astro.locals.starlightRoute`, like the other slot bodies.
+ */
+import type { Props as StarlightRoute } from '@astrojs/starlight/props';
+import { chromeOptions } from '../../lib/chrome-options.js';
+import { resolvePageComments } from '../../lib/comments-options.js';
+import { isDraftEntry } from '../../lib/metadata.js';
+
+const route = (Astro.locals as unknown as { starlightRoute: StarlightRoute }).starlightRoute;
+const entry = route.entry as unknown as { id: string; data: { doc_status?: string; feedback?: unknown; kind?: string } };
+const options = chromeOptions();
+const printRoute = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/print/`;
+const comments = resolvePageComments({
+  comments: options.feedback?.comments,
+  repositoryRepo: options.repository?.provider === 'github' ? options.repository.repo : undefined,
+  entryId: entry.id,
+  docStatus: entry.data.doc_status,
+  isDraft: entry.data.doc_status !== undefined && isDraftEntry(entry),
+  feedback: entry.data.feedback,
+  excludedRoute: Astro.url.pathname.startsWith(printRoute),
+});
+const headingId = 'dk-comments-heading';
+---
+
+{
+  comments && (
+    <dk-page-comments
+      class="dk-comments"
+      data-dk-comments
+      data-load={comments.load}
+      data-giscus={JSON.stringify(comments.giscus)}
+    >
+      <section aria-labelledby={headingId}>
+        <h2 id={headingId} class="dk-comments__heading">
+          {comments.labels.heading}
+        </h2>
+        {comments.labels.disclosure ? (
+          <p class="dk-comments__disclosure" data-dk-comments-disclosure>
+            {comments.labels.disclosure}
+          </p>
+        ) : (
+          <p class="dk-comments__disclosure" data-dk-comments-disclosure>
+            {`Comments are public. They are stored in the GitHub Discussions of ${comments.giscus.repo}, and posting one needs a GitHub account. Loading them connects your browser to the third-party services giscus.app and GitHub, which receive your IP address and browser details. See the `}
+            <a href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md">giscus privacy policy</a>{' and the '}<a
+              href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>{comments.load === 'click' ? '. Nothing is loaded until you choose to.' : '. They load when this section comes into view.'}
+          </p>
+        )}
+        <div class="dk-comments__actions">
+          <button type="button" class="dk-comments__load" data-dk-comments-load hidden>
+            {comments.labels.load}
+          </button>
+          <a class="dk-comments__fallback" href={comments.fallbackUrl} data-dk-comments-fallback>
+            {comments.labels.fallback}
+          </a>
+        </div>
+        <p class="dk-comments__status" role="status" data-dk-comments-status />
+        <noscript>
+          <p class="dk-comments__status">Comments need JavaScript. You can still discuss this page on GitHub.</p>
+        </noscript>
+        <div class="dk-comments__frame giscus" data-dk-comments-frame tabindex="-1" />
+      </section>
+    </dk-page-comments>
+  )
+}
+
+<script>
+  import '../../lib/comments/giscus.client.ts';
+</script>
+
+<style is:global>
+  .dk-comments {
+    display: block;
+    margin-block-start: var(--dk-space-xl, 3rem);
+    padding-block-start: var(--dk-space-md, 1.5rem);
+    border-block-start: 1px solid var(--sl-color-hairline, currentColor);
+  }
+  .dk-comments__heading {
+    margin: 0 0 var(--dk-space-xs, 0.5rem);
+    font-size: var(--sl-text-h4, 1.25rem);
+    font-weight: 600;
+    line-height: var(--sl-line-height-headings, 1.2);
+    color: var(--sl-color-white);
+  }
+  .dk-comments__disclosure {
+    margin: 0;
+    max-inline-size: 65ch;
+    font-size: var(--sl-text-sm, 0.875rem);
+    color: var(--sl-color-gray-2);
+  }
+  .dk-comments__disclosure a {
+    color: var(--sl-color-text-accent);
+  }
+  .dk-comments__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dk-space-xs, 0.5rem) var(--dk-space-md, 1.5rem);
+    margin-block-start: var(--dk-space-sm, 1rem);
+  }
+  /* 44 x 44 CSS px on touch screens and 24 x 24 at least everywhere (WCAG 2.5.8). */
+  .dk-comments__load,
+  .dk-comments__fallback {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    font: inherit;
+    font-size: var(--sl-text-sm, 0.875rem);
+  }
+  .dk-comments__load {
+    padding: 0 var(--dk-space-md, 1.25rem);
+    border: 1px solid var(--sl-color-text-accent);
+    border-radius: var(--dk-radius-sm, 0.25rem);
+    background: var(--sl-color-text-accent);
+    color: var(--sl-color-black);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dk-comments__load[hidden] {
+    display: none;
+  }
+  .dk-comments__load:hover {
+    background: var(--sl-color-white);
+    border-color: var(--sl-color-white);
+  }
+  .dk-comments__fallback {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .dk-comments__load:focus-visible,
+  .dk-comments__fallback:focus-visible,
+  .dk-comments__disclosure a:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+  .dk-comments__status:empty {
+    display: none;
+  }
+  .dk-comments__status {
+    margin: var(--dk-space-xs, 0.5rem) 0 0;
+    font-size: var(--sl-text-sm, 0.875rem);
+    color: var(--sl-color-gray-2);
+  }
+  .dk-comments__frame:not(:empty) {
+    margin-block-start: var(--dk-space-md, 1.5rem);
+  }
+  .dk-comments__frame:focus {
+    outline: none;
+  }
+  .dk-comments__frame iframe {
+    inline-size: 100%;
+    border: 0;
+  }
+  @media print {
+    .dk-comments {
+      display: none;
+    }
+  }
+</style>

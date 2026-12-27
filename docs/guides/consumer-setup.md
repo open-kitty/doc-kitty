@@ -1500,6 +1500,25 @@ routes, the commands and CI, and
 [ADR-0081](../adr/0081-print-and-pdf-output-from-built-html-via-chromium.md) for
 the decision.
 
+## Optional: Page comments
+
+Readers can comment on each published page through the hosted giscus, with the
+threads in the GitHub Discussions of a repository you name. Off by default; on
+with `feedback.comments`:
+
+```ts
+feedback: {
+  comments: {
+    provider: 'giscus',
+    giscus: { repoId: 'R_…', category: 'Page comments', categoryId: 'DIC_…', termPrefix: 'my-site:' },
+  },
+},
+```
+
+See [Page comments](./page-comments.md) for the setup on GitHub, the mapping
+options and moved pages, and
+[ADR-0094](../adr/0094-page-comments-through-hosted-giscus.md) for the decision.
+
 ## Optional: Diagrams
 
 The `diagrams` option decides whether ```` ```mermaid ```` and ```` ```plantuml ````

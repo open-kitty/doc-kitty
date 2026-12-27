@@ -30,7 +30,8 @@
 // for specs that need options the example does not set. `pnpm build:chrome-dists`
 // builds them (`CHROME_DISTS` in src/tests/fixtures/chrome/harness.mjs):
 //   - `title-as-index-light` serves `example/dist-chrome-title-as-index`, and runs
-//     sidebar-title-as-index.spec.ts.
+//     sidebar-title-as-index.spec.ts and page-comments.spec.ts (the dist also turns
+//     page comments on).
 //   - `unthemed-light` and `unthemed-dark` serve `example/dist-chrome-unthemed`, and
 //     run the Axe cells of metadata-blocks.spec.ts and footer-links.spec.ts: the tests
 //     with "axe" in their title.
@@ -70,7 +71,10 @@ const FIXTURE_SMOKE_SPEC = 'chrome-fixture-dists.spec.ts';
 const TITLE_AS_INDEX_SPEC = 'sidebar-title-as-index.spec.ts';
 // The print control (#379) is on in the unthemed fixture dist only.
 const PRINT_CONTROL_SPEC = 'print-control.spec.ts';
-const EXAMPLE_LANE = { testIgnore: [FIXTURE_SMOKE_SPEC, TITLE_AS_INDEX_SPEC, PRINT_CONTROL_SPEC] };
+// Page comments (ADR-0094) are on in the title-as-index fixture dist only; the
+// example lane checks that its own build, which leaves them off, never contacts giscus.
+const PAGE_COMMENTS_SPEC = 'page-comments.spec.ts';
+const EXAMPLE_LANE = { testIgnore: [FIXTURE_SMOKE_SPEC, TITLE_AS_INDEX_SPEC, PRINT_CONTROL_SPEC, PAGE_COMMENTS_SPEC] };
 const UNTHEMED_LANE = {
   testMatch: [FIXTURE_SMOKE_SPEC, 'metadata-blocks.spec.ts', 'footer-links.spec.ts', PRINT_CONTROL_SPEC],
   grep: /axe|fixture dist/i,
@@ -137,7 +141,7 @@ export default defineConfig({
     },
     {
       name: 'title-as-index-light',
-      testMatch: [FIXTURE_SMOKE_SPEC, TITLE_AS_INDEX_SPEC],
+      testMatch: [FIXTURE_SMOKE_SPEC, TITLE_AS_INDEX_SPEC, PAGE_COMMENTS_SPEC],
       use: { ...devices['Desktop Chrome'], colorScheme: 'light', baseURL: TITLE_AS_INDEX_URL },
     },
     {

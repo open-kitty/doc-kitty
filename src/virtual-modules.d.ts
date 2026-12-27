@@ -30,6 +30,8 @@ declare module 'virtual:doc-kitty/manifest' {
   export const CustomSidebarBody: import('./lib/manifest.js').LayoutComponent | undefined;
   /** The print layer on a site that turned it on (ADR-0081); otherwise `undefined`. */
   export const PrintLayer: import('./lib/manifest.js').LayoutComponent | undefined;
+  /** The page comments block (ADR-0094), exported only on a site that sets `feedback.comments`. */
+  export const PageComments: import('./lib/manifest.js').LayoutComponent | undefined;
 }
 
 /** The generated print-token fallback sheet (`emitPrintTokenSheet`, #386). CSS only. */
