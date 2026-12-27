@@ -105,6 +105,7 @@ kind: Hub
 | [0091](./0091-group-index-in-a-consumer-written-sidebar.md) | ADR-0091: A consumer-written sidebar can mark a group's index | Proposed | 2026-12-16 |
 | [0092](./0092-ship-native-skills-in-the-toolkit.md) | ADR-0092: Ship the native skills in the toolkit package | Proposed | 2026-12-19 |
 | [0093](./0093-publish-the-toolkit-docs-site.md) | ADR-0093: Publish the toolkit's own docs site | Proposed | 2026-12-19 |
+| [0094](./0094-page-comments-through-hosted-giscus.md) | ADR-0094: Page comments through the hosted giscus | Proposed | 2026-12-27 |
 
 New ADRs copy
 [`template.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/adr/template.md)
