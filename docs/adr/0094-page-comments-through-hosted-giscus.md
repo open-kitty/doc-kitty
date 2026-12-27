@@ -71,7 +71,9 @@ The constraints:
    the page slug as the term, a site `termPrefix` before it, and giscus strict
    matching on. A page that moves keeps its thread with `feedback.comments.number`
    or `.term`. A site-wide `number` mapping is refused, because every page would
-   share one thread.
+   share one thread. Sites that share a category each keep `specific` and set
+   their repository name and a colon as `termPrefix`, a fixed string kept across
+   renames (the guide's recommended convention).
 6. **The widget follows the site's mode.** The theme is a `{ light, dark }` pair
    of giscus theme names or `https://` sheet URLs; the start theme comes from
    `<html data-theme>`, and the site toggle is sent to the iframe with giscus's

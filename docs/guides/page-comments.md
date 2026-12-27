@@ -173,6 +173,18 @@ unique across sites. Without one, two sites that share a category would both
 map their `guides/` page to one `guides` thread. `number` cannot be set for
 the whole site, because every page would then share one thread.
 
+### Several sites in one category
+
+When more than one site uses the same repository and category, as an
+organisation's project sites often do, agree on one convention for all of
+them. The recommended one: every site keeps the default `specific` mapping and
+sets `termPrefix` to its repository name and a colon, such as
+`example-docs:`. Repository names are unique within an owner, so nobody keeps a
+separate list of site ids, and the terms survive a custom domain or a new base
+path. The prefix is a fixed string in each site's config. If the repository is
+renamed, keep the old prefix, so existing threads still match. Do not mix
+mappings across the sites in one category.
+
 Keep `strict` on. Without it, giscus picks the first discussion whose title
 *contains* the term, so `guides` could land on the discussion of
 `guides/getting-started`.
