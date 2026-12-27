@@ -32,8 +32,9 @@ toolkit's and a `SHA256SUMS` file. Install it from the asset URL:
 npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-kitty-mcp-0.9.1.tgz
 ```
 
-The assets start with the first release after 0.9.1; until it is out, use
-GitHub Packages below or build from source. The tarball is the same bytes the
+The assets start with the first release after 0.9.1. Releases are immutable,
+so v0.9.1 and earlier never will have them: for those, use GitHub Packages
+below or build from source. The tarball is the same bytes the
 release publishes to GitHub Packages.
 
 An MCP client can also launch it without a global install:

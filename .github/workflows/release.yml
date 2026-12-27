@@ -286,13 +286,38 @@ jobs:
           FILES: ${{ steps.assets.outputs.files }}
         run: |
           read -r -a assets <<< "$FILES"
-          # A re-run after the release was made by hand (the runbook's fallback)
-          # finds it, attaches the assets it lacks (same verified bytes, so
-          # --clobber is safe) and stops green instead of failing on "already exists".
+          # Exactly the two tarballs and SHA256SUMS, or nothing is created: this
+          # repository's releases are immutable, so a release published without
+          # its assets can never get them.
+          if [ "${#assets[@]}" -ne 3 ]; then
+            echo "::error::expected 3 release assets, got ${#assets[@]}: '$FILES'"
+            exit 1
+          fi
+          # A re-run finds an existing release. `gh release create` uploads the
+          # assets to a draft and then publishes it, so:
+          #   - published with all three assets: done, stop green;
+          #   - still a draft (a run stopped mid-create): attach, then publish;
+          #   - published without them (made by hand without assets): immutable,
+          #     cannot be fixed here - fail and say so (releasing.md, step 8).
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::notice::GitHub Release $TAG already exists; attaching the release assets."
-            gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
-            exit 0
+            have=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name] | join(" ")')
+            draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')
+            missing=()
+            for f in "${assets[@]}"; do
+              case " $have " in *" $(basename "$f") "*) ;; *) missing+=("$f") ;; esac
+            done
+            if [ "${#missing[@]}" -eq 0 ] && [ "$draft" = "false" ]; then
+              echo "::notice::GitHub Release $TAG already exists with its assets; nothing to do."
+              exit 0
+            fi
+            if [ "$draft" = "true" ]; then
+              echo "::notice::GitHub Release $TAG is a draft; attaching the assets and publishing it."
+              gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+              gh release edit "$TAG" --draft=false --latest="$LATEST" --repo "$GITHUB_REPOSITORY"
+              exit 0
+            fi
+            echo "::error::GitHub Release $TAG is published without ${missing[*]}; releases here are immutable, so its assets cannot be added. See releasing.md, step 8."
+            exit 1
           fi
           args=(--verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md" --latest="$LATEST")
           if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi

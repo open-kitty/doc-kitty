@@ -162,4 +162,16 @@ describe('the install guide: docs/guides/consumer-setup.md', () => {
   it('is where the example sends a consumer', () => {
     expect(readFileSync(GETTING_STARTED, 'utf8')).toContain(`](${GUIDE_URL})`);
   });
+
+  it('pins the release asset URLs in the README and the MCP quickstart at the current release (#544)', () => {
+    for (const page of ['README.md', 'docs/guides/mcp-server-quickstart.md']) {
+      const text = readFileSync(path.join(REPO_ROOT, page), 'utf8');
+      const assets = [...text.matchAll(RELEASE_ASSET)];
+      expect(assets.length, `${page} shows a release asset URL`).toBeGreaterThan(0);
+      for (const [url, tagVersion, , fileVersion] of assets) {
+        expect(tagVersion, `${page}: ${url}`).toBe(toolkit.version);
+        expect(fileVersion, `${page}: ${url}`).toBe(toolkit.version);
+      }
+    }
+  });
 });
