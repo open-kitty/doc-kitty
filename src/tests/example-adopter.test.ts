@@ -405,8 +405,10 @@ describe('WP04 worked example — real build (T019-T021, T023)', () => {
   // -- T021: redirect-coverage gate passes with the rename's URLs baselined --
 
   it('T021 (SC-003): the redirect-coverage gate PASSES against the built example, covering the rename', () => {
+    // From the repository root, as CI runs it: the example is outside src/ (#457).
     const res = spawnSync('node', [CHECK_REDIRECT_SCRIPT, BASELINE_FILE, EXAMPLE_DIST], {
       encoding: 'utf8',
+      cwd: REPO_ROOT,
     });
     expect(res.status, `redirect-coverage stderr:\n${res.stderr}`).toBe(0);
     expect(res.stdout).toMatch(/OK/);
