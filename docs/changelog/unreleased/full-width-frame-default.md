@@ -1,5 +1,5 @@
 ---
-section: Changed
+section: Breaking
 ---
 
 - **The page frame is full width by default again.** Before, from 0.5.0, the
