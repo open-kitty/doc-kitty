@@ -140,11 +140,25 @@ affiliated with or endorsed by the Common Docs project or Christopher Skene.
 
 - **Common Docs specification** — © Christopher Skene, licensed MIT (spec v1.2).
   See [`NOTICE`](./NOTICE).
-- **DocKitty toolkit** (this repository) — © Spec Kitty, Inc. and Open Kitty Community, licensed MIT.
+- **DocKitty toolkit** (this repository) — © Open Kitty Community and contributors, licensed
+  EUPL-1.2 or later. Releases up to v0.9.1 remain available under MIT, © Spec Kitty, Inc.
+  and Open Kitty Community (see [`LICENSE-MIT`](./LICENSE-MIT)).
 
 ## License
 
-DocKitty is MIT-licensed — see [LICENSE](./LICENSE).
+DocKitty is licensed under the EUPL-1.2 or later — see [LICENSE](./LICENSE). Releases made
+before the switch, up to v0.9.1, remain available under the MIT License — see
+[LICENSE-MIT](./LICENSE-MIT).
 
 It builds on the Common Docs specification (© Christopher Skene, MIT). That
-upstream notice is retained in [`NOTICE`](./NOTICE) as the license requires.
+upstream notice is retained in [`NOTICE`](./NOTICE) as the license requires, which
+also lists the components that keep their own licences.
+
+Files the toolkit generates or copies into your project may be used on any
+terms; see the output exception in [`NOTICE`](./NOTICE).
+
+Contributions: inbound equals outbound. By contributing you license your
+contribution under the EUPL-1.2 or later and confirm that you have the right to
+do so. Every commit carries a `Signed-off-by:` line (`git commit -s`), by which
+you certify the [Developer Certificate of Origin 1.1](./DCO). Keep existing
+copyright and author lines as they are.

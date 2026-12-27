@@ -27,13 +27,14 @@ for the modern reader, and annotated with editor's notes.
 
 This section is licensed under **[Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA-4.0)](https://creativecommons.org/licenses/by-sa/4.0/)**.
 
-This is **separate from doc-kitty's own MIT code license**. The MIT license
-covers the doc-kitty toolkit (the templates, components, and build pipeline);
-CC-BY-SA-4.0 covers the *content* of this Rhetoric section specifically — the
-converted text, editor's notes, and glossary on these pages. Reusing code from
-this repository is governed by the project's MIT license; reusing the prose on
-these pages is governed by CC-BY-SA-4.0 and requires attribution plus
-share-alike redistribution of any derivative.
+This is **separate from doc-kitty's own code licence**, the EUPL-1.2 or later
+(releases up to v0.9.1 remain available under MIT). That licence covers the
+doc-kitty toolkit (the templates, components, and build pipeline); CC-BY-SA-4.0
+covers the *content* of this Rhetoric section specifically — the converted text,
+editor's notes, and glossary on these pages. Reusing code from this repository
+is governed by the project's code licence; reusing the prose on these pages is
+governed by CC-BY-SA-4.0 and requires attribution plus share-alike
+redistribution of any derivative.
 
 ## Attribution
 

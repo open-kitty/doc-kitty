@@ -3,7 +3,7 @@
   "version": "0.9.1",
   "description": "Reusable Astro + Starlight toolkit for DocKitty — a documentation convention based on Common Docs: schema, README-as-index loader, and rss/llms.txt/agent-API route handlers.",
   "type": "module",
-  "license": "MIT",
+  "license": "EUPL-1.2+",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/open-kitty/doc-kitty.git",
@@ -85,6 +85,7 @@
     "assets",
     "styles",
     "LICENSE",
+    "LICENSE-MIT",
     "NOTICE"
   ],
   "scripts": {

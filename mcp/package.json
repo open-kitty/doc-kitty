@@ -3,7 +3,7 @@
   "version": "0.9.1",
   "description": "Generic MCP server over a published DocKitty corpus (stdio transport, snapshot-at-start). The one runtime dependency is an exact pin (NFR-003); the toolkit contract import is type-only and erases at emit (C-006).",
   "type": "module",
-  "license": "MIT",
+  "license": "EUPL-1.2+",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/open-kitty/doc-kitty.git",
@@ -22,6 +22,7 @@
     "dist",
     "!dist/**/*.d.ts",
     "LICENSE",
+    "LICENSE-MIT",
     "NOTICE"
   ],
   "publishConfig": {
