@@ -56,7 +56,7 @@ kind: Hub
 | [0042](./0042-native-documentation-charter.md) | ADR-0042: A native documentation charter — borrow the shape, not the engine | Accepted | 2026-09-14 |
 | [0043](./0043-toolkit-package-scope-and-self-reference.md) | ADR-0043: DocKitty ships under the @spec-kitty scope; NFR-001 forbids runtime coupling, not self-reference | Accepted | 2026-09-28 |
 | [0044](./0044-header-carrier.md) | ADR-0044: Header is the fifth carrier; a theme replaces the site header through dk:site-header | Accepted | 2026-10-13 |
-| [0045](./0045-frame-width-token.md) | ADR-0045: The page frame is full width by default; --dk-width-frame caps it | Accepted | 2026-10-13 |
+| [0045](./0045-frame-width-token.md) | ADR-0045: The page frame is full width by default; --dk-width-frame caps it | Accepted | 2026-12-27 |
 | [0046](./0046-gherkin-feature-pages.md) | ADR-0046: Render Gherkin .feature files as Specification pages by codegen into the docs collection | Accepted | 2026-11-13 |
 | [0047](./0047-relative-markdown-links.md) | ADR-0047: Relative Markdown links are rewritten at build | Accepted | 2026-10-13 |
 | [0048](./0048-generated-page-names-and-empty-sources.md) | ADR-0048: Generated index page names and empty Gherkin sources | Accepted | 2026-10-13 |
@@ -75,7 +75,7 @@ kind: Hub
 | [0061](./0061-gherkin-authoring-aids.md) | ADR-0061: Gherkin authoring aids: a folder default glossary context and an imperative-step lint | Accepted | 2026-10-19 |
 | [0062](./0062-specification-layout-and-draft-notice.md) | ADR-0062: A Specification layout with a header card, and a draft notice on every draft page | Accepted | 2026-10-19 |
 | [0063](./0063-sidebar-carrier.md) | ADR-0063: Sidebar is the sixth carrier; the sidebar reveal runs right after the sidebar markup | Accepted | 2026-10-19 |
-| [0064](./0064-default-frame-cap.md) | ADR-0064: The page frame is capped at 120rem by default | Accepted | 2026-10-19 |
+| [0064](./0064-default-frame-cap.md) | ADR-0064: The page frame is capped at 120rem by default | Superseded | 2026-12-27 |
 | [0065](./0065-kind-required-again.md) | ADR-0065: `kind` is required on every page again | Accepted | 2026-10-25 |
 | [0066](./0066-sidebar-tint-bleeds-past-the-frame.md) | ADR-0066: The sidebar tint bleeds out to the viewport edge | Accepted | 2026-10-25 |
 | [0067](./0067-schematic-pages-reference-a-schema.md) | ADR-0067: Schematic pages reference a schema file | Accepted | 2026-10-30 |
@@ -106,6 +106,8 @@ kind: Hub
 | [0092](./0092-ship-native-skills-in-the-toolkit.md) | ADR-0092: Ship the native skills in the toolkit package | Proposed | 2026-12-19 |
 | [0093](./0093-publish-the-toolkit-docs-site.md) | ADR-0093: Publish the toolkit's own docs site | Proposed | 2026-12-19 |
 | [0094](./0094-page-comments-through-hosted-giscus.md) | ADR-0094: Page comments through the hosted giscus | Proposed | 2026-12-27 |
+| [0095](./0095-full-width-frame-default.md) | ADR-0095: The page frame is full width by default again | Accepted | 2026-12-27 |
+| [0096](./0096-doc-kitty-owns-the-kitty-variation-doctrine.md) | ADR-0096: Doc Kitty owns the Kitty Variation doctrine; Open Packs takes it from a release | Accepted | 2026-12-27 |
 
 New ADRs copy
 [`template.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/adr/template.md)
