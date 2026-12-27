@@ -31,10 +31,10 @@ Design: [Page feedback](../../architecture/research/page-feedback-research.md).
    the same guards. It covers the GitHub edit URL first.
    Override Starlight's `EditLink` slot with it, and add a `feedback.editLink`
    toggle. Tests mirror the `sourceLink` table.
-2. **Page comments (giscus).** *Landed:* see
-   [ADR-0094](../../adr/0094-page-comments-through-hosted-giscus.md) and the
-   [Page comments guide](../../guides/page-comments.md). Per-section opt-in is
-   the `sections` list; the `sections.yaml` key is not built. A `feedback.comments` option with
+2. **Page comments (giscus).** Landing in #545: see
+   [ADR-0094](../../adr/0094-page-comments-through-hosted-giscus.md), whose
+   section on the plan lists where it differs from this slice, and the
+   [Page comments guide](../../guides/page-comments.md). A `feedback.comments` option with
    `provider: giscus` and `scope: page`. One thread per page (`specific`
    mapping on the slug). Sync the theme with the site's dark/light toggle, and
    opt out per section and per page.
