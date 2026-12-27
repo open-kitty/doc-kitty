@@ -2,7 +2,7 @@
 title: CI/CD Pipeline
 description: "Efficient, path-scoped CI/CD for doc-kitty: tests, doc sanity checks, and deployment of the toolkit docs site and the example."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Architecture
 kind: Reference
 authors:
@@ -201,6 +201,12 @@ Build-free, ordered cheap→thorough:
   upload (ADR-0081), for each site at its own base. A failed print fails the
   deploy, so no published page links a missing PDF.
 - A merge that touched only `repo_meta` does not redeploy.
+- The path filter diffs from the **last successful Pages deployment** to the
+  pushed SHA, not from the push's own `before` (#276). The `pages` concurrency
+  group keeps one pending run, so a later push replaces a deploy that is still
+  waiting. A `repo_meta`-only push that replaces a code deploy therefore still
+  sees the code change and deploys it. When the live SHA is unknown, or is not
+  in the pushed history, the workflow deploys anyway.
 - **No per-PR preview deploys** (decided) — Pages deploys on mainline only. PRs
   may upload `dist/` as a downloadable artifact if a preview is ever wanted.
 
