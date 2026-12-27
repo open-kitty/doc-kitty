@@ -242,19 +242,33 @@ overrides:
 ```
 <!-- /dockitty:consumer-overrides -->
 
+With pnpm, each key carries a range (`css-what@<8.1.0`), so the override
+replaces only a dependency that asks for a version below the fix. A copy that
+already asks for the fix or later is left alone. The override also applies to
+your site's own dependencies: a direct `katex` below 0.18.2 is raised to
+`^0.19.0`, and one at 0.18.2 or later is kept.
+
 With npm, use the package names without the range, under `overrides` in
 `package.json`: `"css-what": "^8.1.0"` and `"katex": "^0.19.0"`. npm does not
 apply a `name@<range` key to a copy it nests under another package, so a scoped
-key leaves a vulnerable `css-what` under `css-select`. The toolkit
-ships the set as `dockitty.consumerOverrides` in its `package.json`, and builds
-its own sites with it, so a release that changes the set says so in the
-changelog. Each override replaces only a version below the fix:
+key leaves a vulnerable `css-what` under `css-select`. An unscoped key is wider:
+it replaces every copy of the package, whatever version its parent asks for,
+including a newer one. npm also refuses to install (`EOVERRIDE`) when the key
+names a package your site depends on directly and the two specs differ. If your
+site has its own `katex` dependency, set that dependency to `^0.19.0` or later
+and write the override as `"katex": "$katex"`, which makes every copy follow
+your direct dependency. Do the same for `css-what` if your site depends on it.
+
+The toolkit ships the set as `dockitty.consumerOverrides` in its `package.json`,
+and builds its own sites with it, so a release that changes the set says so in
+the changelog. The set covers:
 
 - `css-what` 8.1.0 fixes three advisories on deeply nested or malformed
   selectors. svgo 4 asks for `^7.0.0`. Astro runs svgo only when your site turns
   on its SVG optimizer.
 - `katex` 0.18.2 fixes a trust-check bypass. mermaid 11 asks for `^0.16.47`.
-  The 0.18 line is deprecated upstream, so the override goes to 0.19. It covers
+  katex 0.18.11 is deprecated upstream in favour of 0.19, and `^0.18.2` would
+  resolve to it, so the override goes to 0.19. It covers
   the katex that client-side diagrams load. Build-mode diagrams run mermaid's
   own browser bundle, which carries its copy of katex inside it. No override
   reaches that script; only its stylesheet comes from the installed katex.
