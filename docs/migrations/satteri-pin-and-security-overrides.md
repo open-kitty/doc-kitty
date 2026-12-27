@@ -51,4 +51,5 @@ own for `semver`, `vite`, `css-what` or `katex`, compare them with that block:
   ranges, so a refreshed lockfile (`pnpm update`) resolves them.
 - `css-what` and `katex` take the toolkit's entries. Replace yours with them, so
   a later toolkit release that changes the set is one block to copy again. With
-  npm, use the unscoped names the guide shows.
+  npm, use the unscoped names the guide shows; if your site depends on `katex`
+  itself, the guide says how to keep npm from refusing the override.

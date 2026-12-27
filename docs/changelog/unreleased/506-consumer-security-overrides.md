@@ -10,7 +10,8 @@ section: Security
   it, and shows it in
   [Security overrides](docs/guides/consumer-setup.md#security-overrides) for a
   site to copy into `pnpm-workspace.yaml`: `css-what` 8.1.0 or later, and
-  `katex` 0.19 (0.18.2 has the fix, and the 0.18 line is deprecated). The
+  `katex` 0.19 (0.18.2 has the fix, and katex 0.18.11 is deprecated in
+  favour of 0.19). The
   `katex` override covers client-side diagrams. Build-mode diagrams run
   mermaid's own bundle, whose copy of katex no override reaches. `semver` and
   `vite` need no override: a refreshed lockfile resolves their fixes. See
