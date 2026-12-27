@@ -20,8 +20,8 @@ const EXPECTED_PEERS = {
  * registry metadata, so npm and pnpm would install an optional peer for every site.
  */
 const EXPECTED_OPTIONAL = {
-  // Only sites that set `openapi` install these two.
-  '@astrojs/markdown-satteri': '0.4.4',
+  // Only sites that set `openapi` install it. Its `@astrojs/markdown-satteri`
+  // peer is astro's own copy, not pinned (#531).
   'starlight-openapi': '0.27.0',
   // Only sites that render diagrams in build mode install it (#314).
   playwright: '1.62.1',

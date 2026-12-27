@@ -14,14 +14,15 @@
  *      merge-base and branch, and the exact CSS literals that PR changes on purpose.
  *      The base build is rewritten with exactly those literals and must then equal the
  *      head build byte for byte (see rewriteBaseForAllowance).
- *   B. With the renderer: `starlight-openapi@0.27.0` and `@astrojs/markdown-satteri@0.4.4`
- *      are added to a copy and one spec is configured; the build publishes the
- *      reference pages, the raw document and its `.sha256` sidecar.
+ *   B. With the renderer: `starlight-openapi@0.27.0` is added to a copy and one spec is
+ *      configured; the build publishes the reference pages, the raw document and its
+ *      `.sha256` sidecar. Its `@astrojs/markdown-satteri` peer is served by the copy
+ *      astro and Starlight already bring: adding the renderer adds no copy (#531).
  *   C. Fail closed (FR-007): a missing or wrong `renderer`, and a renderer package that
  *      is not installed, fail the build with a message that says how to fix it.
  *
  * Offline-capable the same way consumption-gap.test.ts is: installs use
- * `--prefer-offline`; the two peers (arm B) are the only packages beyond the committed
+ * `--prefer-offline`; the renderer (arm B) is the only package beyond the committed
  * lockfile and come from the pnpm store or the registry.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
@@ -56,7 +57,15 @@ import {
 import { diffDist as diffBuilds, listFiles } from '../../src/tests/helpers/diff-dist';
 
 const PEERS = ['starlight-openapi', '@astrojs/markdown-satteri'];
-const PEER_PINS = ['starlight-openapi@0.27.0', '@astrojs/markdown-satteri@0.4.4'];
+// The site installs the renderer only (#531): an exact pin of its Markdown processor
+// would add a second copy next to the one astro depends on.
+const ADD_ON_PINS = ['starlight-openapi@0.27.0'];
+
+/** The `@astrojs/markdown-satteri` versions a fixture's lockfile resolves. */
+function satteriVersions(dir: string): string[] {
+  const lock = readFileSync(path.join(dir, 'pnpm-lock.yaml'), 'utf8');
+  return [...new Set([...lock.matchAll(/^  '@astrojs\/markdown-satteri@([^']+)':$/gm)].map((m) => m[1]))].sort();
+}
 const BASE_REF = process.env.DK_CONSUMPTION_BASE_REF ?? 'main';
 const VERSION = JSON.parse(readFileSync(path.join(SRC_DIR, 'package.json'), 'utf8')).version as string;
 
@@ -493,7 +502,7 @@ describe('opt-in openapi option — consumption proof (FR-010, SC-004, FR-007)',
 
   describe('arm B — with the renderer', () => {
     beforeAll(() => {
-      // A copy of the installed head fixture, then the two pinned peers on top.
+      // A copy of the installed head fixture, then the pinned renderer on top.
       withDir = craftFixtureCopy(craftRoot, 'with-renderer-fixture');
       useNoopImageService(withDir);
       packToolkit(withDir);
@@ -501,14 +510,20 @@ describe('opt-in openapi option — consumption proof (FR-010, SC-004, FR-007)',
       if (install.status !== 0) throw new Error(`with-renderer fixture install failed:\n${install.output}`);
       const add = capture(
         'pnpm',
-        ['add', '--prefer-offline', '--ignore-workspace', '--config.dangerouslyAllowAllBuilds=true', '--save-exact', ...registryArgs(), ...PEER_PINS],
+        ['add', '--prefer-offline', '--ignore-workspace', '--config.dangerouslyAllowAllBuilds=true', '--save-exact', ...registryArgs(), ...ADD_ON_PINS],
         { cwd: withDir },
       );
-      if (add.status !== 0) throw new Error(`adding the pinned peers failed:\n${add.output}`);
+      if (add.status !== 0) throw new Error(`adding the pinned renderer failed:\n${add.output}`);
       mkdirSync(path.join(withDir, 'openapi'), { recursive: true });
       writeFileSync(path.join(withDir, 'openapi', 'main.yaml'), SPEC);
       withConfig = readFileSync(path.join(withDir, 'astro.config.mjs'), 'utf8');
     }, 900_000);
+
+    it('adds no second copy of @astrojs/markdown-satteri (#531)', () => {
+      const before = satteriVersions(headDir);
+      expect(before.length, 'the fixture resolves the processor through astro').toBeGreaterThan(0);
+      expect(satteriVersions(withDir)).toEqual(before);
+    });
 
     it('builds and publishes the reference page, the raw document and its sha256 sidecar', () => {
       writeFileSync(path.join(withDir, 'astro.config.mjs'), withConfig);

@@ -18,3 +18,11 @@ minimumReleaseAgeExclude:
 publicHoistPattern:
   - "*sharp*"
   - "@img/*"
+# Security overrides for transitive dependencies whose fix is outside their
+# parents' ranges (#506): svgo wants css-what ^7, mermaid wants katex ^0.16.
+# The SAME set ships as `dockitty.consumerOverrides` in src/package.json, and
+# docs/guides/consumer-setup.md shows it for consumers to copy;
+# consumer-overrides.test.ts keeps the three equal.
+overrides:
+  "css-what@<8.1.0": "^8.1.0"
+  "katex@<0.18.2": "^0.19.0"

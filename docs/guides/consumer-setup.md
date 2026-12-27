@@ -216,16 +216,49 @@ Pin a real release (as above, 0.4.0) rather than a floating range so your build
 is reproducible against a known published surface. Upgrading from 0.3? Follow the
 [0.3 to 0.4 migration guide](../migrations/0.3-to-0.4.md) first.
 
-Three packages are optional add-ons, not peers: `starlight-openapi` and
-`@astrojs/markdown-satteri` for [OpenAPI reference pages](#optional-openapi-reference-pages),
-and `playwright` for [build-mode diagrams](#render-modes) and PDFs. A site that
-uses the feature installs the add-on itself, at the exact version the toolkit
-pins. The toolkit records the pins under `dockitty.optionalPeers` in its
+Two packages are optional add-ons, not peers: `starlight-openapi` for
+[OpenAPI reference pages](#optional-openapi-reference-pages), and `playwright`
+for [build-mode diagrams](#render-modes) and PDFs. A site that uses the feature
+installs the add-on itself, at the exact version the toolkit pins. The toolkit records the pins under `dockitty.optionalPeers` in its
 `package.json` and does not declare them as optional peers. GitHub Packages
 drops the optional flag (`peerDependenciesMeta`) from its registry metadata, so
 npm and pnpm would install an optional peer for every site. The toolkit finds an
 add-on in your site first, then next to itself, and the build warns when the
 installed version is not the pin.
+
+### Security overrides
+
+Some advisories sit in packages that astro, svgo or mermaid pull in, and their
+fix is outside the version range those parents accept. Neither the toolkit nor
+your site can raise such a floor with a dependency range, so the toolkit
+maintains one pnpm override set for them. Copy it into your
+`pnpm-workspace.yaml` as it stands:
+
+<!-- dockitty:consumer-overrides -->
+```yaml
+overrides:
+  "css-what@<8.1.0": "^8.1.0"
+  "katex@<0.18.2": "^0.19.0"
+```
+<!-- /dockitty:consumer-overrides -->
+
+With npm, put the same pairs under `overrides` in `package.json`. The toolkit
+ships the set as `dockitty.consumerOverrides` in its `package.json`, and builds
+its own sites with it, so a release that changes the set says so in the
+changelog. Each override replaces only a version below the fix:
+
+- `css-what` 8.1.0 fixes three advisories on deeply nested or malformed
+  selectors. svgo 4 asks for `^7.0.0`. Astro runs svgo only when your site turns
+  on its SVG optimizer.
+- `katex` 0.18.2 fixes a trust-check bypass. mermaid 11 asks for `^0.16.47`.
+  The 0.18 line is deprecated upstream, so the override goes to 0.19. It covers
+  the katex that client-side diagrams load. Build-mode diagrams run mermaid's
+  own browser bundle, which carries its copy of katex inside it, and no
+  override reaches that copy.
+
+The other advisories that reached consumers had a fix inside their parents'
+ranges, for example `semver` 7.8.6 and `vite` 8.3.7. A fresh lockfile picks
+them up, so refresh yours (`pnpm update`) rather than adding an override.
 
 ## 3. `astro.config.mjs` — wire the integrations
 
@@ -2124,9 +2157,8 @@ renders as before. See
 ## Optional: OpenAPI reference pages
 
 Set the `openapi` option to build versioned API reference pages from OpenAPI 3.x
-files. It needs two optional add-ons, `starlight-openapi` and
-`@astrojs/markdown-satteri`, which you install at the toolkit's pinned versions
-and import yourself. See
+files. It needs the optional add-on `starlight-openapi`, which you install at
+the toolkit's pinned version and import yourself. See
 [Publish OpenAPI reference pages](./openapi-reference.md).
 
 ## Optional: Gherkin feature pages

@@ -516,12 +516,21 @@ describe('theming uses tokens only (FR-005)', () => {
 
 describe('peer pins (the description splice and the loader are tied to one version)', () => {
   const manifest = JSON.parse(read('../package.json'));
-  it.each(['starlight-openapi', '@astrojs/markdown-satteri'])('%s is pinned exactly, to one version, in both places', (name) => {
+  it.each(['starlight-openapi'])('%s is pinned exactly, to one version, in both places', (name) => {
     const addOn = manifest.dockitty.optionalPeers[name];
     expect(addOn, `dockitty.optionalPeers.${name}`).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest.devDependencies[name], `devDependencies.${name}`).toBe(addOn);
     // Not a peer: the registry drops peerDependenciesMeta, so an optional peer installs for every site.
     expect(manifest.peerDependencies[name], `peerDependencies.${name}`).toBeUndefined();
+  });
+
+  it('does not pin the Markdown processor: astro brings it, and a pin adds a second copy (#531)', () => {
+    const name = '@astrojs/markdown-satteri';
+    expect(manifest.dockitty.optionalPeers[name]).toBeUndefined();
+    expect(manifest.devDependencies[name]).toBeUndefined();
+    expect(manifest.peerDependencies[name]).toBeUndefined();
+    expect(JSON.parse(read('../../example/package.json')).dependencies?.[name]).toBeUndefined();
+    expect(JSON.parse(read('../../example/package.json')).devDependencies?.[name]).toBeUndefined();
   });
 });
 

@@ -451,12 +451,13 @@ export interface DocKittyOptions {
    * document beside them. Absent, the option contributes nothing: no plugin, no
    * sidebar group, no peer loaded (FR-010).
    *
-   * `renderer` is required: install the optional add-ons `starlight-openapi` and
-   * `@astrojs/markdown-satteri` at the versions pinned in the toolkit's
-   * `package.json` under `dockitty.optionalPeers` (not `peerDependencies`: GitHub
-   * Packages drops `peerDependenciesMeta`, so an optional peer would install for
-   * every site), then `import starlightOpenAPI from 'starlight-openapi'` in
-   * `astro.config` and pass `renderer: starlightOpenAPI`. The toolkit never
+   * `renderer` is required: install the optional add-on `starlight-openapi` at
+   * the version pinned in the toolkit's `package.json` under
+   * `dockitty.optionalPeers` (not `peerDependencies`: GitHub Packages drops
+   * `peerDependenciesMeta`, so an optional peer would install for every site),
+   * then `import starlightOpenAPI from 'starlight-openapi'` in `astro.config` and
+   * pass `renderer: starlightOpenAPI`. Its `@astrojs/markdown-satteri` peer is
+   * the copy astro already depends on; do not pin it (#531). The toolkit never
    * imports either package itself.
    *
    * `section` defaults to `reference/api`; `api/` is reserved for the agent API.
@@ -848,10 +849,11 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
   // openapi branch below then contributes nothing (byte-identical plugins/sidebar).
   const openapiOpts =
     openapi === undefined ? undefined : normaliseOpenApiOptions(openapi, { siteRoot: process.cwd() });
-  // The renderer and its Markdown processor are optional add-ons, not peers (the
-  // registry drops peerDependenciesMeta), so nothing else warns on a version other
-  // than the pin. Warn only: the site may have a reason.
-  if (openapiOpts) checkAddOnVersions(['starlight-openapi', '@astrojs/markdown-satteri'], { root: process.cwd() });
+  // The renderer is an optional add-on, not a peer (the registry drops
+  // peerDependenciesMeta), so nothing else warns on a version other than the pin.
+  // Warn only: the site may have a reason. Its Markdown processor is astro's own
+  // copy, so it has no pin to check (#531).
+  if (openapiOpts) checkAddOnVersions(['starlight-openapi'], { root: process.cwd() });
   // The ONE materialised list every surface reads (WP02): bytes and sha256 computed
   // once here (FR-007), the renderer's input paths and the operations with it. Runs
   // before any plugin is built, so a spec that cannot be read, parsed or dispatched

@@ -2,7 +2,7 @@
 title: Publish OpenAPI reference pages
 description: Build versioned API reference pages from OpenAPI 3.x or Swagger 2.0 files, folders, archives or pinned URLs, and publish each raw document with a checksum.
 doc_status: active
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 tags: [openapi, api-reference, configuration, consumer, security]
@@ -37,23 +37,27 @@ conversion happens in memory only.
 The option is off unless you set it. A site that does not set it installs and
 builds as before.
 
-## 1. Install the two optional add-ons
+## 1. Install the optional add-on
 
-The renderer is `starlight-openapi`. It needs `@astrojs/markdown-satteri`. Both
-are optional add-ons that your site installs itself, at the exact versions the
-toolkit pins. The toolkit records the pins under `dockitty.optionalPeers` in its
-`package.json` and does not declare them as optional peers: GitHub Packages
-drops the optional flag (`peerDependenciesMeta`) from its registry metadata, so
-npm and pnpm would install them for every site. The build warns when the
-installed version of either is not the pin. Add them to your project:
+The renderer is `starlight-openapi`. It is an optional add-on that your site
+installs itself, at the exact version the toolkit pins. The toolkit records the
+pin under `dockitty.optionalPeers` in its `package.json` and does not declare it
+as an optional peer: GitHub Packages drops the optional flag
+(`peerDependenciesMeta`) from its registry metadata, so npm and pnpm would
+install it for every site. The build warns when the installed version is not
+the pin. Add it to your project:
 
 ```sh
-pnpm add --save-exact starlight-openapi@0.27.0 @astrojs/markdown-satteri@0.4.4
+pnpm add --save-exact starlight-openapi@0.27.0
 ```
 
-`@astrojs/markdown-satteri` is already in your install tree through Starlight.
-The top-level install records it as your own dependency, so the version stays
-fixed. The toolkit never imports either package. Your `astro.config` does.
+The renderer also needs `@astrojs/markdown-satteri`. Do not install it
+yourself: astro and Starlight already depend on it, and the package manager
+serves the renderer that copy. A pinned version of your own would add a second
+copy next to astro's, so the reference pages would render with a different
+Markdown processor from the rest of the site (#531). A site that pinned it
+before can remove it: `pnpm remove @astrojs/markdown-satteri`. The toolkit
+never imports either package. Your `astro.config` does.
 
 ## 2. Configure the option
 

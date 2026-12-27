@@ -50,7 +50,7 @@ afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 describe('the pins', () => {
   it('come from dockitty.optionalPeers in the toolkit package.json', () => {
     expect(optionalAddOnPins()).toEqual(manifest.dockitty.optionalPeers);
-    expect(Object.keys(optionalAddOnPins()).sort()).toEqual(['@astrojs/markdown-satteri', 'playwright', 'starlight-openapi']);
+    expect(Object.keys(optionalAddOnPins()).sort()).toEqual(['playwright', 'starlight-openapi']);
   });
 });
 
@@ -131,7 +131,7 @@ describe('the version check', () => {
 
   it('is wired where the features are configured', () => {
     expect(readFileSync(path.join(PKG_DIR, 'lib/config.ts'), 'utf8')).toMatch(
-      /if \(openapiOpts\) checkAddOnVersions\(\['starlight-openapi', '@astrojs\/markdown-satteri'\]/,
+      /if \(openapiOpts\) checkAddOnVersions\(\['starlight-openapi'\]/,
     );
     expect(readFileSync(path.join(PKG_DIR, 'lib/integrations/diagrams.ts'), 'utf8')).toMatch(/checkAddOnVersions\(\['playwright'\]/);
     expect(readFileSync(path.join(PKG_DIR, 'scripts/dockitty-pdf.mjs'), 'utf8')).toMatch(/checkAddOnVersions\(\['playwright'\]/);
