@@ -64,8 +64,9 @@ The constraints:
    return from a giscus sign-in (`?giscus=`) loads it too: the reader started it.
 4. **Never on a page that is not public.** The block resolves to nothing on a
    draft (the shared `isDraftEntry` predicate), on the 404 page, on a print
-   document, outside the listed `sections`, and on a page with
-   `feedback: false`. The frontmatter can pin or redirect a thread, never turn
+   document, on a generated page (an ownership `generated` stamp, the guard
+   `sourceLink()` uses, such as a glossary or Gherkin page), outside the listed
+   `sections`, and on a page with `feedback: false`. The frontmatter can pin or redirect a thread, never turn
    comments on, and a draft is excluded before the frontmatter is read.
 5. **A stable, unique term by default.** The default mapping is `specific` with
    the page slug as the term, a site `termPrefix` before it, and giscus strict

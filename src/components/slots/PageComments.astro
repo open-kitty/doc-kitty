@@ -6,8 +6,8 @@
  * Opt-in. `virtual:doc-kitty/manifest` exports it only on a site that sets
  * `feedback.comments`, so any other site carries none of its markup, script or
  * style, and no page contacts giscus.app. On such a site it renders nothing on a
- * draft, on the 404 page, on a print document, outside the listed sections, and
- * on a page that opts out (`resolvePageComments`).
+ * draft, on the 404 page, on a print document, on a generated page, outside the
+ * listed sections, and on a page that opts out (`resolvePageComments`).
  *
  * What the reader gets, before anything leaves the site: a heading, a disclosure
  * of the third party, a "Load comments" button and a direct "Discuss on GitHub"
@@ -22,7 +22,7 @@ import { resolvePageComments } from '../../lib/comments-options.js';
 import { isDraftEntry } from '../../lib/metadata.js';
 
 const route = (Astro.locals as unknown as { starlightRoute: StarlightRoute }).starlightRoute;
-const entry = route.entry as unknown as { id: string; data: { doc_status?: string; feedback?: unknown; kind?: string } };
+const entry = route.entry as unknown as { id: string; data: { doc_status?: string; feedback?: unknown; generated?: unknown; kind?: string } };
 const options = chromeOptions();
 const printRoute = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/print/`;
 const comments = resolvePageComments({
@@ -32,6 +32,7 @@ const comments = resolvePageComments({
   docStatus: entry.data.doc_status,
   isDraft: entry.data.doc_status !== undefined && isDraftEntry(entry),
   feedback: entry.data.feedback,
+  generated: entry.data.generated,
   excludedRoute: Astro.url.pathname.startsWith(printRoute),
   pathname: Astro.url.pathname,
 });

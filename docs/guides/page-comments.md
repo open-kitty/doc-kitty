@@ -134,6 +134,10 @@ A page gets the block only when all of these hold:
   even when `DK_PUBLISH_DRAFTS=on` builds it and even when its frontmatter pins
   a thread: it is not public, and its thread would be;
 - the page is a reader's page, not the 404 page or a print document;
+- the page is not generated: a page with a `generated` stamp from a DocKitty
+  generator, such as a glossary or Gherkin page, gets none, because its text
+  comes from another source and a comment on it cannot reach that source. A
+  page that was only scaffolded is the author's and gets comments;
 - its section is in `sections`, when `sections` is set;
 - its frontmatter does not opt out.
 
@@ -259,7 +263,7 @@ comments run in its iframe.
   which pages get comments, and which term each mapping gives.
 - `src/tests/page-comments-build.test.ts`: a default build holds no trace of
   giscus; a build with the option alone gives each published page its thread,
-  and none to drafts, the 404 page and pages that opt out.
+  and none to drafts, generated pages, the 404 page and pages that opt out.
 - `tests/a11y/page-comments.spec.ts`: in a browser, with giscus.app answered by
   a stand-in, no request before the reader acts, the keyboard path, the theme
   toggle, the GitHub link, a narrow screen and Axe in both modes.
