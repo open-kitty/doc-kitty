@@ -2,7 +2,7 @@
 title: MCP server quickstart
 description: Point any MCP client at a published DocKitty site, or at a local build, with the generic doc-kitty-mcp server, so your agent can read your docs.
 doc_status: active
-updated: 2026-11-21T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 tags: [mcp, agents, interoperability]
@@ -109,6 +109,9 @@ with a toolkit before 0.9.0 still say "not published yet"; rebuilding with
 - Five read-only tools: `get_site_info`, `list_pages`, `get_page`,
   `search_pages` (registry order, capped at 25, published fields only),
   `list_scenarios`.
+- Each page's standing: `list_pages`, `search_pages` and `get_page` carry its
+  `doc_status` (for example `draft`, `active` or `superseded`) and its `kind`,
+  so your agent can tell a draft from an approved page.
 - Resources at `docs://<site>/pages/<id>` when the corpus is at or below the
   listing threshold (default 1000 pages; `--resource-threshold <n>` changes
   it); above the threshold the tools carry each page's `uri` so read-by-URI

@@ -291,6 +291,8 @@ function expectedSummaryRecord(record: Json, artifact: Json, id: string, slug: s
     title: record.title,
     description: record.description,
     keywords: artifact.keywords,
+    doc_status: record.doc_status,
+    kind: record.kind,
     uri: pageUriFor(slug, id),
   };
 }
@@ -305,6 +307,8 @@ export function expectedPage(corpus: ProjectedCorpus, view: LaunchView, id: stri
     id: page.id,
     title: page.record.title,
     description: page.record.description,
+    doc_status: page.record.doc_status,
+    kind: page.record.kind,
     links: page.record._links,
     uri: pageUriFor(slug, page.id),
     markdown: page.artifact.markdown,

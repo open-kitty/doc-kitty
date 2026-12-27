@@ -1,5 +1,5 @@
 /**
- * list_pages (T012): { id, section, title, description, keywords, uri } in
+ * list_pages (T012): { id, section, title, description, keywords, doc_status, kind, uri } in
  * published registry order, optional section filter, unconditional docs://
  * uri per record - including on the fs-launch path, where the slug derives
  * from the index-declared origin, never the local directory.
@@ -45,7 +45,7 @@ describe('list_pages', () => {
 
     it('emits exactly the contract record shape, uri included, no score fields', () => {
       for (const page of pages) {
-        expect(Object.keys(page).sort()).toEqual(['description', 'id', 'keywords', 'section', 'title', 'uri']);
+        expect(Object.keys(page).sort()).toEqual(['description', 'doc_status', 'id', 'keywords', 'kind', 'section', 'title', 'uri']);
         expect(page.uri).toMatch(/^docs:\/\/spec-kitty-github-io-doc-kitty\/pages\//);
         expect(Array.isArray(page.keywords)).toBe(true);
       }

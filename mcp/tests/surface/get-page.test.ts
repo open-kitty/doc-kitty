@@ -13,6 +13,8 @@ interface PageDetail {
   id: string;
   title: string;
   description: string;
+  doc_status: string;
+  kind: string;
   links: Record<string, unknown>;
   uri: string;
   markdown: string;
@@ -49,9 +51,11 @@ describe('get_page', () => {
       expect(page.title).toBe(record.title);
       expect(page.description).toBe(record.description);
       expect(page.links).toEqual(record._links);
+      expect(page.doc_status).toBe(record.doc_status);
+      expect(page.kind).toBe(record.kind);
       expect(page.markdown).toBe(artifact.markdown);
       expect(page.uri).toBe('docs://spec-kitty-github-io-doc-kitty/pages/guides/getting-started');
-      expect(Object.keys(page).sort()).toEqual(['description', 'id', 'links', 'markdown', 'title', 'uri']);
+      expect(Object.keys(page).sort()).toEqual(['description', 'doc_status', 'id', 'kind', 'links', 'markdown', 'title', 'uri']);
       // Object payloads travel in both channels with the identical shape.
       expect(result.structuredContent).toEqual(page);
     });
