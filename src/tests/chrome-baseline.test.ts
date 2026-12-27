@@ -19,6 +19,7 @@ import {
   emittedCss,
   FOOTER_CSS_RULES,
   GOLDEN_DIR,
+  goldenCss,
   METADATA_PANELS,
   NON_HUB_PAGE,
   noIndexVariant,
@@ -98,7 +99,7 @@ describe('the frozen fixture matches its pre-mission goldens', () => {
       const current = emittedCss(dist);
       expect(current, 'the theme is in the CSS').toMatch(BRAND_ACCENT);
       // WP09's scoped sheets and the theme's link pills land in the shared stylesheet.
-      expect(normaliseFooterCss(current)).toBe(golden('css.txt'));
+      expect(normaliseFooterCss(current)).toBe(goldenCss());
     },
     BUILD_TIMEOUT,
   );
@@ -171,7 +172,7 @@ describe('normaliseFooterAndHeadLinks keeps the page comparison honest', () => {
     "normaliseFooterCss removes WP09's rules and no others",
     () => {
       const css = emittedCss(buildChromeFixture().dist);
-      const green = golden('css.txt');
+      const green = goldenCss();
       expect(normaliseFooterCss(css)).toBe(green);
       expect(FOOTER_CSS_RULES, 'the ten rules are the whole list').toHaveLength(10);
       for (const rule of FOOTER_CSS_RULES) expect(css, `the build has ${rule}`).toContain(rule);
@@ -277,7 +278,7 @@ describe('the sidebar default changes the fixture, and the opt-out undoes exactl
         openGroups(current['sidebar.html']),
       );
       expect(openGroups(current['sidebar.html']), 'the current branch stays open').toBeGreaterThan(0);
-      expect(normaliseFooterCss(current['css.txt'])).toBe(golden('css.txt'));
+      expect(normaliseFooterCss(current['css.txt'])).toBe(goldenCss());
     },
     BUILD_TIMEOUT,
   );

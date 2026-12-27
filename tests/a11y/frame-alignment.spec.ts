@@ -1,16 +1,17 @@
 // Frame geometry decisions (layout-guards-decisions-01M59CGE, WP05 T022..T024 —
 // FR-005, FR-006, FR-007, NFR-006, SC-001, SC-004; issues #216, #217, #205;
-// ADR-0064).
+// ADR-0064, superseded by ADR-0095).
 //
 //   S1  #216  the header search starts where the reading column starts (±1px):
 //             rail page expanded and collapsed, no-rail page; 1440, 1920, 2560;
-//             default frame, `100%` and a 90rem cap
+//             default (full-width) frame, a 120rem cap and a 90rem cap
 //   T1  #217  with the rail collapsed, the column box ends >= 4px before the
 //             toggle at every width from 72rem; right-to-left mirrors it
 //       #220  and under a frame cap narrower than 84rem at a wide viewport
-//   C1  #205  the frame defaults to 120rem: at 2560px it is 1920px wide and
-//             centred, with 192px beside the column on each side of a rail page
-//   C2  #205  `:root { --dk-width-frame: 100% }` restores the full-width frame
+//   C1  ADR-0095  the frame defaults to full width: at 2560px it is 2560px wide
+//             at x=0, with 512px beside the column on each side of a rail page
+//   C2  #205  `:root { --dk-width-frame: 120rem }` (ADR-0064's former default)
+//             caps it: 1920px wide and centred, with 192px beside the column
 //   N1  NFR-006  column x and width at 1920px and narrower match NARROW_BASELINE
 //
 // S1 and the site title. Starlight's first header track is `minmax(<length>,
@@ -35,7 +36,9 @@
 //   T1 #220, on `origin/main` at 21f8702 (#217 fixed by viewport only): -7 under a
 //      70rem, 75rem and 80rem cap at 1920 and 2560, 8.5 under 83rem (passes),
 //      right-to-left -7 under 80rem at 1920. 1280px under each cap was green.
-//   C1 the frame was 2560px wide at 2560.
+//   C1 the frame was 2560px wide at 2560. C1 then asserted the 120rem default;
+//      since ADR-0095 that assertion is C2, under an explicit 120rem cap, and
+//      C1 asserts the full-width default.
 //
 // Geometry does not depend on the colour scheme, so this spec runs in the
 // `light` project only.
@@ -47,8 +50,8 @@ const HEIGHT = 900;
 const TOLERANCE = 1;
 const REM = 16;
 const COLLAPSED_KEY = 'dk-toc-collapsed';
-/** ADR-0064: the default frame cap. */
-const DEFAULT_FRAME = 120 * REM;
+/** ADR-0064's former default, now an opt-in cap (ADR-0095). */
+const CAP_120 = 120 * REM;
 /** WP05 T023: the collapsed column box ends at least this far before the toggle. */
 const TOGGLE_CLEARANCE = 4;
 
@@ -138,7 +141,7 @@ test.describe('frame alignment — header search starts at the column (#216)', (
   const WIDTHS = [1440, 1920, 2560] as const;
   const FRAMES = [
     { label: 'default frame', css: undefined },
-    { label: 'frame 100%', css: ':root { --dk-width-frame: 100% }' },
+    { label: 'frame 120rem', css: ':root { --dk-width-frame: 120rem }' },
     { label: 'frame 90rem', css: ':root { --dk-width-frame: 90rem }' },
     // #220: under 84rem the collapsed pane's end padding depends on the frame.
     { label: 'frame 80rem', css: ':root { --dk-width-frame: 80rem }' },
@@ -259,14 +262,15 @@ test.describe('frame alignment — collapsed column clears the toggle (#217)', (
 });
 
 // ---------------------------------------------------------------------------
-// T024 — #205: the 120rem default, its opt-out, and narrow layouts unchanged.
+// T024 — #205: the full-width default (ADR-0095), a 120rem cap, and narrow layouts unchanged.
 // ---------------------------------------------------------------------------
 
 /**
  * NFR-006 baseline: the reading column's x and width, in CSS pixels, measured on
  * the lane's last commit before WP05 (b1584cf, kitty/mission-layout-guards-
  * decisions-01M59CGE-lane-d), built with `pnpm build:a11y` and served as the
- * lane serves it, viewport height 900. The 120rem default must leave every one
+ * lane serves it, viewport height 900. The default frame (120rem under ADR-0064,
+ * full width since ADR-0095; the two agree up to 1920px) must leave every one
  * of these within 0.5px; `NARROW_EXCEPTIONS` lists the cells moved on purpose.
  */
 const NARROW_BASELINE = {
@@ -313,28 +317,33 @@ const NARROW_EXCEPTIONS: Partial<Record<keyof typeof NARROW_BASELINE, Record<num
   },
 };
 
-test.describe('frame alignment — the 120rem default frame (#205, ADR-0064)', () => {
-  test('C1 2560px: the frame is 120rem wide and centred, with 192px beside the column on a rail page', async ({
-    page,
-  }) => {
+test.describe('frame alignment — the full-width default frame (ADR-0095) and a 120rem cap (#205)', () => {
+  test('C1 2560px: the frame is full width, with 512px beside the column on a rail page', async ({ page }) => {
     const f = await load(page, 'rail', { width: 2560 });
     const frame = inline(f.g.frame!, f.g);
-    expect.soft(Math.abs(frame.width - DEFAULT_FRAME), `C1 frame width ${frame.width}px`).toBeLessThanOrEqual(0.5);
+    expect.soft(frame.width, 'C1 frame width').toBe(f.g.viewportWidth);
+    expect.soft(frame.start, 'C1 frame start').toBe(0);
+    const column = inline(f.column, f.g);
+    const before = column.start - inline(f.g.sidebar!, f.g).end;
+    const after = inline(f.g.railContainer!, f.g).start - column.end;
+    expect.soft(Math.abs(before - 512), `C1 space before the column: ${before}px`).toBeLessThanOrEqual(TOLERANCE);
+    expect.soft(Math.abs(after - 512), `C1 space after the column: ${after}px`).toBeLessThanOrEqual(TOLERANCE);
+  });
+
+  test('C2 2560px: `--dk-width-frame: 120rem` caps the frame, centred, with 192px beside the column', async ({
+    page,
+  }) => {
+    const f = await load(page, 'rail', { width: 2560, css: ':root { --dk-width-frame: 120rem }' });
+    const frame = inline(f.g.frame!, f.g);
+    expect.soft(Math.abs(frame.width - CAP_120), `C2 frame width ${frame.width}px`).toBeLessThanOrEqual(0.5);
     expect
-      .soft(Math.abs(frame.start - (2560 - DEFAULT_FRAME) / 2), `C1 frame start ${frame.start}px`)
+      .soft(Math.abs(frame.start - (2560 - CAP_120) / 2), `C2 frame start ${frame.start}px`)
       .toBeLessThanOrEqual(0.5);
     const column = inline(f.column, f.g);
     const before = column.start - inline(f.g.sidebar!, f.g).end;
     const after = inline(f.g.railContainer!, f.g).start - column.end;
-    expect.soft(Math.abs(before - 192), `C1 space before the column: ${before}px`).toBeLessThanOrEqual(TOLERANCE);
-    expect.soft(Math.abs(after - 192), `C1 space after the column: ${after}px`).toBeLessThanOrEqual(TOLERANCE);
-  });
-
-  test('C2 2560px: `--dk-width-frame: 100%` restores the full-width frame', async ({ page }) => {
-    const f = await load(page, 'rail', { width: 2560, css: ':root { --dk-width-frame: 100% }' });
-    const frame = inline(f.g.frame!, f.g);
-    expect.soft(frame.width, 'C2 frame width').toBe(f.g.viewportWidth);
-    expect.soft(frame.start, 'C2 frame start').toBe(0);
+    expect.soft(Math.abs(before - 192), `C2 space before the column: ${before}px`).toBeLessThanOrEqual(TOLERANCE);
+    expect.soft(Math.abs(after - 192), `C2 space after the column: ${after}px`).toBeLessThanOrEqual(TOLERANCE);
   });
 
   const CASES: Array<{ key: keyof typeof NARROW_BASELINE; page: PageKey; collapsed: boolean }> = [

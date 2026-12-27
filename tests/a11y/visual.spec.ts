@@ -92,10 +92,12 @@ test.describe('wide-viewport chrome', () => {
   });
 });
 
-// Above the 120rem default cap (ADR-0064) the frame is centred with a 320px
-// gutter each side at 2560px. The sidebar panel's tint runs out to the viewport's
-// start edge, like the header bar, with its navigation on the frame (#224,
-// ADR-0066). Only this width shows it: up to 1920px the gutter is 0. The
+// Under a 120rem frame cap the frame is centred with a 320px gutter each side at
+// 2560px. The sidebar panel's tint runs out to the viewport's start edge, like
+// the header bar, with its navigation on the frame (#224, ADR-0066). Only a wide
+// viewport shows it: up to 1920px that cap leaves no gutter. The cap was the
+// default under ADR-0064; since ADR-0095 the default frame is full width, so this
+// test sets the cap itself, and its baseline is the capped layout as before. The
 // numeric guard is A2c in layout-geometry.spec.ts; this is its visual complement.
 // Its baseline comes from the "Update a11y baselines" workflow, as above.
 test.describe('wide-viewport chrome above the frame cap', () => {
@@ -110,6 +112,7 @@ test.describe('wide-viewport chrome above the frame cap', () => {
     await expect(page.locator('nav.sidebar'), 'non-vacuity: the page has a left sidebar').toHaveCount(1);
     await page.locator(TOC_RAIL_TOGGLE).waitFor({ state: 'visible', timeout: 15_000 });
     await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: ':root { --dk-width-frame: 120rem; }' });
     await page.addStyleTag({ content: '.main-pane { visibility: hidden !important; }' });
 
     await expect(page).toHaveScreenshot('chrome-2560.png', {

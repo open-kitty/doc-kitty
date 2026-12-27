@@ -2,7 +2,7 @@
 title: Consumer setup — build a docsite from the published toolkit
 description: The install → configure → theme → build path for a net-new adopter, using only the published @open-kitty/doc-toolkit surface.
 doc_status: active
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 tags: [adoption, setup, consumer, theming, release]
@@ -619,22 +619,23 @@ The reading pane is the area between sidebar and rail. The reading column is the
 text block centred in it, at most 960px (60rem, see
 [ADR-0053](../adr/0053-reading-width.md)).
 
-Since 0.4.0 the frame is capped at 120rem by default
-([ADR-0064](../adr/0064-default-frame-cap.md)). On a viewport wider than 1920px
-the frame is 1920px wide and centred. At 1920px and narrower the frame is the
-full viewport, so those layouts are unchanged.
+Since 0.10.0 the frame is full width by default, as in stock Starlight
+([ADR-0095](../adr/0095-full-width-frame-default.md), which supersedes the
+120rem default of [ADR-0064](../adr/0064-default-frame-cap.md)). From 0.5.0 to
+0.9.x it was capped at 120rem; the two agree at 1920px and narrower.
 
-To keep the frame full width at every viewport, set one token on `:root` in the
-same sheet:
+To cap the frame, set one token on `:root` in the same sheet. To keep the
+120rem cap of 0.5.0 to 0.9.x:
 
 ```css
 /* src/theme/press.css */
 :root {
-  --dk-width-frame: 100%;
+  --dk-width-frame: 120rem;
 }
 ```
 
-To set another cap, give the token any length or percentage, such as `100rem`.
+On a viewport wider than 1920px the frame is then 1920px wide and centred. Any
+other length or percentage works too, such as `100rem`.
 A much narrower cap, such as `90rem`, leaves little space beside the column on
 very wide screens: 24px on each side at 2560px on a rail page.
 
@@ -642,10 +643,10 @@ very wide screens: 24px on each side at 2560px on a rail page.
 |---|---|
 | Token | `--dk-width-frame` |
 | What it does | sets the width of the page frame |
-| Default | `120rem` (1920px at the default root font size) |
+| Default | `100%` (full width) |
 | Accepts | a length (`100rem`, `1440px`) or a percentage (`100%`, `80%`) |
 | Applies from | a 50rem (800px) viewport; below it the frame is never capped |
-| Invalid value | behaves as `1920px`, the registered initial value |
+| Invalid value | behaves as `100%`, the registered initial value |
 
 What follows a cap that is narrower than the viewport:
 
@@ -657,9 +658,9 @@ What follows a cap that is narrower than the viewport:
   rail's edge;
 - on a right-to-left page all of this is mirrored.
 
-With the default on a 2560px viewport the frame is 1920px wide, from 320px to
-2240px. On a rail page the column then has 192px of space on each side; with a
-full-width frame it has 512px.
+Under a 120rem cap on a 2560px viewport the frame is 1920px wide, from 320px to
+2240px. On a rail page the column then has 192px of space on each side; with
+the full-width default it has 512px.
 
 Five things to know:
 
@@ -668,9 +669,9 @@ Five things to know:
   it. A token set on an inner element caps the frame and leaves those three at
   the viewport edge.
 - **An invalid value is harmless.** The token is a registered property, so
-  `--dk-width-frame: banana` behaves as its registered initial value, `1920px`.
-  That equals the 120rem default at the default 16px root font size. A browser
-  without `@property` support gives a full-width frame instead.
+  `--dk-width-frame: banana` behaves as its registered initial value, `100%`,
+  which is the default. A browser without `@property` support also gives a
+  full-width frame.
 - **Outside the frame the chrome bleeds out.** On a viewport wider than the
   cap, the header bar and its bottom border still span the full viewport, and
   the sidebar panel's tint runs out to the viewport's start edge, while its
@@ -691,7 +692,7 @@ Five things to know:
   [Collapsible TOC rail](../architecture/collapsible-toc-rail.md#rail-and-no-rail-pages-the-column-shift-is-accepted).
 
 The token is described in [ADR-0045](../adr/0045-frame-width-token.md), and the
-120rem default in [ADR-0064](../adr/0064-default-frame-cap.md).
+full-width default in [ADR-0095](../adr/0095-full-width-frame-default.md).
 
 ### Replace the site header
 

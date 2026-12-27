@@ -212,8 +212,8 @@ const DEFAULT_BASE: Record<string, string> = {
   '--dk-width-deck': '60rem',
   // The Persona card defaults to the metadata band's width (#206).
   '--dk-width-passport': 'var(--dk-width-band)',
-  // Caps the page frame at 120rem by default (ADR-0064); `100%` is full width.
-  '--dk-width-frame': '120rem',
+  // Full-width page frame by default (ADR-0095); a length such as `120rem` caps it.
+  '--dk-width-frame': '100%',
   // Mode-varying COLOUR tokens — LIGHT (default)
   '--dk-color-bg': '#ffffff',
   '--dk-color-bg-nav': '#f7f8fa',

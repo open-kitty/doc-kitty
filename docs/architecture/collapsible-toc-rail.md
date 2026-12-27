@@ -2,7 +2,7 @@
 title: Collapsible TOC rail
 description: The desktop-only collapsible on-this-page TOC rail — what it does, why it is a client augmentation rather than a PageSidebar override, and the Starlight internals it depends on.
 doc_status: active
-updated: 2026-10-25T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Architecture
 kind: Explanation
 authors:
@@ -19,6 +19,7 @@ related:
   - adr/0077-shared-disclosure-control
   - architecture/page-chrome
   - adr/0064-default-frame-cap
+  - adr/0095-full-width-frame-default
   - architecture/research/layout-guards-and-decisions
 ---
 
@@ -135,10 +136,11 @@ pixels, with the rail expanded:
 | 1920 | 480 | 624 | 144 |
 | 2560 | 800 | 944 | 144 |
 
-They were measured with a full-width frame. The 120rem default frame
-([ADR-0064](../adr/0064-default-frame-cap.md)) leaves them unchanged: the frame
-is the viewport up to 1920px, and at 2560px the frame and the column are both
-centred, so the column starts at the same place.
+They were measured with a full-width frame, the default again since
+[ADR-0095](../adr/0095-full-width-frame-default.md). A 120rem cap (the default
+under [ADR-0064](../adr/0064-default-frame-cap.md)) leaves them unchanged: the
+frame is the viewport up to 1920px, and at 2560px the frame and the column are
+both centred, so the column starts at the same place.
 
 Why the shift stays:
 

@@ -299,6 +299,39 @@ export function normaliseFooterCss(css) {
   return out;
 }
 
+/**
+ * Default changes made after the goldens were captured, as literal before/after
+ * pairs of the emitted CSS. ADR-0095 moved the frame token's default and its
+ * registered initial value from the 120rem cap back to `100%`. The goldens are not
+ * recaptured for that (see `chrome-baseline.test.ts`); the expectation moves
+ * instead, here, in a diff a reviewer sees. Each `from` must stand exactly once in
+ * the golden, so a golden that no longer has it throws rather than compares clean.
+ */
+export const GOLDEN_CSS_MOVES = [
+  { from: '--dk-width-frame:120rem;', to: '--dk-width-frame:100%;', why: 'ADR-0095: full-width frame default' },
+  {
+    from: '@property --dk-width-frame{syntax:"<length-percentage>";inherits:true;initial-value:1920px}',
+    to: '@property --dk-width-frame{syntax:"<length-percentage>";inherits:true;initial-value:100%}',
+    why: 'ADR-0095: the registered initial value is the default',
+  },
+];
+
+/**
+ * The CSS golden (`golden/css.txt`) with {@link GOLDEN_CSS_MOVES} applied: what
+ * today's build must emit once the footer rules are normalised away.
+ */
+export function goldenCss() {
+  let out = readFileSync(path.join(GOLDEN_DIR, 'css.txt'), 'utf8');
+  for (const move of GOLDEN_CSS_MOVES) {
+    const first = out.indexOf(move.from);
+    if (first === -1 || out.indexOf(move.from, first + 1) !== -1) {
+      throw new Error(`goldenCss: expected ${move.from} exactly once in golden/css.txt (${move.why}).`);
+    }
+    out = out.slice(0, first) + move.to + out.slice(first + move.from.length);
+  }
+  return out;
+}
+
 /** The version of `name` as `example/` resolves it (Starlight does not export ./package.json). */
 export function resolvedVersion(name) {
   return JSON.parse(readFileSync(path.join(EXAMPLE_DIR, 'node_modules', name, 'package.json'), 'utf8')).version;
