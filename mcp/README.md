@@ -34,9 +34,12 @@ client, the two input modes, Windows notes) lives in the docs guide:
 [docs/guides/mcp-server-quickstart.md](../docs/guides/mcp-server-quickstart.md)
 - the guide is the single owner so the story cannot drift between surfaces.
 
-In short: install `@open-kitty/doc-kitty-mcp` from the GitHub Packages npm
-registry (a token with `read:packages` is needed), or build it from source with
-`pnpm pack --filter @open-kitty/doc-kitty-mcp` and install the tarball. Then launch `doc-kitty-mcp --site <url>` or `--dir <path>`. The launch
+In short: install the tarball attached to the GitHub Release, with no token
+(`npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v<version>/open-kitty-doc-kitty-mcp-<version>.tgz`,
+from the first release after 0.9.1), or `@open-kitty/doc-kitty-mcp` from the
+GitHub Packages npm registry (a token with `read:packages` is needed), or build
+it from source with `pnpm pack --filter @open-kitty/doc-kitty-mcp` and install
+the tarball. Then launch `doc-kitty-mcp --site <url>` or `--dir <path>`. The launch
 line is exactly the one the toolkit emits into `_links.mcp.usage` and
 `llms.txt` when a site opts in with `links.mcp`; both surfaces name the
 package and point at the guide's build-from-source section.
@@ -93,10 +96,16 @@ or as fabricated content. All seven codes:
 
 ## Publishing status
 
-Published to the GitHub Packages npm registry as `@open-kitty/doc-kitty-mcp`,
-with `@open-kitty/doc-toolkit` and at the same version, from the release that
-ships #408. The package is public; GitHub Packages still needs a token with
-`read:packages` to install it. Building from source (above) needs no token.
+Each release ships the package two ways, at the toolkit's version and from the
+same verified tarball:
+
+- attached to the GitHub Release with a `SHA256SUMS` file, installable with no
+  token (from the first release after 0.9.1, #544);
+- published to the GitHub Packages npm registry as `@open-kitty/doc-kitty-mcp`
+  (from 0.9.0, #408). The package is public, but GitHub Packages still needs a
+  token with `read:packages` to install it.
+
+Building from source (above) needs no token either.
 
 ## Development
 

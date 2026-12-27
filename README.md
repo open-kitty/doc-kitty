@@ -49,7 +49,20 @@ first-class — it drives navigation, the RSS feed, and the agent-API. See
 
 ## Install the published toolkit
 
-`@open-kitty/doc-toolkit` is published to the **GitHub Packages** npm registry
+Install it from its **GitHub Release**, with no token and no `.npmrc`:
+
+```sh
+pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.9.1/open-kitty-doc-toolkit-0.9.1.tgz astro @astrojs/starlight @astrojs/sitemap
+```
+
+Each release attaches the toolkit and MCP server tarballs, with a `SHA256SUMS`
+file, to its [GitHub Release](https://github.com/open-kitty/doc-kitty/releases),
+starting with the first release after 0.9.1. Until that release is out, use
+GitHub Packages below.
+
+### Or from GitHub Packages, with a token
+
+`@open-kitty/doc-toolkit` is also published to the **GitHub Packages** npm registry
 (`npm.pkg.github.com`), not the public npm registry. The package is **public**
 there, but GitHub Packages never serves a package anonymously, so installing it
 needs a GitHub token with the `read:packages` scope. Any such token works: you
