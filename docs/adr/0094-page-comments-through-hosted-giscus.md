@@ -86,6 +86,39 @@ The constraints:
    `<html data-theme>`, and the site toggle is sent to the iframe with giscus's
    `setConfig` message. The block itself uses Starlight's tokens.
 
+## Differences from the plan and its issues
+
+The [page feedback plan](../plans/features/page-feedback.md) (slice 2) and its
+issues (#319 for the slice, #325 for the config contract) sketch the option.
+This decision differs from them in these points:
+
+- **No `scope` key.** Every thread is a page thread, so `feedback.comments`
+  takes no `scope` and refuses one as an unknown key. Section threads (slice 4)
+  add `scope`, with `page` as its default, without changing what a site sets
+  today.
+- **Per-section enablement is the `sections` list, not `sections.yaml`.** A
+  site lists the registry section ids that get comments under
+  `feedback.comments.sections`; nothing is read from `sections.yaml`, and a
+  section cannot opt out there. Per page, `feedback: false` works as planned,
+  and `feedback: { comments: false }` does the same.
+- **The `feedback` contract covers comments only.** `feedback.editLink`
+  (slice 1, #150), the guard for verbatim open-pack artefacts and the later
+  provider names are not decided here: `feedback` accepts only `comments` until
+  those slices add their keys. #325 asks for one ADR on the whole contract;
+  this one records its comments part.
+- **Generated pages follow `sourceLink()`.** A page with an ownership
+  `generated` stamp gets no comments, as #325 proposes; a page the scaffold
+  only started keeps them.
+- **The term is the slug with a site prefix.** The default term is
+  `termPrefix` and the slug, not the bare slug, so sites that share a category
+  stay apart; with no `termPrefix` it is the bare slug.
+- **Not only GitHub sites.** The repository holding the threads is on GitHub,
+  but the site's own `repository` need not be: `giscus.repo` names it.
+- **Additions.** The disclosure and the reader's click (`load`), the
+  `labels`, per-page thread pins (`number`, `term`) and per-page repository
+  and category, the other giscus mappings, and the exclusion of the 404 page
+  and print documents are not in the plan.
+
 ## Consequences
 
 ### Positive
