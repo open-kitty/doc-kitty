@@ -51,6 +51,7 @@ jobs:
       repo_docs: ${{ steps.filter.outputs.repo_docs }}
       workflows: ${{ steps.filter.outputs.workflows }}
       force: ${{ steps.base.outputs.force }}
+      last_deployed: ${{ steps.base.outputs.last_deployed }}
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -63,6 +64,7 @@ jobs:
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: node .github/scripts/deploy-base.mjs
 
       - name: Filter changed paths
@@ -191,8 +193,8 @@ jobs:
           path: pages-dist
 
   # --- Deploy: publish the built artifact to Pages. ---------------------------
-  # Depends on build; when build is gated out (a repo_meta-only push) this skips too,
-  # so no redeploy happens.
+  # Depends on build; when build is gated out (nothing deployable changed since
+  # the last successful deployment) this skips too, so no redeploy happens.
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -209,24 +211,24 @@ jobs:
   # green either way. Without this summary a skipped run looks like a publish,
   # also when it sits on top of an earlier build that failed.
   report:
-    needs: [build, deploy]
+    needs: [detect-changes, build, deploy]
     if: always()
     runs-on: ubuntu-latest
-    permissions:
-      deployments: read
+    # Reads nothing from the API: the live SHA comes from detect-changes.
+    permissions: {}
     steps:
       - name: Summarize the outcome
         env:
-          GH_TOKEN: ${{ github.token }}
           BUILD: ${{ needs.build.result }}
           DEPLOY: ${{ needs.deploy.result }}
+          # The last SUCCESSFUL deployment, as the path gate saw it (#276).
+          LIVE: ${{ needs.detect-changes.outputs.last_deployed }}
         run: |
-          live=$(gh api "repos/${{ github.repository }}/deployments?environment=github-pages&per_page=1" --jq '.[0].sha' 2>/dev/null || true)
-          live=${live:-unknown}
+          live=${LIVE:-unknown}
           if [ "$DEPLOY" = "success" ]; then
             echo "Deployed \`${{ github.sha }}\` to GitHub Pages." >> "$GITHUB_STEP_SUMMARY"
           elif [ "$BUILD" = "skipped" ]; then
-            echo "Skipped: nothing deployable changed since the last successful deployment. Nothing was built or published; the latest Pages deployment is \`$live\`." >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped: nothing deployable changed since the last successful deployment. Nothing was built or published; the live Pages deployment is \`$live\`." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Not deployed (build: $BUILD, deploy: $DEPLOY). The latest Pages deployment is \`$live\`. The next push deploys it, whatever it changes, because the gate diffs from the last successful deployment; to publish sooner, re-run this run or dispatch the workflow." >> "$GITHUB_STEP_SUMMARY"
+            echo "Not deployed (build: $BUILD, deploy: $DEPLOY). The live Pages deployment is \`$live\`. The next push deploys it, whatever it changes, because the gate diffs from the last successful deployment; to publish sooner, dispatch the workflow, which builds the current main." >> "$GITHUB_STEP_SUMMARY"
           fi

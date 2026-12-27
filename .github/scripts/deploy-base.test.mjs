@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { lastSuccessfulSha, chooseDeployBase, gitIsAncestor } from './deploy-base.mjs';
+import { lastSuccessfulSha, chooseDeployBase, gitIsAncestor, run } from './deploy-base.mjs';
 import { deriveChangeGroups } from './derive-change-groups.mjs';
 
 const dep = (sha, ...states) => ({ sha, statuses: states.map((state) => ({ state })) });
@@ -94,4 +94,44 @@ test('negative: a repo_meta-only push on top of a deployed SHA still skips', (t)
   const g = changedGroups(repo, choice.base, c);
   assert.equal(choice.force, false);
   assert.deepEqual([g.code, g.example_content, g.repo_docs, g.workflows], [false, false, false, false]);
+});
+
+test('chooseDeployBase: a re-run of the SHA that is already live republishes', () => {
+  const live = chooseDeployBase({ lastDeployed: 'h', head: 'h', isAncestor: () => true, runAttempt: 2 });
+  assert.equal(live.force, true);
+  // The first attempt on a live SHA has nothing to publish.
+  const first = chooseDeployBase({ lastDeployed: 'h', head: 'h', isAncestor: () => true, runAttempt: 1 });
+  assert.deepEqual([first.base, first.force], ['h', false]);
+});
+
+// The CLI glue, with the REST API stubbed.
+function stubFetch(routes) {
+  const calls = [];
+  const impl = async (url) => {
+    calls.push(url);
+    const hit = Object.entries(routes).find(([k]) => url.includes(k));
+    if (!hit) return { ok: false, status: 404, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => hit[1] };
+  };
+  return { impl, calls };
+}
+const ENV = { GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', GITHUB_SHA: 'head', GITHUB_RUN_ATTEMPT: '1' };
+
+test('run: reads deployments newest first and stops at the first success', async () => {
+  const { impl, calls } = stubFetch({
+    'deployments?environment=github-pages': [{ id: 3, sha: 'c3' }, { id: 2, sha: 'b2' }, { id: 1, sha: 'a1' }],
+    'deployments/3/statuses': [{ state: 'failure' }],
+    'deployments/2/statuses': [{ state: 'inactive' }, { state: 'success' }],
+  });
+  const out = await run({ env: ENV, fetchImpl: impl, isAncestor: () => true, log: () => {} });
+  assert.equal(out, 'base=b2\nforce=false\nlast_deployed=b2\n');
+  assert.equal(calls.some((u) => u.includes('deployments/1/statuses')), false, 'no read past the first success');
+});
+
+test('run: an API error forces a deploy and warns', async () => {
+  const logs = [];
+  const { impl } = stubFetch({});
+  const out = await run({ env: ENV, fetchImpl: impl, isAncestor: () => true, log: (m) => logs.push(m) });
+  assert.equal(out, 'base=\nforce=true\nlast_deployed=\n');
+  assert.match(logs[0], /^::warning::could not read the Pages deployments/);
 });
