@@ -321,7 +321,9 @@ describe('the chrome fixture', () => {
 
   describe('NFR-009: the link gate, on a root and a based build', () => {
     const gate = (dist: string, base: string) =>
-      spawnSync(process.execPath, [LINK_GATE, dist, '--base', base, '--site', 'https://spec-kitty.github.io', '--no-external-images'], { encoding: 'utf8' });
+      // From the dist it checks: the fixture builds under example/ and the control copy
+      // under the temp dir, both outside src/, where vitest runs (#457).
+      spawnSync(process.execPath, [LINK_GATE, dist, '--base', base, '--site', 'https://spec-kitty.github.io', '--no-external-images'], { encoding: 'utf8', cwd: dist });
     const scratch: string[] = [];
     afterAll(() => {
       for (const dir of scratch) rmSync(dir, { recursive: true, force: true });
