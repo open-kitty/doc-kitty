@@ -9,6 +9,163 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 <!-- Unreleased entries live in docs/changelog/unreleased/ as one file per change and are written here at release time. Do not add entries here. -->
 
+## [0.10.0] — 2026-12-27
+
+### 💥 Breaking
+
+- **Every `dockitty-*` command keeps its path arguments inside the project
+  (#457, #558).** Before, only `dockitty-tom-annex`, `dockitty-read-pack`,
+  `dockitty-assert-pdf` and the `--harness` roots of `dockitty-skills` checked
+  where a path led. The other commands read and wrote wherever their arguments
+  pointed, so a mistyped path could reach files outside the project:
+  `dockitty-export-okf --out ../somewhere`, for example, emptied that folder
+  before it wrote the bundle. Now every path argument must resolve inside the
+  project root: the working directory, or the folder you pass with `--root`.
+  Otherwise the command exits 2 with a message that names the argument, and
+  reads or writes nothing. Paths are compared after symlinks are resolved, so
+  a project reached through a symlink works, and a symlink that leads out is
+  refused, also one whose target does not exist yet. `dockitty-generate-feature-pages` confines its paths to its
+  own `--root`. `dockitty-read-pack` keeps confining them to the repository root
+  (`--repo-root`, or `--root`). `dockitty-skills --target` stays an explicit
+  choice of any folder. Arguments that commands echo in a log line have their
+  control characters escaped. **To upgrade:** a site whose docs sit outside the
+  site project adds `--root ..` to the gates it runs from `site/`. A site that
+  runs `dockitty-generate-feature-pages` from `site/` on `../features` passes
+  `--root ..` and paths relative to the repository instead. See
+  [the migration guide](docs/migrations/command-paths-stay-inside-the-project.md)
+  and
+  [Paths stay inside the project](docs/guides/consumer-setup.md#paths-stay-inside-the-project).
+
+- **The page frame is full width by default again (#547).** Before, from 0.4.0, the
+  frame was capped at 120rem (1920px) and centred. On a wider screen that left
+  a gutter on each side, with the header and the sidebar tint running to the
+  edges and the "On this page" rail and its toggle ending at the frame's edge.
+  Now `--dk-width-frame` defaults to `100%`, and so does its registered initial
+  value, so the layout follows Starlight's own at every width. Layouts at
+  1920px and narrower are unchanged. **To keep the cap:**
+  `:root { --dk-width-frame: 120rem; }`. See
+  [ADR-0095](docs/adr/0095-full-width-frame-default.md).
+
+### Added
+
+- **The MCP server reports each page's standing (#543).** Before, no
+  `doc-kitty-mcp` tool said whether a page was active or superseded, or what
+  kind of page it was, so an agent reading through MCP could not tell an
+  active page from a superseded one. Now `list_pages`, `search_pages` and
+  `get_page` carry each page's `doc_status` and `kind`, verbatim from the same
+  index record the web pages, `api/` and the OKF export use. Drafts are never
+  served to MCP clients, because the agent surfaces drop them; the draft
+  policy is open as #476. See [mcp/README.md](mcp/README.md#page-standing).
+
+- **Install the toolkit and the MCP server without a token (#544).** Before,
+  `@open-kitty/doc-toolkit` and `@open-kitty/doc-kitty-mcp` installed only from
+  GitHub Packages, which needs a GitHub token with `read:packages` even for
+  public packages. Now each release attaches both tarballs, with a
+  `SHA256SUMS` file, to its GitHub Release, so
+  `npm install https://github.com/open-kitty/doc-kitty/releases/download/v<version>/open-kitty-doc-toolkit-<version>.tgz`
+  works with no account. The release attaches the same verified bytes it
+  publishes to GitHub Packages, which is unchanged. See
+  [Releasing](docs/operations/releasing.md#release-assets-the-token-free-route)
+  and [Consumer setup](docs/guides/consumer-setup.md#quick-install).
+
+- **Opt-in page comments through the hosted giscus.** Before, a page had no
+  place for readers to respond. Now a site that sets `feedback.comments`
+  (`provider: 'giscus'`, with its repository and discussion category ids) gets
+  a comments block after the article of each published page, stored in GitHub
+  Discussions. The block shows a third-party disclosure (what giscus.app and
+  GitHub receive, and the privacy policies; a site's label adds a note before
+  it and cannot replace it) and a "Discuss on GitHub" link, and loads giscus
+  only when the reader asks (or, with `load: 'visible'`, when it scrolls into
+  view). Drafts and generated pages (glossary, Gherkin) never get comments; a
+  page opts out with `feedback: false` or keeps a thread after a move with
+  `feedback.comments.number` or `.term`. The widget follows the site's light
+  and dark modes. Off by default: a site without the option builds the same
+  pages and makes no giscus request. See
+  [ADR-0094](docs/adr/0094-page-comments-through-hosted-giscus.md) and
+  [Page comments](docs/guides/page-comments.md).
+
+### Changed
+
+- **A site with OpenAPI pages no longer pins `@astrojs/markdown-satteri`
+  (#531).** Before, the toolkit pinned the renderer's Markdown processor to
+  0.4.4 exactly, while astro 7.4.13 depends on `^0.4.10`, so a site that
+  followed the pin installed two copies, and the reference pages rendered with
+  a different one from the rest of the site. Now the toolkit pins only
+  `starlight-openapi`, whose peer is served by the copy astro and Starlight
+  bring, and the build no longer warns about the processor's version. A site
+  that pinned it runs `pnpm remove @astrojs/markdown-satteri` and then
+  `pnpm dedupe`, so the lockfile drops the old copy. See
+  [the migration note](docs/migrations/satteri-pin-and-security-overrides.md).
+
+- **DocKitty is licensed under the EUPL-1.2 or later.** Before, the toolkit,
+  `@open-kitty/doc-toolkit` and `@open-kitty/doc-kitty-mcp` were MIT-licensed.
+  Now `LICENSE` holds the EUPL-1.2 (SPDX `EUPL-1.2+`), with "Open Kitty
+  Community and contributors" as licensor. Releases up to v0.9.1 remain
+  available under MIT, whose text and Spec Kitty, Inc. and Open Kitty Community
+  notices stay in `LICENSE-MIT`. `NOTICE` adds an output exception: files the
+  toolkit generates or copies into your project may be used on any terms.
+  Contributions are inbound = outbound and need a DCO 1.1 sign-off (`DCO`).
+
+### Fixed
+
+- **A code change is deployed even when a later push replaces its waiting
+  deploy (#276).** Before, the deploy workflow diffed each push against its own
+  previous commit. The `pages` group keeps one pending run, so a push that
+  touched only repository Markdown (`agents/`, root files) could replace a code
+  deploy that was still waiting, skip the build, and leave the code change
+  undeployed until the next deployable push. Now the path filter diffs from the
+  last successful Pages deployment to the pushed commit, and deploys anyway when
+  that deployment is unknown or is not in the pushed history.
+
+- **The MCP server connects with clients on protocol revision 2026-07-28 (#408).**
+  Before, `doc-kitty-mcp` served only the 2025 era over stdio: a client's
+  opening `server/discover` probe was answered "Method not found", so a client
+  pinned to 2026-07-28 could not connect and an auto-negotiating one fell back
+  to 2025-11-25. Now the server answers `server/discover` and serves the whole
+  conversation on 2026-07-28, and 2025-era clients that open with `initialize`
+  are served as before. A client claiming a revision the server cannot serve
+  gets an error naming the supported ones. See
+  [mcp/README.md](mcp/README.md#protocol-support-nfr-004).
+
+### Security
+
+- **The toolkit maintains the pnpm overrides a site needs for transitive
+  advisories (#506).** Before, each site found and patched advisories in
+  packages that svgo and mermaid pull in on its own, because the fixes are
+  outside those parents' ranges. Now the toolkit ships one set as
+  `dockitty.consumerOverrides` in its `package.json`, builds its own sites with
+  it, and shows it in
+  [Security overrides](docs/guides/consumer-setup.md#security-overrides) for a
+  site to copy into `pnpm-workspace.yaml`: `css-what` 8.1.0 or later, and
+  `katex` 0.19 (0.18.2 has the fix, and katex 0.18.11 is deprecated in
+  favour of 0.19). The
+  `katex` override covers client-side diagrams. Build-mode diagrams run
+  mermaid's own bundle, whose copy of katex no override reaches. `semver` and
+  `vite` need no override: a refreshed lockfile resolves their fixes. See
+  [the migration note](docs/migrations/satteri-pin-and-security-overrides.md).
+
+### Documentation
+
+- **The plans match the tracker (#407).** Before, the roadmap said the toolkit
+  was at `0.1.0`, dated its status September 2026, and reached few of the
+  tracker's epics. Now it says the toolkit is at `0.9.1` with `0.10.0` next,
+  lists the tracker's outcome milestones, and reaches every open epic with its
+  MoSCoW level and status, which follow the tracker's priorities. New feature
+  pages cover core docsite parity, agent retrieval fidelity, generated
+  reference pages, and print and PDF output. The book content type and the
+  projection pipeline say what their Won't covers, the design-readiness page is
+  retired, and `AGENTS.md` records that an issue's native type is its only kind.
+
+- **Doc Kitty is named as the owner of the Kitty Variation doctrine (#507).**
+  Before, the doctrine was held in Doc Kitty's `doctrine/kitty-variation/` and
+  in Open Packs' `writing` pack, and nothing said which copy was authoritative.
+  Now ADR-0096, accepted by the Architect, `doctrine/README.md`, `AGENTS.md`
+  and the convention page say that Doc Kitty owns it, and that Open Packs is to
+  take its copy from a Doc Kitty release artefact, not by hand. How the release
+  carries the files and how Open Packs takes them is settled under #507. The
+  files and the vocabulary are unchanged. See
+  [ADR-0096](docs/adr/0096-doc-kitty-owns-the-kitty-variation-doctrine.md).
+
 ## [0.9.1] — 2026-12-26
 
 ### Added
@@ -2377,7 +2534,8 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/open-kitty/doc-kitty/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/open-kitty/doc-kitty/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.3...v0.8.4
