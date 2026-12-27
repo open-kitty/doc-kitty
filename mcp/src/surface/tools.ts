@@ -49,7 +49,8 @@ interface SiteCapabilities {
 /**
  * A page's standing (#543): its `doc_status` and `kind`, verbatim from the
  * index record the other surfaces (web pages, `api/`, the OKF export) read,
- * so an agent can tell a draft or superseded page from an active one.
+ * so an agent can tell an active page from a superseded one. Drafts never
+ * reach this server: the agent surfaces drop them (policy open as #476).
  */
 interface PageStanding {
   doc_status: string;
@@ -121,7 +122,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
       title: 'List pages',
       description:
         'Page summary records ({ id, section, title, description, keywords, doc_status, kind, uri }) in ' +
-        'published registry order. doc_status is the page\'s standing (for example draft, active or ' +
+        'published registry order. doc_status is the page\'s standing (for example active or ' +
         'superseded) and kind says how to read it. Pass a section id to keep only that section. The ' +
         'site-root section carries the well-known empty id.',
       inputSchema: fromJsonSchema<{ section?: string }>({
