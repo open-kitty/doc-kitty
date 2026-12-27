@@ -118,7 +118,7 @@ Counts are of open issues on 2026-12-27.
 | [Reference pages generated from source data](https://github.com/open-kitty/doc-kitty/milestone/8) | Schemas, CLIs, configuration, event types, bibliographies and code references render from source data, with a drift check. | [#353](https://github.com/open-kitty/doc-kitty/issues/353) | 10 (P2 3, P3 7) |
 | [Ways of working and work records rendered](https://github.com/open-kitty/doc-kitty/milestone/9) | Packs, a repository's active charter, an organisation's effective set and its Missions and Ops render from the owning component's contract. | [#328](https://github.com/open-kitty/doc-kitty/issues/328), [#345](https://github.com/open-kitty/doc-kitty/issues/345) | 15 (P2 3, P3 12) |
 | [Print and PDF](https://github.com/open-kitty/doc-kitty/milestone/10) | A section prints cleanly, and CI produces a deterministic, verified PDF per section. | [#377](https://github.com/open-kitty/doc-kitty/issues/377) | 6 (P2 1, P3 5) |
-| [Readers can respond](https://github.com/open-kitty/doc-kitty/milestone/11) | A page can offer edit links and comments under one opt-in feedback contract. | [#318](https://github.com/open-kitty/doc-kitty/issues/318) | 8 (P3 8) |
+| [Readers can respond](https://github.com/open-kitty/doc-kitty/milestone/11) | A page can offer edit links and comments under one opt-in feedback contract. | [#318](https://github.com/open-kitty/doc-kitty/issues/318) | 8 (P2 1, P3 7) |
 | [Migration without shims](https://github.com/open-kitty/doc-kitty/milestone/13) | A site moving from another generator, such as DocFX, needs no wrapper scripts. | [#351](https://github.com/open-kitty/doc-kitty/issues/351) | 6 (P2 3, P3 3) |
 | [Toolkit verification and docs tell the truth](https://github.com/open-kitty/doc-kitty/milestone/14) | Every CI lane checks what it claims, and the toolkit's own docs, plans and doctrine match current behaviour, each with one owner. | [#355](https://github.com/open-kitty/doc-kitty/issues/355) | 8 (P1 1, P2 2, P3 5) |
 
@@ -142,7 +142,7 @@ milestones have no epic: their issues stand alone.
 | Diagrams (Mermaid + PlantUML) | M5 / #13 | Should | Extended | ✅ Done | Client-side (M5) then build-time static SVG (#13, ADR-0040), self-contained, dual-mode. Legibility follow-ups are in the milestone "Diagrams are legible everywhere". |
 | Glossary + Contextive | M4 | Should | Extended | ✅ Done | Ubiquitous-language support; multi-context autolinking, hover preview, `:term` directive. |
 | Example content from ars-rethorica | ars-rethorica-example | Could | Extended | ✅ Done | The ars-rethorica showcase corpus (Introduction, Preamble, Book I 15 chapters, Book II/III landings, generated rhetoric glossary, two reader personas). |
-| Doctrine variation | M7 | Should | Extended | ✅ Done | Native `_meta/charter.yaml` governs the whole convention (#100, ADR-0042). The Kitty Variation is also staged as pack-ready doctrine (#467, #503); where that doctrine lives is #507. |
+| Doctrine variation | M7 | Should | Extended | ✅ Done | Native `_meta/charter.yaml` governs the whole convention (#100, ADR-0042). The Kitty Variation is also staged as pack-ready doctrine (#467, #503), and Doc Kitty holds the Kitty Variation doctrine (#507). |
 | Gherkin feature pages | — | Should | Extended | ✅ Done | Opt-in `gherkin` preset: `.feature` files become glossary-linked `Specification` pages with a `--check` drift gate (ADR-0046). |
 | Gherkin scenario results | #162 | Could | Extended | ✅ Done | `gherkin.results`: each scenario's last result from the site's Cucumber report (ADR-0055). |
 | [OpenAPI reference pages](../architecture/openapi-pages.md) | #285 | Should | Extended | ✅ Done | Versioned API reference from OpenAPI files, in every agent surface (0.6.0, 0.7.0; ADR-0078). |
@@ -151,21 +151,23 @@ milestones have no epic: their issues stand alone.
 | [Core docsite parity](./features/core-docsite-parity.md) | #351 | Should | Extended | 🚧 In progress | Spec Kitty core's DocFX gaps, closed in the toolkit instead of in core's scripts. |
 | [Agent retrieval fidelity](./features/agent-retrieval-fidelity.md) | #352 | Should | Extended | 🚧 In progress | Every agent route answers as well as the Markdown tree. |
 | [Generated reference pages](./features/generated-reference.md) | #353 | Should | Extended | 🚧 In progress | The generated-section contract (ADR-0087) shipped; the schema and CLI generators are next. |
+| [Page feedback](./features/page-feedback.md) | #318 | Should | Extended | 🚧 In progress | Page comments through giscus landed for 0.10.0 (#545, ADR-0094); the edit link and section comments remain. |
 | [Print and PDF output](./features/print-and-pdf.md) | #377 | Could | Extended | 🚧 In progress | Print layer, section routes and the CI PDF lane shipped (0.8.0); making the PDF check required (#381) and paged-media polish remain. |
 | [Large hubs](./features/large-hubs.md) | #340 | Could | Extended | 🚧 In progress | Sidebar child cap (0.8.0) and paged listing (0.8.1) shipped; progressive listing (#343) remains. |
-| [Page feedback](./features/page-feedback.md) | #318 | Could | Extended | 🚧 In progress | Page comments through giscus landed for 0.10.0 (#545, ADR-0094); the edit link and section comments remain. |
 | Corpus scale and fidelity | [#286](https://github.com/open-kitty/doc-kitty/issues/286) | Could | Extended | ⛔ Not started | Agent surfaces past a few thousand pages, charter-added types and kinds, and on-page `sources` and `verified`. |
 | doc-kitty repo health | [#355](https://github.com/open-kitty/doc-kitty/issues/355) | Could | — | 🚧 In progress | Own docs, tests, CI and OpenAPI hardening; includes the Sätteri port (#148, deferred until Astro removes the old options or Sätteri's plugin API is stable). |
-| [Missions and Ops pages](./features/mission-status-portal.md) | #345 | Could | Extended | 📋 Planned | The ADR shipped (0.8.0, ADR-0082); slices 2–4 are held by Clear Bearings G1 and wait on core asks spec-kitty#7627–#7629. #350 (roadmap pages read from the tracker) sits here and needs a design pass. |
+| [Missions and Ops pages](./features/mission-status-portal.md) | #345 | Could | Extended | 📋 Planned, deferred | The ADR shipped (0.8.0, ADR-0082); slices 2–4 are held by Clear Bearings G1 and wait on core asks spec-kitty#7627–#7629. #350 (roadmap pages read from the tracker) sits here and needs a design pass. |
 | QA portal | — | Could | Extended | 📐 Design-only | Repository portal; depends on CI test artifacts. |
 | Ticketing report | — | Could | Extended | 📐 Design-only | Repository portal; adaptor work, GitHub first. |
 | Selective/redacted publishing (projection) | M8 | Won't | Out | ⏸ Deferred | Only needed to publish a filtered subset of a private tree; revisit on demand. |
 | Book / manuscript content type | — | Won't | Out | ⏸ Deferred | Competes with Leanpub; we stay docsite + presentations. Print and PDF output is in scope (#377). |
-| EU DPA / TOM support | #400 | Won't | Out | ⏸ Retired | Shipped as opt-ins (ADR-0080, [research](../architecture/research/eu-dpa-compatibility.md)); no new work (2026-12-27). |
+| EU DPA / TOM support | #400 | Won't | Out | ⏸ Retired | Shipped as opt-ins (ADR-0080, [research](../architecture/research/eu-dpa-compatibility.md)); no new work (2026-12-27). Won't because the epic was closed as not planned, not by the priority rule. |
 
 Status legend: ✅ Done · 🚧 In progress (some slices shipped) · 📋 Planned
 (designed and filed, no slice delivered beyond its ADR) · ⛔ Not started ·
 📐 Design-only (spec'd, no delivered code) · ⏸ Deferred or retired (Won't).
+A status followed by "deferred" (as in 📋 Planned, deferred) marks an epic
+that carries `status:deferred` in the tracker.
 
 Not every open issue has an epic. Two that the plans name: #289 (bibliography
 pages) sits under generated reference (#353), and #350 under Missions and Ops

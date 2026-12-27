@@ -58,6 +58,8 @@ priority: P0 and P1 are Must, P2 is Should, P3 is Could.
   [ADR-0058](../../adr/0058-build-state-owner-and-config-split.md)).
 - [Gherkin feature pages](./gherkin-feature-pages.md) (Should) — `.feature` files
   rendered as glossary-linked `Specification` pages.
+- [Page feedback](./page-feedback.md) (Should) — toggleable edit-this-page and
+  page or section comments.
 
 ## Could
 
@@ -69,8 +71,6 @@ priority: P0 and P1 are Must, P2 is Should, P3 is Could.
 - [Ticketing report](./ticketing-report.md) (Could) — a report over issue trackers.
 - [Gherkin scenario results](./gherkin-scenario-results.md) (Could) — each scenario's
   last result from the site's Cucumber report.
-- [Page feedback](./page-feedback.md) (Could) — toggleable edit-this-page and
-  page or section comments.
 - [Large hubs](./large-hubs.md) (Could) — a sidebar child cap and paged,
   filterable hub listings for sections with hundreds of children.
 - [Print and PDF output](./print-and-pdf.md) (Could) — clean browser printing
