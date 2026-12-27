@@ -239,32 +239,52 @@ here, and drop the hedge from the README and the consumer setup guide.
    section as its notes, marked latest only when it is the newest stable
    version. The job runs only after a successful publish; a rehearsal prints
    what it would create (the "GitHub Release plan" step, which also runs
-   before a tag's publish) and creates nothing. If the job failed, create the
-   release by hand with the same title, notes and latest flag:
-   `node .github/scripts/github-release.mjs --version <version>` writes the
-   notes to `release-notes.md` and prints `latest: …` and `prerelease: …`;
-   then run `gh release create v<version> --verify-tag --title "DocKitty
-   <version>" --notes-file release-notes.md --latest=<the printed value>`,
-   adding `--prerelease` for a version with a `-`. Do not leave `--latest`
-   out: GitHub would otherwise mark an older backfilled version latest. A
-   re-run of the job after that finds the release and stops green, or fails if
-   the release has no assets. Check that the release lists the two `.tgz`
-   files and `SHA256SUMS`, and that a token-free `npm install <asset URL>`
-   works.
+   before a tag's publish) and creates nothing. Check that the release lists
+   the two `.tgz` files and `SHA256SUMS`, and that a token-free
+   `npm install <asset URL>` works.
 
-   **Creating it by hand, attach the assets in the same command:** releases are
-   immutable, so a release published without them can never get them. Download
-   the run's `npm-tarball` artifact into a folder (it is kept 7 days; after
-   that, `npm pack @open-kitty/doc-toolkit@<version>` and
-   `npm pack @open-kitty/doc-kitty-mcp@<version>` fetch the same bytes from
-   GitHub Packages with a `read:packages` token). Run
-   `node .github/scripts/release-assets.mjs --version <version> --dir <folder>`
-   to check the set and write `SHA256SUMS`, and pass the three files to
-   `gh release create v<version> <folder>/open-kitty-doc-toolkit-<version>.tgz
-   <folder>/open-kitty-doc-kitty-mcp-<version>.tgz <folder>/SHA256SUMS
-   --verify-tag …` with the flags above. A release already published without
-   assets cannot be repaired: the version stays on GitHub Packages only, and
-   the next patch release carries assets again.
+   **If the job failed, re-run it first.** On the run's page, choose **Re-run
+   failed jobs**, which re-runs `github-release` against the publish that
+   already succeeded. Do not choose **Re-run all jobs**: it re-runs `publish`,
+   GitHub Packages answers 409 for a version that is already out, and
+   `github-release`, which runs only after a successful publish, is skipped.
+   A re-run that finds the release stops green when it is published with its
+   assets, attaches them and publishes it when it is still a draft, and fails
+   when it is published without them. The "already has its assets" check
+   compares file names, not checksums.
+
+   **If the re-run fails too, create the release by hand, with its assets in
+   the same command.** Releases are immutable, so a release published without
+   its assets can never get them. Never run `gh release create` without the
+   three files.
+
+   1. Download the run's `npm-tarball` artifact into a folder. It is kept 7
+      days; after that, `npm pack @open-kitty/doc-toolkit@<version>` and
+      `npm pack @open-kitty/doc-kitty-mcp@<version>` fetch the same bytes from
+      GitHub Packages with a `read:packages` token.
+   2. Run `node .github/scripts/release-assets.mjs --version <version> --dir <folder>`
+      to check the set and write `SHA256SUMS` beside the tarballs.
+   3. Run `node .github/scripts/github-release.mjs --version <version>`. It
+      writes the notes to `release-notes.md` and prints `latest: …` and
+      `prerelease: …`.
+   4. Create the release with the three files, the title, the notes and the
+      printed `latest` value in one command, as the workflow does:
+
+      ```sh
+      gh release create v<version> \
+        <folder>/open-kitty-doc-toolkit-<version>.tgz \
+        <folder>/open-kitty-doc-kitty-mcp-<version>.tgz \
+        <folder>/SHA256SUMS \
+        --verify-tag --title "DocKitty <version>" \
+        --notes-file release-notes.md --latest=<the printed value>
+      ```
+
+      Add `--prerelease` for a version with a `-`. Do not leave `--latest`
+      out: GitHub would otherwise mark an older backfilled version latest.
+
+   A release already published without assets cannot be repaired: the version
+   stays on GitHub Packages only, and the next patch release carries assets
+   again.
 9. **Check the visibility.** Read the `visibility` job of the release run. If it
    read the value, it passed. If it warned that the visibility was not verified,
    do the [manual check](#how-it-is-checked) and record the date. This applies to
