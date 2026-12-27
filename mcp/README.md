@@ -16,11 +16,16 @@ network in `--dir` mode.
 
 - SDK: `@modelcontextprotocol/server` **2.4.0** (the v2 line), an exact pin and
   the package's one declared runtime dependency.
-- The supported MCP spec revision is the one bundled with that pin - the v2
-  line tracks the current (2026-07-28) revision. Clients negotiating a revision
-  the SDK cannot serve get a named `UNSUPPORTED_CLIENT_REVISION` error (normalized
-  from the SDK's protocol-version handshake failure) - never a silently
-  degraded conversation.
+- Revision negotiation follows the SDK's two eras. A 2026-07-28 client opens
+  with `server/discover` and is served on 2026-07-28. A 2025-era client opens
+  with `initialize` and gets the revision it asked for when the SDK supports it
+  (2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05, 2024-10-07), otherwise
+  2025-11-25. `initialize` never answers 2026-07-28: that revision is not
+  negotiated through `initialize`.
+- A client that claims a 2026-era revision the SDK cannot serve gets the SDK's
+  unsupported-protocol-version error, naming the supported revisions, and the
+  server reports `UNSUPPORTED_CLIENT_REVISION` on stderr. The conversation is
+  never silently degraded.
 
 ## Install and client configuration
 
@@ -62,7 +67,7 @@ or as fabricated content. All seven codes:
 | PAGES_LINKS_GATED | The index gates per-page artifact links off; the server degrades to index-only tools and announces it. |
 | BUILD_IDENTITY_MISMATCH | Torn corpus read: artifacts carry diverging `buildId` values (the site redeployed mid-load). Restart the server. |
 | PAGE_NOT_FOUND | The requested identifier is not present in the loaded snapshot. |
-| UNSUPPORTED_CLIENT_REVISION | The connecting client negotiated an MCP spec revision older than the supported one (announced, never silently degraded). |
+| UNSUPPORTED_CLIENT_REVISION | The connecting client claimed an MCP spec revision this server cannot serve; the wire error names the supported revisions (announced, never silently degraded). |
 
 ## Publishing status
 
