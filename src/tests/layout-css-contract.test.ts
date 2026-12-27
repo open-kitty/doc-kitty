@@ -96,7 +96,7 @@ const geometryRules = components.rules.filter(
 );
 
 describe('frame-width token registration (FR-002, FR-003)', () => {
-  it('registers --dk-width-frame so an invalid value computes to the 120rem default', () => {
+  it('registers --dk-width-frame so an invalid value computes to the full-width default', () => {
     const registration = components.atBlocks.find(
       (b) => b.prelude === '@property --dk-width-frame',
     );
@@ -104,10 +104,11 @@ describe('frame-width token registration (FR-002, FR-003)', () => {
     const body = registration!.body.replace(/\s+/g, ' ');
     expect(body).toContain("syntax: '<length-percentage>'");
     expect(body).toContain('inherits: true');
-    // 120rem at 16px. An `@property` initial value must be computationally
-    // independent, so `120rem` would make the browser drop the registration.
-    expect(body).toContain('initial-value: 1920px');
-    expect(body).not.toMatch(/initial-value:[^;]*(r?em|vw|vh|%)/);
+    // ADR-0095: the full-width default. An `@property` initial value must be
+    // computationally independent: a percentage is, but a font- or
+    // viewport-relative length would make the browser drop the registration.
+    expect(body).toContain('initial-value: 100%');
+    expect(body).not.toMatch(/initial-value:[^;]*(r?em|vw|vh)/);
   });
 
   it('theme.css and the Default catalog agree on the token and its default', () => {
@@ -115,8 +116,8 @@ describe('frame-width token registration (FR-002, FR-003)', () => {
       (r) => r.selector === ':root' && '--dk-width-frame' in r.decls,
     );
     expect(root, 'theme.css :root does not declare --dk-width-frame').toBeDefined();
-    expect(root!.decls['--dk-width-frame']).toBe('120rem');
-    expect(resolveTheme(undefined).tokens['--dk-width-frame']).toBe('120rem');
+    expect(root!.decls['--dk-width-frame']).toBe('100%');
+    expect(resolveTheme(undefined).tokens['--dk-width-frame']).toBe('100%');
   });
 
   // reading-width mission (issue 154, ADR-0053): the reading column is declared

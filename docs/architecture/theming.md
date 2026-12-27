@@ -2,7 +2,7 @@
 title: Theming and chrome
 description: "How a consumer changes the docsite's look and chrome without forking: slots, tokens, and per-kind layouts."
 doc_status: active
-updated: 2026-12-25T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Architecture
 kind: Reference
 authors:
@@ -18,6 +18,7 @@ related:
   - adr/0053-reading-width
   - adr/0063-sidebar-carrier
   - adr/0064-default-frame-cap
+  - adr/0095-full-width-frame-default
   - guides/theme-header
   - architecture/metadata-model
 ---
@@ -95,22 +96,23 @@ dark selector, so a brand or consumer override applies in both modes.
 
 The page frame holds the sidebar, the reading pane and the "On this page" rail.
 The reading pane is the area between sidebar and rail; the reading column is the
-text block centred in it, at most 960px (60rem). The frame is capped at 120rem
-(1920px) by default, so it spans the viewport up to 1920px and is centred on a
-wider screen. To change the cap, set one token on `:root` in a stylesheet your
-theme loads through `customCss`. To keep the full width:
+text block centred in it, at most 960px (60rem). The frame is full width by
+default, as in stock Starlight. To cap it, set one token on `:root` in a
+stylesheet your theme loads through `customCss`. For the 120rem cap that was the
+default from 0.5.0 to 0.9.x, which spans the viewport up to 1920px and is
+centred on a wider screen:
 
 ```css
-:root { --dk-width-frame: 100%; }
+:root { --dk-width-frame: 120rem; }
 ```
 
 | | |
 |---|---|
 | Token | `--dk-width-frame` |
-| Default | `120rem` (1920px) |
+| Default | `100%` (full width) |
 | Accepts | a length (`120rem`, `1440px`) or a percentage (`100%`, `80%`) |
 | Applies from | the 50rem breakpoint; below it the frame is never capped |
-| Invalid value | behaves as `120rem` |
+| Invalid value | behaves as `100%` |
 
 What follows a cap that is narrower than the viewport:
 
@@ -122,7 +124,7 @@ What follows a cap that is narrower than the viewport:
   rail's edge;
 - on a right-to-left page all of this is mirrored.
 
-With the default on a 2560px viewport the frame is 1920px wide, from 320px to
+Under a 120rem cap on a 2560px viewport the frame is 1920px wide, from 320px to
 2240px. A 90rem or 100rem cap would leave only 24px or 32px beside the column
 on a rail page at that width, which is why the docs no longer suggest a 90rem
 cap.
@@ -134,17 +136,17 @@ Three things to know:
   `:root`. A token set on a descendant element caps the frame and leaves those
   three at the viewport edge.
 - **An invalid value is harmless.** The token is a registered property
-  (`@property`, `<length-percentage>`, initial value `120rem`), so
-  `--dk-width-frame: banana` computes to `120rem` and the layout is the default.
+  (`@property`, `<length-percentage>`, initial value `100%`), so
+  `--dk-width-frame: banana` computes to `100%` and the layout is the default.
 - **The rail keeps one width.** From 72rem the rail is as wide as the sidebar
   (`--dk-width-sidebar`, 18rem). The reading pane takes the rest of the frame;
-  its column is at most `--dk-width-content` (60rem, 960px). With the default
-  frame it is 528px at a 1152px viewport, 656px at 1280px and 960px from 1600px.
+  its column is at most `--dk-width-content` (60rem, 960px). On a rail page
+  it is 528px at a 1152px viewport, 656px at 1280px and 960px from 1600px.
 
 `--dk-frame-gutter` is derived. Do not set it. The token and the measurements
-behind it are in [ADR-0045](../adr/0045-frame-width-token.md); the 120rem default,
-which replaces ADR-0045's full-width default, is in
-[ADR-0064](../adr/0064-default-frame-cap.md). This page is the
+behind it are in [ADR-0045](../adr/0045-frame-width-token.md). The 120rem default
+of [ADR-0064](../adr/0064-default-frame-cap.md) replaced ADR-0045's full-width
+default; [ADR-0095](../adr/0095-full-width-frame-default.md) restores it. This page is the
 architectural description; the reference a site owner works from is
 [Cap the page width](../guides/consumer-setup.md#cap-the-page-width) in the
 consumer setup guide.
@@ -475,5 +477,6 @@ against `@astrojs/starlight@0.42.6`.
   `dk:site-header` replacement contract.
 - [ADR-0045](../adr/0045-frame-width-token.md), the `--dk-width-frame` token.
 - [ADR-0063](../adr/0063-sidebar-carrier.md), the `Sidebar` carrier.
-- [ADR-0064](../adr/0064-default-frame-cap.md), the 120rem default frame.
+- [ADR-0064](../adr/0064-default-frame-cap.md), the former 120rem default frame.
+- [ADR-0095](../adr/0095-full-width-frame-default.md), the full-width default frame.
 - [Metadata model](./metadata-model.md).

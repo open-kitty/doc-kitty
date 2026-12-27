@@ -2,7 +2,7 @@
 title: Adopting the toolkit
 description: Bring DocKitty into another repository, from an existing Common Docs tree or from scratch, and see what a build gives you.
 doc_status: active
-updated: 2026-10-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 tags: [adoption, setup]
@@ -38,7 +38,6 @@ After `pnpm build`, `dist/` contains the site plus `sitemap-index.xml`, `rss.xml
 `llms.txt`, and `/api/*.json`. Deploy `dist/` to GitHub Pages with the provided
 [`deploy.yml`](https://github.com/open-kitty/doc-kitty/blob/main/.github/workflows/deploy.yml).
 
-The page frame is capped at 120rem (1920px) by default, so on wider screens the
-sidebar, text and rail stay together in the middle. To keep it full width, or
-to set another cap, see
+The page frame is full width by default, as in stock Starlight. To cap it, so
+that on wide screens the sidebar, text and rail stay together in the middle, see
 [Cap the page width](./consumer-setup.md#cap-the-page-width).

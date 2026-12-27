@@ -8,9 +8,9 @@
 //       EXPANDED_MEASURE in layout-geometry.spec.ts)
 //   W3  `--dk-width-content: 45rem` restores the 720px column (the documented way back)
 //   R1  the column never reaches under the rail: expanded, collapsed, and under a
-//       frame cap, and it stays inside the pane. At 2560px the frame is the 120rem
-//       default (ADR-0064); one case restores `--dk-width-frame: 100%` so the
-//       uncapped wide geometry stays covered
+//       frame cap, and it stays inside the pane. At 2560px the frame is full width
+//       by default (ADR-0095); one case sets `--dk-width-frame: 120rem` so the
+//       capped wide geometry (ADR-0064's former default) stays covered
 //   U1  below 72rem the column fills its pane (small screens unchanged)
 //
 // The "reading pane" is the content box of the `.content-panel` that holds the
@@ -136,13 +136,13 @@ test.describe('reading width', () => {
       .toBeLessThanOrEqual(inline(r.g.railContainer!, r.g).start + TOLERANCE);
   });
 
-  test('R1 2560px expanded, full-width frame: the column stays clear of the rail', async ({ page }) => {
-    const r = await load(page, { width: 2560, css: ':root { --dk-width-frame: 100% }' });
-    // Non-vacuity: the opt-out really gave the uncapped frame.
-    expect(r.g.frame!.width, 'R1 full width: frame width').toBe(r.g.viewportWidth);
-    assertInPane(r, 'R1 full width');
+  test('R1 2560px expanded, 120rem frame cap: the column stays clear of the rail', async ({ page }) => {
+    const r = await load(page, { width: 2560, css: ':root { --dk-width-frame: 120rem }' });
+    // Non-vacuity: the cap really narrowed the frame.
+    expect(r.g.frame!.width, 'R1 120rem cap: frame width').toBeLessThan(r.g.viewportWidth);
+    assertInPane(r, 'R1 120rem cap');
     expect
-      .soft(inline(r.column, r.g).end, 'R1 full width: column end vs rail start')
+      .soft(inline(r.column, r.g).end, 'R1 120rem cap: column end vs rail start')
       .toBeLessThanOrEqual(inline(r.g.railContainer!, r.g).start + TOLERANCE);
   });
 

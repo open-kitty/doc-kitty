@@ -584,12 +584,11 @@
  * frame centred, leaving a dead gutter of 432px at 1920px.
  *
  * The earlier constraint that layout below 100rem stays unchanged from `main`
- * is withdrawn (FR-030; recorded in ADR-0045). The frame is capped at 120rem
- * by default (ADR-0064, which supersedes ADR-0045's full-width default). That
- * leaves every viewport up to 1920px full width. A consumer sets another cap,
- * or restores a full-width frame, with one token:
+ * is withdrawn (FR-030; recorded in ADR-0045). The frame is full width by
+ * default (ADR-0095, which supersedes ADR-0064's 120rem cap): Starlight's own
+ * layout at every viewport. A consumer caps it with one token:
  *
- *   :root { --dk-width-frame: 100%; }    full width at every viewport
+ *   :root { --dk-width-frame: 120rem; }  the former default cap
  *   :root { --dk-width-frame: 100rem; }  a narrower cap
  *
  * These rules live in this base GLOBAL component sheet, not in `theme.css`:
@@ -607,21 +606,19 @@
  * Registering the token is what makes an invalid value harmless (FR-003). An
  * unregistered custom property holding `banana` would make every declaration
  * that reads it invalid at computed-value time; a registered one computes to
- * its initial value, so the layout is the default frame (ADR-0064). A
+ * its initial value, so the layout is the default frame (ADR-0095). A
  * browser without `@property` support still honours a valid value; for an
- * invalid one `max-width` falls back to `none`, a full-width frame.
+ * invalid one `max-width` falls back to `none`, also a full-width frame.
  *
- * The initial value is `1920px`, which is 120rem at the 16px root size, and
- * not `120rem` itself: an `@property` initial value must be computationally
- * independent, and a browser drops the whole registration when it is not
- * (`rem` depends on the root font size). The token's own default in
- * `theme.css` stays `120rem`, so it scales with the reader's font size; only
- * an invalid value falls back to the pixel length.
+ * The initial value is `100%`, the same as the token's default in
+ * `theme.css`. A percentage is computationally independent, as an `@property`
+ * initial value must be (a `rem` length is not, and a browser drops the whole
+ * registration for one), so the two can be written identically.
  */
 @property --dk-width-frame {
   syntax: '<length-percentage>';
   inherits: true;
-  initial-value: 1920px;
+  initial-value: 100%;
 }
 
 /*
@@ -648,8 +645,9 @@
    * With this base the three kinds of value a consumer can supply agree with
    * the frame: `100%` gives (100% - 100%) / 2 = 0; `80%` gives 10% of the
    * container; `90rem` and `1440px` give half the remaining width. The
-   * default 120rem gives 0 up to a 1920px viewport and 320px at 2560px; the
-   * outer `max()` keeps it from going negative below the cap. Use the gutter
+   * default `100%` gives 0 at every width; a 120rem cap gives 0 up to a
+   * 1920px viewport and 320px at 2560px. The outer `max()` keeps it from
+   * going negative below a cap. Use the gutter
    * only where a percentage resolves against the viewport width.
    */
   :root {
@@ -678,8 +676,8 @@
    * to the viewport edge as the header bar's does, so on a screen wider than
    * the frame the navigation column does not float as a tinted block 320px in
    * under an edge-to-edge header (#224; the operator chose this over a
-   * start-edge hairline or leaving it). With the gutter at 0, up to the 120rem
-   * default cap, this is Starlight's own geometry. Starlight's sheet makes
+   * start-edge hairline or leaving it). With the gutter at 0, as it is under the
+   * full-width default, this is Starlight's own geometry. Starlight's sheet makes
    * the pane `border-box`, so its content box is the sidebar width as before.
    * (0,2,1) outranks Starlight's `.sidebar-pane` (0,1,0).
    */

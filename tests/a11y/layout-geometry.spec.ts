@@ -13,7 +13,7 @@
 // a failing assertion here is a layout finding.
 //
 // Assertion ids (used in the messages and in the evidence below):
-//   A1  frame fills the viewport up to the 120rem default cap (ADR-0064), or is
+//   A1  frame fills the viewport (the full-width default, ADR-0095), or is
 //       exactly the cap a test sets; a capped frame is centred
 //   A2  sidebar start edge = frame start edge
 //   A2b reading pane starts where the sidebar ends (SC-001: no dead gutter)
@@ -94,7 +94,7 @@
 // mission's fail-first run and is otherwise unchanged.
 //
 // LATER MOVE. ADR-0064 (issue #205, layout-guards-decisions WP05) caps the frame
-// at 120rem by default. Per width, with the default frame now:
+// at 120rem by default. Per width, with the default frame as it was then:
 //
 //   width  frame       frame start  default-frame cases that moved
 //   1152   1152        0            A10: the collapsed pane's end padding is 36px
@@ -110,6 +110,14 @@
 // 1px tolerance is unchanged. The full-width geometry at 2560px stays covered by
 // the `100%` cases in the capped-frame describe.
 //
+// LATER MOVE. ADR-0095 (the Architect's ruling of 2026-12-27) supersedes
+// ADR-0064 and restores the full-width default. At 1152 to 1920px nothing moves:
+// 120rem was the viewport or wider there. At 2560px the default frame is 2560px
+// at x=0 again, with no gutter, so A1, A2, A3, A7, A8 and A9 follow the viewport
+// edges. The capped geometry at 2560px stays covered: the capped-frame describe
+// now carries a `120rem` case (the former default) in place of the `100%` opt-out,
+// which is the default and needs no case of its own.
+//
 // Geometry does not depend on the colour scheme (the two modes differ in colour
 // tokens only), so this spec runs in the `light` project and skips in `dark`.
 import { test, expect, type Browser, type Page } from '@playwright/test';
@@ -120,8 +128,6 @@ const WIDTHS = [1152, 1280, 1600, 1920, 2560] as const;
 const HEIGHT = 900;
 /** NFR-001. */
 const TOLERANCE = 1;
-/** ADR-0064: the default frame cap, 120rem at 16px. */
-const DEFAULT_FRAME = 120 * 16;
 /** NFR-002: the floor from 1600px up. */
 const COLUMN_FLOOR = 720;
 const COLUMN_FLOOR_FROM = 1600;
@@ -215,11 +221,11 @@ function near(actual: number, expected: number, label: string): void {
 
 /**
  * A1. `cap` is the expected frame width in pixels when a test sets the token;
- * without one the frame is the 120rem default (ADR-0064), full width up to 1920px.
+ * without one the frame is the full-width default (ADR-0095).
  */
 function assertFrame(g: Geometry, cap?: number): void {
   const frame = inline(need(g.frame, 'frame'), g);
-  const width = cap ?? Math.min(g.viewportWidth, DEFAULT_FRAME);
+  const width = cap ?? g.viewportWidth;
   near(frame.width, width, 'A1 frame width');
   near(frame.start, (g.viewportWidth - width) / 2, 'A1 frame start edge (centred)');
 }
@@ -394,8 +400,8 @@ test.describe('layout geometry — capped frame', () => {
   const CAPS = [
     { label: '90rem', css: ':root { --dk-width-frame: 90rem }', px: () => 90 * REM, widths: [1920, 2560] },
     { label: '80%', css: ':root { --dk-width-frame: 80% }', px: (w: number) => w * 0.8, widths: [1920] },
-    // The opt-out (ADR-0064): full width where the default would cap.
-    { label: '100%', css: ':root { --dk-width-frame: 100% }', px: (w: number) => w, widths: [2560] },
+    // ADR-0064's former default, now an opt-in cap (ADR-0095): it only caps above 1920px.
+    { label: '120rem', css: ':root { --dk-width-frame: 120rem }', px: () => 120 * REM, widths: [2560] },
   ];
   for (const cap of CAPS) {
     for (const width of cap.widths) {
@@ -417,17 +423,14 @@ test.describe('layout geometry — capped frame', () => {
         assertFrame(g, cap.px(g.viewportWidth));
         assertCollapsed(g);
         // Non-vacuity for "relative to the frame": the frame edge is well inside the
-        // viewport. The `100%` opt-out is the full-width case and has no such edge.
-        if (cap.px(g.viewportWidth) < g.viewportWidth) {
-          expect(g.viewportWidth - need(g.frame, 'frame').right).toBeGreaterThan(100);
-        }
+        // viewport.
+        expect(g.viewportWidth - need(g.frame, 'frame').right).toBeGreaterThan(100);
       });
     }
   }
 
-  // At 1920px the 120rem default and a full-width frame agree, so that case only
-  // proves the invalid value is harmless. At 2560px they differ (1920 against
-  // 2560px), so it proves the fallback is the registered 120rem initial value.
+  // The registered initial value is `100%`, the default itself (ADR-0095), so
+  // at both widths an invalid value must give exactly the full-width default.
   for (const width of [1920, 2560]) {
     test(`an invalid frame token at ${width}px gives exactly the default layout (FR-003)`, async ({
       page,

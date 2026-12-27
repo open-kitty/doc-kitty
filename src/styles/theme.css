@@ -89,9 +89,9 @@
      length to override it. */
   --dk-width-passport: var(--dk-width-band);
   /* Caps the page frame (sidebar + reading column + rail) and centres it.
-     The default is 120rem (ADR-0064), which leaves every viewport up to
-     1920px full width; `100%` restores a full-width frame at every width. */
-  --dk-width-frame: 120rem;
+     The default is `100%`, a full-width frame at every viewport (ADR-0095,
+     superseding ADR-0064's 120rem cap); a length such as `120rem` caps it. */
+  --dk-width-frame: 100%;
 
   /* ===== Mode-varying COLOUR tokens — LIGHT (default) ==================== */
 

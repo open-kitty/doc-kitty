@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildChromeFixture, DEEP_PAGE, emittedCss, GOLDEN_DIR, NON_HUB_PAGE, normaliseFooterAndHeadLinks, normaliseFooterCss, normaliseMetadataBlocks, readBaseline, REPO_ROOT, sidebarFragment } from './fixtures/chrome/harness.mjs';
+import { buildChromeFixture, DEEP_PAGE, emittedCss, GOLDEN_DIR, goldenCss, NON_HUB_PAGE, normaliseFooterAndHeadLinks, normaliseFooterCss, normaliseMetadataBlocks, readBaseline, REPO_ROOT, sidebarFragment } from './fixtures/chrome/harness.mjs';
 import { resolveIcon } from '../lib/sidebar-icons.js';
 import { FONT_AWESOME_LICENCE_COMMENT } from '../components/sidebar/sidebar-data.js';
 
@@ -156,7 +156,7 @@ describe('no icons, no change (FR-028)', () => {
     () => {
       const stock = readBaseline(built(GOLDEN));
       expect(stock['sidebar.html']).toBe(golden('sidebar.html'));
-      expect(normaliseFooterCss(stock['css.txt'])).toBe(golden('css.txt'));
+      expect(normaliseFooterCss(stock['css.txt'])).toBe(goldenCss());
       expect(normaliseFooterAndHeadLinks(normaliseMetadataBlocks(stock['page.html']), 'actual')).toBe(
         normaliseFooterAndHeadLinks(normaliseMetadataBlocks(golden('page.html')), 'golden'),
       );
@@ -164,7 +164,7 @@ describe('no icons, no change (FR-028)', () => {
       const iconned = readBaseline(built({ ...GOLDEN, files: pageIcon('guides/getting-started.md', 'rocket') }));
       expect(iconned['sidebar.html'], 'control: the same fixture with one icon').not.toBe(golden('sidebar.html'));
       expect(iconned['sidebar.html']).toContain(svgOf('rocket'));
-      expect(iconned['css.txt']).not.toBe(golden('css.txt'));
+      expect(iconned['css.txt']).not.toBe(goldenCss());
       expect(iconned['css.txt']).toContain('.dk-sidebar-icon');
     },
     BUILD_TIMEOUT,
