@@ -57,7 +57,9 @@ The constraints:
 3. **Disclosure first, then the reader's action.** The block renders a heading,
    a disclosure (public comments, stored in the named repository's Discussions,
    GitHub sign-in to post, giscus.app and GitHub receive the reader's IP and
-   browser details, with both privacy policies), a **Load comments** button and
+   browser details and the page's address, description and thread title, a
+   signed-in session is kept in the site's local storage, with both privacy
+   policies), a **Load comments** button and
    a direct **Discuss on GitHub** link. giscus's `client.js` is added only when
    the reader presses the button, or with `load: 'visible'`, which the site
    chooses and the disclosure states, when the block scrolls into view. The

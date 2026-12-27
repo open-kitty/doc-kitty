@@ -101,7 +101,9 @@ Before anything leaves your site, the block shows:
 - a disclosure: comments are public and stored in the Discussions of your
   repository, posting needs a GitHub account, and loading them connects the
   browser to giscus.app and GitHub, which receive the reader's IP address and
-  browser details, with links to both privacy policies;
+  browser details and the page's address, description and thread title, and
+  a reader who signs in has the session kept in the site's local storage,
+  with links to both privacy policies;
 - a **Load comments** button;
 - a **Discuss on GitHub** link straight to the thread on GitHub.
 
@@ -114,6 +116,11 @@ giscus.app is first contacted when the reader presses the button. With
 `load: 'visible'` it is contacted when the block scrolls into view; the
 disclosure then says so, and still comes first. Choose `visible` only if your
 site's own privacy notice covers it.
+
+What giscus receives is what its `client.js` puts in the widget address: the
+page's URL, its `description` (or `og:description`) meta and the thread term,
+which is the page's title under the `title` and `og:title` mappings, as well as
+the repository and category settings.
 
 Once the widget has loaded, giscus reports the discussion it shows, and the
 **Discuss on GitHub** link is pointed at that discussion. Before that, and
