@@ -1,8 +1,8 @@
 ---
 title: Design readiness
 description: "Which features are ready to spec, and which underdesigned aspects need an ADR or design pass first."
-doc_status: active
-updated: 2026-08-22T00:00:00Z
+doc_status: superseded
+updated: 2026-12-27T00:00:00Z
 type: Plan
 kind: Planning
 authors:
@@ -14,6 +14,15 @@ related:
 ---
 
 # Design readiness
+
+> **Retired (2026-12-27).** This assessment dates from August 2026 and is kept
+> for history. Every gap it ranks as MVP-blocking is closed, and the diagrams,
+> glossary, sitemap and doctrine passes shipped as features. Readiness now lives
+> in the tracker: an epic or issue that still needs a design pass says so, and
+> the [roadmap](./roadmap.md) lists each epic with its status. The two
+> cross-cutting gaps that are still open, CI artifact persistence (5) and portal
+> ingestion (6), belong to the design-only [QA portal](./features/qa-portal.md)
+> and [ticketing report](./features/ticketing-report.md).
 
 An assessment of whether each planned feature has enough design to spec into a
 mission, and where it does not, the artifact that would close the gap. It comes

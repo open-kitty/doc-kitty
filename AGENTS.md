@@ -106,6 +106,12 @@ convention. The skills stay when open-packs ships the doctrine
   `docs/adr/README.md`: after merge, `.github/workflows/adr-index.yml`
   regenerates it and proposes it as one bot PR on `ci/adr-index`. CI
   (`pnpm validate:adr-ids`) fails two ADRs that share a number.
+- **Issues: the native type is the kind.** An issue's kind is its GitHub issue
+  type (Feature, Bug or Task), and nothing else. The `type:*` labels are
+  retired; do not add them (operator ruling D9, 2026-11-21). Priority is a
+  `priority:P0` to `priority:P3` label, and the milestone names the outcome the
+  issue serves. [`docs/plans/roadmap.md`](./docs/plans/roadmap.md) summarises
+  the milestones and epics; the tracker is the source.
 - **CI under parallel load.** `ci-ok` is the one required check, and CI runs
   on `merge_group` too, so `main` can use a merge queue. Label a PR `pr:pause-ci`
   while you are still reworking it: its lanes skip and `ci-ok` stays red until

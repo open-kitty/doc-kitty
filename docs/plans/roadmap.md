@@ -1,8 +1,8 @@
 ---
 title: Roadmap
-description: "Phased plan for doc-kitty, split into MVP and extended scope with MoSCoW priorities."
+description: "Phased plan for doc-kitty: the tracker's outcome milestones, the epics under them, and each feature's MoSCoW priority and status."
 doc_status: active
-updated: 2026-10-14T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Plan
 kind: Planning
 authors:
@@ -18,28 +18,21 @@ This plan splits the work into an MVP and an extended scope, and prioritizes eac
 feature with MoSCoW. The per-feature detail lives in [features](./features/README.md); the
 reasoning behind the shape lives in the [decision records](../adr/README.md).
 
-**Status (2026-09-19): the MVP is delivered and productized, and the last
-Should-tier feature has landed.** Every Must/MVP feature has shipped, and the
-whole Extended Should tier with it (Markua, glossary, build-time diagrams, and
-now the **Doctrine variation (M7)** — a native `_meta/charter.yaml` that governs
-the whole convention, `#100`, ADR-0042). All eight adoption enablers from the
-spec-kitty proving ground (#37–#44) are landed. Productization is done too: the
-toolkit is cut at **`0.1.0`** with a CHANGELOG, and the **consumption test** (N=2,
-a packed-tarball clean-room build into a net-new consumer site) has landed — so
-the reuse contract is demonstrated fact, not a claim. The remaining feature
-frontier is only the three **Could-tier, design-only** repository portals
-(mission status, QA, ticketing). See [Where we are now](#where-we-are-now-2026-09-19)
-below.
+**Status (2026-12-27): the toolkit is at `0.9.1`, and `0.10.0` is next.** The
+MVP and the whole first Should tier shipped by September 2026 (`0.1.0`).
+November and December added OpenAPI pages, print and PDF output, a pack
+reader, large-hub sidebars and listings, the MCP server package, and the
+Kitty Variation staged as doctrine. `0.10.0` carries opt-in page comments
+(landed, #545), the full-width page frame as the default again (PR #547,
+ADR-0095, in review) and the move to the EUPL-1.2 licence. See
+[Where we are now](#where-we-are-now-2026-12-27).
 
-**Update (2026-10-13):** a further Should-tier feature has landed:
-[Gherkin feature pages](./features/gherkin-feature-pages.md)
-([ADR-0046](../adr/0046-gherkin-feature-pages.md)). It ships the document half of
-the QA portal's BDD living documentation; the QA portal itself stays design-only.
-
-**Update (2026-10-14):** [Gherkin scenario results](./features/gherkin-scenario-results.md)
-([ADR-0055](../adr/0055-gherkin-scenario-results.md)) adds the results half: each
-scenario's last result from the site's Cucumber report. A results summary across
-features and JUnit results remain QA-portal design.
+**Source of truth.** The [tracker](https://github.com/open-kitty/doc-kitty/issues)
+holds the work: its milestones, epics and priorities, as re-triaged on
+2026-12-27. This page summarises them and links each epic. When the two
+disagree, the tracker wins and this page is out of date. A feature's MoSCoW
+level follows its epic's tracker priority: P0 and P1 are Must, P2 is Should,
+P3 is Could.
 
 (This is a `Planning` page and its features are `Feature` pages per
 [ADR-0010](../adr/0010-planning-kinds-and-moscow.md).)
@@ -85,9 +78,22 @@ status/QA/ticketing portals.
 
 ### Out of scope (this cycle)
 
-Selective/redacted publishing (the projection pipeline) and a book/manuscript
-content type. The first is only needed to publish a filtered subset of a private
-tree; the second competes with Leanpub, which we are not doing.
+Three things stay **Won't**:
+
+- **Selective and redacted publishing (the projection pipeline, M8).** It is only
+  needed to publish a filtered subset of a private tree. Per-file exclusion
+  (#312) and drafts in the OKF export (#309, now #476) are not a projection
+  pipeline: they filter or list pages of the same tree, and redact nothing.
+- **An in-tool book or manuscript content type.** It competes with Leanpub, which
+  we are not doing. Print and PDF output of the docsite, including a PDF of the
+  whole site, **is** in scope through epic #377. #384 (PDF/UA through pandoc and
+  Typst) reopens only that archival output route, and only through its own ADR
+  (Operator ruling D5, 2026-11-21).
+- **New EU DPA / TOM work.** The measures field, the measures catalog, the TOM
+  annex export and the sub-processor catalog shipped (0.8.0 and 0.9.0) and stay
+  as opt-ins. The Operator retired the "Compliance documentation" milestone and
+  epic #400 on 2026-12-27; their remaining maintenance issues moved to the
+  functional milestones.
 
 > **Note — Markua support ≠ an in-tool book type.** Declining an in-tool
 > book/manuscript type does **not** forgo Leanpub. Markua support (below,
@@ -97,9 +103,32 @@ tree; the second competes with Leanpub, which we are not doing.
 > dividend is in scope *because* Markua is; the in-tool book *content type* stays
 > out.
 
+## Milestones (the tracker)
+
+The tracker groups open work into outcome milestones. Each says when it is done.
+Counts are of open issues on 2026-12-27.
+
+| Milestone | Done when | Epics | Open (by priority) |
+|---|---|---|---|
+| [Consumer sites build safely and quietly](https://github.com/open-kitty/doc-kitty/milestone/3) | A consumer installs, builds and deploys with no toolkit warnings and no duplicated or advisory-affected dependencies. | — | 10 (P1 1, P2 6, P3 3) |
+| [Diagrams are legible everywhere](https://github.com/open-kitty/doc-kitty/milestone/4) | Diagram labels are readable in both themes, on narrow viewports and in print, and source errors are reported before the build. | — | 5 (P2 1, P3 4) |
+| [Authors get actionable feedback](https://github.com/open-kitty/doc-kitty/milestone/5) | Every validator, scaffold and gate names the problem and the fix, and refuses unsafe input. | — | 7 (P2 2, P3 5) |
+| [Navigation and listings fit the site](https://github.com/open-kitty/doc-kitty/milestone/6) | Hubs, sidebars, groupings, tags and draft visibility follow a site's logical structure and scale. | [#340](https://github.com/open-kitty/doc-kitty/issues/340) | 15 (P2 7, P3 8) |
+| [Agents retrieve faithfully](https://github.com/open-kitty/doc-kitty/milestone/7) | `llms.txt`, the agent API, the OKF export and the MCP server give agents accurate, complete and scalable access. | [#352](https://github.com/open-kitty/doc-kitty/issues/352), [#286](https://github.com/open-kitty/doc-kitty/issues/286) | 11 (P2 4, P3 7) |
+| [Reference pages generated from source data](https://github.com/open-kitty/doc-kitty/milestone/8) | Schemas, CLIs, configuration, event types, bibliographies and code references render from source data, with a drift check. | [#353](https://github.com/open-kitty/doc-kitty/issues/353) | 10 (P2 3, P3 7) |
+| [Ways of working and work records rendered](https://github.com/open-kitty/doc-kitty/milestone/9) | Packs, a repository's active charter, an organisation's effective set and its Missions and Ops render from the owning component's contract. | [#328](https://github.com/open-kitty/doc-kitty/issues/328), [#345](https://github.com/open-kitty/doc-kitty/issues/345) | 15 (P2 3, P3 12) |
+| [Print and PDF](https://github.com/open-kitty/doc-kitty/milestone/10) | A section prints cleanly, and CI produces a deterministic, verified PDF per section. | [#377](https://github.com/open-kitty/doc-kitty/issues/377) | 6 (P2 1, P3 5) |
+| [Readers can respond](https://github.com/open-kitty/doc-kitty/milestone/11) | A page can offer edit links and comments under one opt-in feedback contract. | [#318](https://github.com/open-kitty/doc-kitty/issues/318) | 8 (P3 8) |
+| [Migration without shims](https://github.com/open-kitty/doc-kitty/milestone/13) | A site moving from another generator, such as DocFX, needs no wrapper scripts. | [#351](https://github.com/open-kitty/doc-kitty/issues/351) | 6 (P2 3, P3 3) |
+| [Toolkit verification and docs tell the truth](https://github.com/open-kitty/doc-kitty/milestone/14) | Every CI lane checks what it claims, and the toolkit's own docs, plans and doctrine match current behaviour, each with one owner. | [#355](https://github.com/open-kitty/doc-kitty/issues/355) | 8 (P1 1, P2 2, P3 5) |
+
+The two P1 items are #539 (replace the theme derived from spec-kitty-design
+with an Open Kitty overlay, ADR first) and #407 (this refresh). The first three
+milestones have no epic: their issues stand alone.
+
 ## Prioritized features (MoSCoW)
 
-| Feature | Mission | MoSCoW | Scope | Status | Rationale |
+| Feature | Epic or mission | MoSCoW | Scope | Status | Rationale |
 |---|---|---|---|---|---|
 | Common Docs rendering (README-as-index) | — | Must | MVP | ✅ Done | The base; a docsite that does not render the tree is nothing. |
 | CI/CD pipeline | M0 | Must | MVP | ✅ Done | The harness every feature lands on; the stated primary concern. |
@@ -110,24 +139,44 @@ tree; the second competes with Leanpub, which we are not doing.
 | Markua syntax support (subset) | — | Should | MVP | ✅ Done | Near-term focus and Leanpub compatibility; ADR-0030, plus opt-in footnotes (ADR-0041). |
 | Audience + related + external references | M3 | Must | MVP | ✅ Done | Core to the human-first, agent-supported promise: audience targeting and rendered relationships. |
 | Slide decks (reveal.js) | M6 | Must | MVP | ✅ Done | Presentations are a first-class output pillar; static reveal.js out-of-frame route. |
-| Diagrams (Mermaid + PlantUML) | M5 / #13 | Should | Extended | ✅ Done | Client-side (M5) then build-time static SVG (#13, ADR-0040), self-contained, dual-mode. |
+| Diagrams (Mermaid + PlantUML) | M5 / #13 | Should | Extended | ✅ Done | Client-side (M5) then build-time static SVG (#13, ADR-0040), self-contained, dual-mode. Legibility follow-ups are in the milestone "Diagrams are legible everywhere". |
 | Glossary + Contextive | M4 | Should | Extended | ✅ Done | Ubiquitous-language support; multi-context autolinking, hover preview, `:term` directive. |
 | Example content from ars-rethorica | ars-rethorica-example | Could | Extended | ✅ Done | The ars-rethorica showcase corpus (Introduction, Preamble, Book I 15 chapters, Book II/III landings, generated rhetoric glossary, two reader personas). |
-| Doctrine variation | M7 | Should | Extended | ✅ Done | Native `_meta/charter.yaml` governs the whole convention (type/kind vocab, `doc_status` set, sections/IA registry, required-field set), resolved with no Spec Kitty runtime dependency; `#100`, ADR-0042, closes #98/#99. |
-| Gherkin feature pages | — | Should | Extended | ✅ Done | Opt-in `gherkin` preset: `.feature` files become glossary-linked `Specification` pages with a `--check` drift gate (ADR-0046). The document half of the QA portal's BDD living documentation. |
-| Gherkin scenario results | #162 | Could | Extended | ✅ Done | `gherkin.results`: each scenario's last result from the site's Cucumber report, on generated pages and includes, never from a stale report (ADR-0055). The results half of the QA portal's BDD living documentation. |
-| Mission status portal | — | Could | Extended | 📐 Design-only | Repository portal; depends on spec-kitty integration. |
+| Doctrine variation | M7 | Should | Extended | ✅ Done | Native `_meta/charter.yaml` governs the whole convention (#100, ADR-0042). The Kitty Variation is also staged as pack-ready doctrine (#467, #503); where that doctrine lives is #507. |
+| Gherkin feature pages | — | Should | Extended | ✅ Done | Opt-in `gherkin` preset: `.feature` files become glossary-linked `Specification` pages with a `--check` drift gate (ADR-0046). |
+| Gherkin scenario results | #162 | Could | Extended | ✅ Done | `gherkin.results`: each scenario's last result from the site's Cucumber report (ADR-0055). |
+| [OpenAPI reference pages](../architecture/openapi-pages.md) | #285 | Should | Extended | ✅ Done | Versioned API reference from OpenAPI files, in every agent surface (0.6.0, 0.7.0; ADR-0078). |
+| Consumer upgrade and conformance | #354 | Should | Extended | ✅ Done | The open-packs and charter sites upgraded (#365, #367); the events and core upgrades closed as not planned. Closed 2026-12-19; the conformance report bin (#364) moved to "Migration without shims". |
+| [Kitty packs](./features/packs.md) | #328 | Should | Extended | 🚧 In progress | The pack reader shipped (0.8.0); pack pages at parity with open-packs' generator (#338) are next. |
+| [Core docsite parity](./features/core-docsite-parity.md) | #351 | Should | Extended | 🚧 In progress | Spec Kitty core's DocFX gaps, closed in the toolkit instead of in core's scripts. |
+| [Agent retrieval fidelity](./features/agent-retrieval-fidelity.md) | #352 | Should | Extended | 🚧 In progress | Every agent route answers as well as the Markdown tree. |
+| [Generated reference pages](./features/generated-reference.md) | #353 | Should | Extended | 🚧 In progress | The generated-section contract (ADR-0087) shipped; the schema and CLI generators are next. |
+| [Print and PDF output](./features/print-and-pdf.md) | #377 | Could | Extended | 🚧 In progress | Print layer, section routes and the CI PDF lane shipped (0.8.0); making the PDF check required (#381) and paged-media polish remain. |
+| [Large hubs](./features/large-hubs.md) | #340 | Could | Extended | 🚧 In progress | Sidebar child cap (0.8.0) and paged listing (0.8.1) shipped; progressive listing (#343) remains. |
+| [Page feedback](./features/page-feedback.md) | #318 | Could | Extended | 🚧 In progress | Page comments through giscus landed for 0.10.0 (#545, ADR-0094); the edit link and section comments remain. |
+| Corpus scale and fidelity | [#286](https://github.com/open-kitty/doc-kitty/issues/286) | Could | Extended | ⛔ Not started | Agent surfaces past a few thousand pages, charter-added types and kinds, and on-page `sources` and `verified`. |
+| doc-kitty repo health | [#355](https://github.com/open-kitty/doc-kitty/issues/355) | Could | — | 🚧 In progress | Own docs, tests, CI and OpenAPI hardening; includes the Sätteri port (#148, deferred until Astro removes the old options or Sätteri's plugin API is stable). |
+| [Missions and Ops pages](./features/mission-status-portal.md) | #345 | Could | Extended | 📋 Planned | The ADR shipped (0.8.0, ADR-0082); slices 2–4 are held by Clear Bearings G1 and wait on core asks spec-kitty#7627–#7629. #350 (roadmap pages read from the tracker) sits here and needs a design pass. |
 | QA portal | — | Could | Extended | 📐 Design-only | Repository portal; depends on CI test artifacts. |
 | Ticketing report | — | Could | Extended | 📐 Design-only | Repository portal; adaptor work, GitHub first. |
 | Selective/redacted publishing (projection) | M8 | Won't | Out | ⏸ Deferred | Only needed to publish a filtered subset of a private tree; revisit on demand. |
-| Book / manuscript content type | — | Won't | Out | ⏸ Deferred | Competes with Leanpub; we stay docsite + presentations. |
+| Book / manuscript content type | — | Won't | Out | ⏸ Deferred | Competes with Leanpub; we stay docsite + presentations. Print and PDF output is in scope (#377). |
+| EU DPA / TOM support | #400 | Won't | Out | ⏸ Retired | Shipped as opt-ins (ADR-0080, [research](../architecture/research/eu-dpa-compatibility.md)); no new work (2026-12-27). |
 
-Status legend: ✅ Done · ⛔ Not started · 📐 Design-only (spec'd, no delivered
-code) · ⏸ Deferred (Won't, this cycle). Each row has (or will have) a
-[feature page](./features/README.md) carrying its `moscow` label and rationale in
-frontmatter.
+Status legend: ✅ Done · 🚧 In progress (some slices shipped) · 📋 Planned
+(designed and filed, no slice delivered beyond its ADR) · ⛔ Not started ·
+📐 Design-only (spec'd, no delivered code) · ⏸ Deferred or retired (Won't).
+
+Not every open issue has an epic. Two that the plans name: #289 (bibliography
+pages) sits under generated reference (#353), and #350 under Missions and Ops
+pages (#345). #104 (adopting the `@spec-kitty` design packages) closed as not
+planned on 2026-12-27: a theme lives in its own package now, and the toolkit
+never depends on one.
 
 ## Adoption enablers (from the spec-kitty proving ground)
+
+*A dated record from September 2026, kept for history. The productization it
+called for landed with `0.1.0` and the consumption test.*
 
 The spec-kitty adoption study
 ([research](../architecture/research/spec-kitty-adoption-proof.md)) surfaced a set
@@ -152,38 +201,34 @@ adopter churn and the doc-honesty items (#44) are all merged. What the study
 still flags as *unproven* is the reuse ceiling: the toolkit is exercised at
 **N=1** (only the spec-kitty brand theme is instantiated; the `consumer` layer is
 a contract, not a fleet), and there is **no versioned, install-provable release**.
-Those two are exactly what the productization step below closes.
+Those two are what the productization step closed.
 
-## Where we are now (2026-09-19)
+## Where we are now (2026-12-27)
 
-The MVP is **feature-complete and productized**, and the last Should-tier feature
-has landed. Both productization steps that were the frontier on 2026-09-09 have
-since landed:
+The toolkit is at **`0.9.1`** (2026-12-26). Since `0.1.0` in September it has
+had a release every week or two: OpenAPI pages (`0.6.0`, `0.7.0`), print and
+PDF output, the pack reader, the sidebar child cap and the Kitty Variation
+staged as doctrine (`0.8.0`), paged hub listings (`0.8.1`), the move to the
+`open-kitty` organisation and `@open-kitty/doc-toolkit` (`0.8.2`), the agent
+skills in the package (`0.8.4`), the published MCP server and the sub-processor
+catalog (`0.9.0`), and themes in their own package (`0.9.1`). The
+[changelog](../changelog/releases.md) has every entry.
 
-1. **A shippable release.** The toolkit is cut at **`0.1.0`** (was `0.0.0`), with a
-   [CHANGELOG](../changelog/releases.md) and a clean-checkout build proof. A consumer can
-   pin a real version instead of vendoring `0.0.0`.
-2. **A proven consumer path (N=1 → N=2) — landed.** The **consumption test**
-   mission shipped: a dedicated CI workflow packs the toolkit to a tarball and
-   installs it into a net-new consumer site (a second consumer theme — the
-   `consumer` layer of the default→brand→consumer merge — over the ars-rethorica
-   book corpus), building it exactly as an external adopter would. The reuse
-   contract is now demonstrated fact. The reproducible adopter path is written up
-   in the [consumer setup guide](../guides/consumer-setup.md).
+**`0.10.0` is next.** On `main` and unreleased: opt-in page comments through
+giscus (#545, [ADR-0094](../adr/0094-page-comments-through-hosted-giscus.md))
+and the EUPL-1.2 licence. In review: the full-width page frame as the default
+again (PR #547, ADR-0095, superseding ADR-0064).
 
-Since then the last Should-tier feature has also landed: the **Doctrine variation
-(M7)** shipped as a native `_meta/charter.yaml` (`#100`, [ADR-0042](../adr/0042-native-documentation-charter.md))
-that governs a docsite's whole convention — the `type`/`kind` vocabulary, the
-`doc_status` set, the sections/IA registry, and the required-field set — resolved
-by doc-kitty itself with **no Spec Kitty runtime dependency**, under a documented
-per-axis `default → consumer` precedence. Existing `_meta/*.yaml` files still work
-(with a one-shot deprecation notice), so current consumers are unaffected.
+**What is next by priority.** The P1 work is #539, an Open Kitty theme overlay
+to replace the theme derived from spec-kitty-design (ADR first), and #407, this
+refresh. The P2 work spreads across the milestones above: dependency fixes for
+consumers (#506, #531), the agent-retrieval items, the schema and CLI reference
+generators, pack pages (#338), navigation groups and collections (#463, #478),
+and path confinement for the commands (#457).
+
+**Held.** The Missions and Ops pages (#345) wait on Clear Bearings G1 and on
+core's export. The QA portal and the ticketing report stay design-only.
 
 Deferred, unchanged: selective/redacted publishing (projection, M8) and an
-in-tool book type both stay **Won't** this cycle.
-
-The remaining feature frontier is only the three **Could-tier, design-only**
-repository portals — mission status, QA, and ticketing — each spec'd but with no
-delivered code, and each dependent on an external surface (spec-kitty integration,
-CI test artifacts, and a ticket tracker respectively). They are the next
-candidates for scoping if and when that integration work is prioritized.
+in-tool book type both stay **Won't**. EU DPA / TOM support is retired as a
+line of work and stays as shipped opt-ins.

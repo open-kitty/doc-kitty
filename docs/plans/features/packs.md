@@ -2,7 +2,7 @@
 title: Kitty packs
 description: "First-class Spec Kitty pack support: generated pack pages read through a charter-contract reader, then artefact pages, DRG links and a repository's active charter."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Feature
 kind: Feature
 moscow:
@@ -23,6 +23,11 @@ inventory. Later slices add a hub per kind, a page per artefact, DRG links, and 
 kittified repository's active charter.
 
 Scope: Extended.
+
+Epic: [#328](https://github.com/open-kitty/doc-kitty/issues/328), in the
+milestone "Ways of working and work records rendered". Tracker priority: P2.
+Status: slices 1 and 2 shipped (the ADR, and the pack reader in 0.8.0); slice 3
+(#338) is next.
 
 Design: [Kitty packs in doc-kitty](../../architecture/research/packs-research.md) and
 [ADR-0079](../../adr/0079-kitty-packs-through-a-charter-contract-reader.md).
@@ -63,8 +68,8 @@ Each implementation slice also ships, as AGENTS.md and the charter require:
 Each slice is one child issue of #328.
 
 1. **ADR: kitty packs through a charter-contract reader** (#329). Delivered by
-   PR #337. The operator accepted ADR-0079 on 2026-11-13. *Done when* PR #337
-   merges.
+   PR #337, merged on 2026-11-13. The operator accepted ADR-0079 the same day.
+   Done.
 2. **Pack reader, contract snapshot and producer registry** (#330).
    - `src/lib/packs/`: the vendored `file-kinds.yaml`, schemas and classifier
      conformance cases with `contract.lock.json`; `pnpm packs:sync-contract`; and
@@ -125,7 +130,10 @@ Each slice is one child issue of #328.
    of every relation in the contract and an edge to an unrendered target, every
    rendered edge is a link both ways and the unrendered target is plain text that
    passes the links gate.
-6. **Active charter hub** (#332). Read `.kittify/charter/charter.yaml`
+6. **Active charter hub** (#332). *Closed, not planned (2026-12-19):* Wayfinder
+   ADR-0007 retires the compiled `.kittify/charter/` this slice would read. The
+   need moved to #486, which renders an organisation's established ways of
+   working from Charter's published contract. The original slice: read `.kittify/charter/charter.yaml`
    (`schema_version: 2.0.0`) and `.kittify/config.yaml`: selected packs, presets,
    overrides, and `catalog.references[]` with the tier of each, linked to
    artefact pages where they are rendered. *Done when* the hub built from a

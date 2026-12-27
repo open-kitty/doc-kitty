@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Features
 description: "The doc-kitty feature pages, grouped by MoSCoW priority as set in the roadmap."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Feature
 kind: Hub
 agent:
@@ -16,6 +16,8 @@ One page per feature in the [roadmap](../roadmap.md), grouped by MoSCoW priority
 Each page is a thin wrapper: it carries the priority and rationale in frontmatter
 and links the existing design, rather than re-documenting it. The MVP/extended
 split and the MoSCoW levels are set in the roadmap; this index reflects them.
+Since the 2026-12-27 triage, a feature's MoSCoW level follows its epic's tracker
+priority: P0 and P1 are Must, P2 is Should, P3 is Could.
 
 ## Must
 
@@ -41,12 +43,14 @@ split and the MoSCoW levels are set in the roadmap; this index reflects them.
   diagrams.
 - [Doctrine variation](./doctrine-variation.md) (Should) — recast the convention as
   charter and doctrine.
-- [Page feedback](./page-feedback.md) (Should) — toggleable edit-this-page and
-  page or section comments.
-- [Large hubs](./large-hubs.md) (Should) — a sidebar child cap and paged,
-  filterable hub listings for sections with hundreds of children.
 - [Kitty packs](./packs.md) (Should) — generated pack pages read through a
   charter-contract reader, then artefact pages and a repository's active charter.
+- [Core docsite parity](./core-docsite-parity.md) (Should) — close the gaps
+  Spec Kitty core hit moving from DocFX.
+- [Agent retrieval fidelity](./agent-retrieval-fidelity.md) (Should) — the MCP
+  server, agent API, OKF bundle and `llms.txt` answer as well as Markdown does.
+- [Generated reference pages](./generated-reference.md) (Should) — schemas,
+  CLIs and configuration rendered from committed source data.
 - [Glossary + Contextive](./glossary-and-contextive.md) (Should) — auto-linked
   glossary with Contextive.
 - [Generated sitemap + HATEOAS read API](./generated-sitemap-and-read-api.md)
@@ -65,6 +69,12 @@ split and the MoSCoW levels are set in the roadmap; this index reflects them.
 - [Ticketing report](./ticketing-report.md) (Could) — a report over issue trackers.
 - [Gherkin scenario results](./gherkin-scenario-results.md) (Could) — each scenario's
   last result from the site's Cucumber report.
+- [Page feedback](./page-feedback.md) (Could) — toggleable edit-this-page and
+  page or section comments.
+- [Large hubs](./large-hubs.md) (Could) — a sidebar child cap and paged,
+  filterable hub listings for sections with hundreds of children.
+- [Print and PDF output](./print-and-pdf.md) (Could) — clean browser printing
+  and a verified PDF per section, built in CI.
 
 ## Won't
 
