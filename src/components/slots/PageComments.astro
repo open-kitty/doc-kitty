@@ -9,10 +9,11 @@
  * draft, on the 404 page, on a print document, on a generated page, outside the
  * listed sections, and on a page that opts out (`resolvePageComments`).
  *
- * What the reader gets, before anything leaves the site: a heading, a disclosure
- * of the third party, a "Load comments" button and a direct "Discuss on GitHub"
- * link. giscus.app is first contacted when the reader presses the button, or, with
- * `load: 'visible'`, when the block scrolls into view. `giscus.client.ts` owns the
+ * What the reader gets, before anything leaves the site: a heading, the site's own
+ * note when it sets `labels.disclosure`, the fixed disclosure of the third party,
+ * a "Load comments" button and a direct "Discuss on GitHub" link. giscus.app is
+ * first contacted when the reader presses the button, or, with `load: 'visible'`,
+ * when the block scrolls into view. `giscus.client.ts` owns the
  * loading, the theme sync and the link's narrowing to the thread. Prop-less: it
  * reads `Astro.locals.starlightRoute`, like the other slot bodies.
  */
@@ -51,17 +52,19 @@ const headingId = 'dk-comments-heading';
         <h2 id={headingId} class="dk-comments__heading">
           {comments.labels.heading}
         </h2>
-        {comments.labels.disclosure ? (
-          <p class="dk-comments__disclosure" data-dk-comments-disclosure>
-            {comments.labels.disclosure}
-          </p>
-        ) : (
-          <p class="dk-comments__disclosure" data-dk-comments-disclosure>
-            {`Comments are public. They are stored in the GitHub Discussions of ${comments.giscus.repo}, and posting one needs a GitHub account. Loading them connects your browser to the third-party services giscus.app and GitHub, which receive your IP address and browser details. See the `}
-            <a href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md">giscus privacy policy</a>{' and the '}<a
-              href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>{comments.load === 'click' ? '. Nothing is loaded until you choose to.' : '. They load when this section comes into view.'}
-          </p>
-        )}
+        {
+          comments.labels.disclosure && (
+            <p class="dk-comments__disclosure" data-dk-comments-note>
+              {comments.labels.disclosure}
+            </p>
+          )
+        }
+        {/* The third-party facts are fixed: a site's own text comes before them and never replaces them. */}
+        <p class="dk-comments__disclosure" data-dk-comments-disclosure>
+          {`Comments are public. They are stored in the GitHub Discussions of ${comments.giscus.repo}, and posting one needs a GitHub account. Loading them connects your browser to the third-party services giscus.app and GitHub, which receive your IP address and browser details. See the `}
+          <a href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md">giscus privacy policy</a>{' and the '}<a
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>{comments.load === 'click' ? '. Nothing is loaded until you choose to.' : '. They load when this section comes into view.'}
+        </p>
         <div class="dk-comments__actions">
           <button type="button" class="dk-comments__load" data-dk-comments-load hidden>
             {comments.labels.load}
@@ -103,6 +106,9 @@ const headingId = 'dk-comments-heading';
     max-inline-size: 65ch;
     font-size: var(--sl-text-sm, 0.875rem);
     color: var(--sl-color-gray-2);
+  }
+  .dk-comments__disclosure + .dk-comments__disclosure {
+    margin-block-start: var(--dk-space-xs, 0.5rem);
   }
   .dk-comments__disclosure a {
     color: var(--sl-color-text-accent);
