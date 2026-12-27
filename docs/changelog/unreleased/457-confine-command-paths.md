@@ -12,8 +12,8 @@ section: Breaking
   project root: the working directory, or the folder you pass with `--root`.
   Otherwise the command exits 2 with a message that names the argument, and
   reads or writes nothing. Paths are compared after symlinks are resolved, so
-  a project reached through a symlink works, and a folder symlink that leads
-  out is refused. `dockitty-generate-feature-pages` confines its paths to its
+  a project reached through a symlink works, and a symlink that leads out is
+  refused, also one whose target does not exist yet. `dockitty-generate-feature-pages` confines its paths to its
   own `--root`. `dockitty-read-pack` keeps confining them to the repository root
   (`--repo-root`, or `--root`). `dockitty-skills --target` stays an explicit
   choice of any folder. Arguments that commands echo in a log line have their
@@ -21,4 +21,6 @@ section: Breaking
   site project adds `--root ..` to the gates it runs from `site/`. A site that
   runs `dockitty-generate-feature-pages` from `site/` on `../features` passes
   `--root ..` and paths relative to the repository instead. See
+  [the migration guide](docs/migrations/command-paths-stay-inside-the-project.md)
+  and
   [Paths stay inside the project](docs/guides/consumer-setup.md#paths-stay-inside-the-project).
