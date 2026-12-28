@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } fr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bundlePathOf } from '../lib/okf-export/core.mjs';
+import { bundlePathOf, overviewPathOf } from '../lib/okf-export/core.mjs';
 import { buildChromeFixture, emittedCss, NON_HUB_PAGE, REPO_ROOT } from './fixtures/chrome/harness.mjs';
 
 const BUILD_TIMEOUT = 240_000;
@@ -110,10 +110,19 @@ describe('the built example', () => {
       if (formats.length > 0) withGroup.set(`/${rel.replace(/index\.html$/, '')}`, formats);
     }
     expect([...withGroup.keys()].sort()).toEqual([...expected.keys()].sort());
+    // ADR-0099 (#565): an index whose README has a body links that body page, which
+    // the OKF export writes only then; every other page links its bundle path. So the
+    // link and the export agree: where the body page exists, the link names it.
+    let bodies = 0;
     for (const [route, id] of expected) {
       const okf = withGroup.get(route)?.find((l) => l.type === 'text/markdown')?.href;
-      expect(okf, route).toBe(`${EXAMPLE_BASE}/okf/${bundlePathOf(id, ['README', 'index'])}`);
+      const overview = overviewPathOf(id, ['README', 'index']);
+      const hasOverview = overview !== undefined && existsSync(path.join(dist, 'okf', overview));
+      if (hasOverview) bodies++;
+      expect(okf, route).toBe(`${EXAMPLE_BASE}/okf/${hasOverview ? overview : bundlePathOf(id, ['README', 'index'])}`);
     }
+    expect(bodies, 'some index pages have a README body').toBeGreaterThan(0);
+    expect(withGroup.get('/')?.find((l) => l.type === 'text/markdown')?.href, 'the root page is not the bundle listing').not.toBe(`${EXAMPLE_BASE}/okf/index.md`);
   });
 
   it('a deck, in the bundle or not, has no format links, and neither has a 404 or an OpenAPI page', () => {
@@ -239,11 +248,11 @@ describe('the chrome fixture', () => {
   );
 
   it(
-    'FR-019: a nested README maps to its bundle index, and that exists',
+    'FR-019: a nested README with a body maps to its body page in the bundle (ADR-0099), and that exists',
     () => {
       const dist = built();
       const formats = formatLinks(read(dist, NESTED_INDEX));
-      expect(formats.map((l) => l.href)).toContain(`${BASE}/okf/guides/authoring/index.md`);
+      expect(formats.map((l) => l.href)).toContain(`${BASE}/okf/guides/authoring/README.md`);
       for (const { href } of formats) expect(inDist(dist, href), href).toBe(true);
     },
     BUILD_TIMEOUT,

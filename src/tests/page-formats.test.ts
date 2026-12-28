@@ -51,14 +51,36 @@ describe('pageFormatLinks', () => {
     expect(links(entry, over)).toEqual(expected);
   });
 
-  // ADR-0099 (#565): an index page's OKF link is its section index, which lists
-  // the README body (exported as `<id>.md`) first and then the children, as the
-  // rendered hub shows both. It is not the body page, on the root or below it.
-  it('names the section index, not the README body page, on index pages (ADR-0099)', () => {
-    const okf = (entry: PageEntry) => links(entry).find((l) => l.startsWith('OKF '));
-    expect(okf(page('index', 'docs/README.md'))).toBe('OKF /okf/index.md');
-    expect(okf(page('guides/b', 'docs/guides/b/README.md'))).toBe('OKF /okf/guides/b/index.md');
-    expect(okf(page('guides/b', 'docs/guides/b/README.md'))).not.toBe('OKF /okf/guides/b/README.md');
+  // ADR-0099 (#565): an index page whose README has a body links that body, the
+  // concept page `<id>.md` the OKF export writes (#238); a body-less index links
+  // its listing. The link and the head alternate are one result, so both follow.
+  describe('an index page (ADR-0099)', () => {
+    const withBody = (entry: PageEntry, body: string): PageEntry => ({ ...entry, body });
+    const okf = (entry: PageEntry, over: Partial<Parameters<typeof pageFormatLinks>[0]> = {}) => links(entry, over).find((l) => l.startsWith('OKF '));
+
+    it('links the README body on the root page, not the bundle listing', () => {
+      const root = okf(withBody(page('index', 'docs/README.md'), '# Home\n\nWelcome to the docs.\n'));
+      expect(root).toBe('OKF /okf/README.md');
+      expect(root, 'never the bundle listing the site-wide link names').not.toBe('OKF /okf/index.md');
+    });
+    it('links the README body on a nested hub', () => {
+      expect(okf(withBody(page('guides/b', 'docs/guides/b/README.md'), 'Intro prose.\n'))).toBe('OKF /okf/guides/b/README.md');
+    });
+    it('links the listing for a hub whose README has no body (comments and MDX imports are not a body)', () => {
+      expect(okf(withBody(page('guides/b', 'docs/guides/b/README.md'), '\n<!-- a note -->\nimport X from "./x.astro";\n'))).toBe('OKF /okf/guides/b/index.md');
+      expect(okf(page('guides/b', 'docs/guides/b/README.md'))).toBe('OKF /okf/guides/b/index.md');
+    });
+    it('links the listing when the index basename is `index`, where no separate body page exists', () => {
+      expect(okf(withBody(page('guides/b', 'docs/guides/b/index.md'), 'Prose.\n'), { indexBasename: 'index' })).toBe('OKF /okf/guides/b/index.md');
+    });
+    it('changes nothing for an ordinary page', () => {
+      expect(okf(withBody(page('guides/a', 'docs/guides/a.md'), 'Prose.\n'))).toBe('OKF /okf/guides/a.md');
+    });
+    it('gives the head alternate the same href', () => {
+      const entry = withBody(page('index', 'docs/README.md'), 'Welcome.\n');
+      const formats = pageFormatLinks({ entry, surfaces: ALL, options: ATOM_ON, base: '/', docsDir: 'docs' });
+      expect(headAlternates(ALL, formats, '/').find((h) => h.title === 'OKF')?.href).toBe('/okf/README.md');
+    });
   });
 
   it('has none for a page that opted out of agent discovery, while its source link stays', () => {

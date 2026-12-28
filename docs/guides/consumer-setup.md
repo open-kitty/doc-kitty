@@ -451,6 +451,13 @@ Point every path at the sibling folder, relative to the site project:
   page's path then leads to `docs/…` in the repository.
 - For source links, `repository.siteDir: 'site'`.
 
+Images named in frontmatter (`hero_image`, `social_thumb`, a Persona's avatar,
+`title_backdrop`) resolve below `docsDir`, wherever it sits, dot folders such
+as `.build/docs` included. Folders whose names start with a dot inside the tree
+are not searched. If `docsDir` is the site project itself, its `src`, `public`
+and build folders are not searched either. An image that is not found logs a
+`[dk:image]` warning naming the page.
+
 Run the gates from the site project, name its config, because none sits next
 to `docs/`, and pass `--root ..`, because `../docs` is outside the site project:
 
@@ -1542,11 +1549,11 @@ appears only when the site serves the per-page agent JSON route
 - A draft, and a page outside the docs collection, has no format links.
 - A published page with no date gets no Atom entry. The date is `updated` or
   `generated.at`.
-- On an index page (a section `README`, or the site root) the OKF link names the
-  section's `index.md`: the entry list that holds the README body first and then
-  the children, as the rendered hub does. On the root page that is also the
-  bundle's own `okf/index.md`
-  ([ADR-0099](../adr/0099-index-page-okf-link-names-the-section-index.md)).
+- On an index page (a section `README`, or the site root) whose README has a
+  body, the OKF link names that body's page in the bundle (`README.md` beside the
+  section's `index.md`); a body-less index links its `index.md` listing. The
+  bundle's own entry list stays `okf/index.md`, linked as "OKF bundle"
+  ([ADR-0099](../adr/0099-index-page-okf-link-names-its-readme-body.md)).
 
 Turn the Atom entries off with `pageFormats: { atom: false }`. The Atom link
 carries `type=entry`. A static host picks the response `Content-Type` from the
