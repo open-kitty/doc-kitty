@@ -184,9 +184,9 @@ prose-measure-optimised one, and the line-length measurements are in
 
 ### Title backdrop
 
-A page that sets `title_backdrop` gets its title block (the `dk:page-hero` host,
-the H1 and the `dk:metadata-band` host) inside `header.dk-title.dk-title--backdrop`,
-over `.dk-title__art`. A theme styles those classes and four tokens, the same in
+A page that sets `title_backdrop` gets its H1 and `dk:metadata-band` host inside
+`header.dk-title.dk-title--backdrop`, over `.dk-title__art`; the `dk:page-hero`
+host follows the header. A theme styles those classes and four tokens, the same in
 both colour modes:
 
 | Token | Default | What it sets |
@@ -196,8 +196,10 @@ both colour modes:
 | `--dk-title-backdrop-min-height` | `16rem` | The least height of the block on a wide column |
 | `--dk-title-backdrop-radius` | the large radius | The corners of the art and the scrim |
 
-The text sits on the scrim when the title column is at least 40rem wide; below
-that the art is a compact crop above the text, which keeps the page's colours.
+The text sits on the scrim when the title column (the `dk-title` container) is
+at least 30rem wide; below that the art is a compact crop above the text, which
+keeps the page's colours. The scrim is the body's `background`, so a gradient
+works too.
 `assets.titleBackdrop` is the default art for `title_backdrop: true`. Like
 `socialImage`, it is imported by the generated manifest, so give a package
 specifier or an absolute file path (for example
@@ -214,9 +216,12 @@ and its own band's date and description. The design and the markup contract are 
 Every Markdown table sits in `.dk-table-scroll`, the region that scrolls it; a
 table marked to stack carries `.dk-table--stack` and `data-label` on its body
 cells. `--dk-table-stack-below` (default `40rem`) is the column width below which
-a marked table stacks. A container query cannot read a custom property, so the
-build reads it from the theme's `tokens` object; setting it in a stylesheet does
-not move the breakpoint ([ADR-0098](../adr/0098-table-scroll-regions-and-stacked-rows.md)).
+a marked table stacks, queried against the `dk-table` container. A container
+query cannot read a custom property, so the build reads it from the theme's
+`tokens` object (any layer, `extends` included); setting it in a stylesheet does
+not move the breakpoint, and the build says so. The toolkit emits the whole
+stacked state; a theme can style `.dk-table--stack :is(td, th)[data-label]::before`,
+drawn only while stacked ([ADR-0098](../adr/0098-table-scroll-regions-and-stacked-rows.md)).
 
 ## The slot surface
 

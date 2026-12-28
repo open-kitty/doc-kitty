@@ -9,6 +9,6 @@ section: Fixed
   avatar. Now a generated image table follows `docsDir` wherever it is. Such
   sites may see these images for the first time. An image that is not there
   logs one `[dk:image]` warning, naming the page and the path. Symlinked art is
-  followed. Dot folders inside the tree are skipped, as before. Two exported
-  helpers of `components/slots/image-paths.ts`, `resolveColocatedKey` and
-  `matchGlobKey`, are replaced by `lookupDocImage`.
+  followed. Dot folders inside the tree are skipped, as before; `node_modules`
+  is skipped too. A `docsDir` that is the project root also skips `dist`,
+  `public`, `src` and the build output.

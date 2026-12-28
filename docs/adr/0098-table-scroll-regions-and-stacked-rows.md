@@ -68,12 +68,20 @@ author knows which a table is, so stacking cannot be automatic.
    `class="dk-table--stack"` and is removed. A marker that is not directly
    followed by a table does nothing, and the build warns.
 3. **Stacked rows.** Every body cell of a stacked table gets
-   `data-label="<its column header>"`. When the scroll region (the size
-   container, `container: dk-table`) is narrower than `--dk-table-stack-below`
-   (default `40rem`), each row becomes a block of label/value lines. The header
-   row is hidden from sight but stays in the accessibility tree. The label is
-   generated content with empty alternative text (`content: attr(data-label) /
-   ""`), so a screen reader does not hear it twice.
+   `data-label="<its column header>"`. The scroll region is the only scroller,
+   and it is the size container `dk-table` (`container: dk-table /
+   inline-size`); the table inside goes back to `display: table; overflow:
+   visible`. When the region is narrower than `--dk-table-stack-below`
+   (default `40rem`), each row becomes a block of label/value lines.
+
+   Doc Kitty emits the whole stacked state under its own `@container dk-table`
+   query: the rows' and cells' `display`, the hidden header row and the label.
+   The header row is hidden from sight but stays in the accessibility tree. The
+   label is generated content with empty alternative text (`content:
+   attr(data-label) / ""`), so a screen reader does not hear it twice. A theme
+   needs no query of its own. It may style
+   `.dk-table--stack :is(td, th)[data-label]::before`, which is drawn only
+   while the table is stacked, because the content exists only then.
 4. **Semantics kept.** A stacked table also carries the explicit ARIA table
    roles (`table`, `rowgroup`, `row`, `columnheader`, `rowheader`, `cell`).
    Changing a cell's `display` drops table semantics in WebKit, and the roles
@@ -83,9 +91,11 @@ author knows which a table is, so stacking cannot be automatic.
    in an `@media` or `@container` condition. The build reads
    `--dk-table-stack-below` from the merged theme's `tokens` object and writes
    it into the generated `virtual:doc-kitty/tables.css`, which follows the
-   component sheet in `customCss`. A theme that sets the token only in a CSS
-   file does not move the breakpoint. A value that is not a plain length falls
-   back to `40rem`, with a warning.
+   component sheet in `customCss`. The `tokens` of every layer count, a brand
+   merged through `extends` included, and the last layer wins. A theme that
+   sets the property only in a CSS file does not move the breakpoint; the build
+   warns when one of its `customCss` sheets declares it. A value that is not a
+   plain length falls back to `40rem`, with a warning.
 
 ## Consequences
 
@@ -112,6 +122,10 @@ author knows which a table is, so stacking cannot be automatic.
 
 ### Risks
 
+- An engine without alternative text for generated content (Safari before
+  17.4, Firefox before 128) uses the plain `content: attr(data-label)`
+  fallback, so a screen reader there may hear a stacked cell's label next to
+  its column header. The visible label was kept for those readers.
 - WebKit/VoiceOver, Firefox/NVDA and JAWS were not tested; the CI lane has
   Chromium only. The explicit roles follow the documented fix for the WebKit
   behaviour, but no assistive technology other than Chromium's accessibility

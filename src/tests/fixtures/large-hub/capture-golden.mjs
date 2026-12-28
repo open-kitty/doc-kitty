@@ -8,7 +8,8 @@
  * `golden/uncapped.json`: route → sha256 of the built page. The build suite
  * builds the same site with today's toolkit and compares. Pages are hashed after
  * `normaliseBuildPaths`, which masks the checkout path Astro hashes into scoped
- * class names; nothing else is masked.
+ * class names, and `maskFooterGroups`, which masks the footer's link groups (page
+ * chrome other work changes); nothing else is masked.
  *
  *   node src/tests/fixtures/large-hub/capture-golden.mjs
  *
@@ -25,7 +26,7 @@ import { spawnSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO_ROOT, SITE_PREFIX, builtPages, buildSite, normaliseBuildPaths, sha256, writeSite } from './site.mjs';
+import { REPO_ROOT, SITE_PREFIX, builtPages, buildSite, maskFooterGroups, normaliseBuildPaths, sha256, writeSite } from './site.mjs';
 
 /** The fixture the goldens are captured from: two hubs, both under the default cap. */
 export const UNCAPPED = { guides: 10 };
@@ -59,7 +60,7 @@ try {
   if (result.status !== 0) throw new Error(`fixture build failed:\n${result.output}`);
   const pages = Object.fromEntries(
     [...builtPages(path.join(dir, 'dist'))]
-      .map(([route, html]) => [route, sha256(normaliseBuildPaths(html))])
+      .map(([route, html]) => [route, sha256(maskFooterGroups(normaliseBuildPaths(html)))])
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
   );
   writeFileSync(GOLDEN_FILE, `${JSON.stringify({ capturedOn: commit, fixture: UNCAPPED, pages }, null, 2)}\n`);

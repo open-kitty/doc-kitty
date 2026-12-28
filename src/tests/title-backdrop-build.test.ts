@@ -56,10 +56,13 @@ describe.each([
     expect(img).toContain('loading="eager"');
     expect(img).toContain('object-position: center 40%');
     const body = element(block!, /<div class="dk-title__body"/, 'div')!;
-    // The three sections, in order, inside the body.
-    const order = ['class="dk-page-hero" data-dk-slot="dk:page-hero"', '<h1 id="_top"', 'class="dk-metadata-band" data-dk-slot="dk:metadata-band"'].map((s) => body.indexOf(s));
+    // The H1 and the band host, in order, inside the body; the hero host follows the header.
+    const order = ['<h1 id="_top"', 'class="dk-metadata-band" data-dk-slot="dk:metadata-band"'].map((s) => body.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(body).not.toContain('data-dk-slot="dk:page-hero"');
+    const doc = html(page('chapter-art'));
+    expect(doc.indexOf('data-dk-slot="dk:page-hero"')).toBeGreaterThan(doc.indexOf('</header>', doc.indexOf('dk-title--backdrop')));
     expect(body).toMatch(/class="dk-band[ "]/);
   });
 
@@ -98,10 +101,11 @@ describe.each([
     }
   });
 
-  it('keeps a hero_image figure inside the body, and the hero (not the backdrop) as the share image', () => {
+  it('renders a hero_image figure after the opener, never over the art, and keeps it the share image', () => {
     const doc = html(page('chapter-hero'));
-    const body = element(header(doc)!, /<div class="dk-title__body"/, 'div')!;
-    expect(body).toMatch(/<figure class="dk-hero/);
+    const block = header(doc)!;
+    expect(block).not.toMatch(/<figure class="dk-hero/);
+    expect(doc.slice(doc.indexOf(block) + block.length)).toMatch(/^\s*<div class="dk-page-hero" data-dk-slot="dk:page-hero">\s*<figure class="dk-hero/);
     expect(ogImage(doc)).toMatch(/_astro\/art\./);
     expect(ogImage(doc)).not.toMatch(/_astro\/wide\./);
   });

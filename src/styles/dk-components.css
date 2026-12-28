@@ -1072,15 +1072,19 @@
  * Title backdrop (`.dk-title--backdrop`, ADR-0097, #562)
  *
  * Chapter art behind the live title block. The neutral look only: a theme styles
- * the same classes and tokens. Narrow (a title column under 40rem), the art is a
+ * the same classes and tokens. Narrow (a title column under 30rem), the art is a
  * compact crop above the text, and the text keeps the page's own colours. Wider,
  * the art fills the block and the text sits on `--dk-title-backdrop-scrim` in
  * `--dk-title-backdrop-fg`, over a solid neutral behind the image, so it stays
  * readable before the image loads, if it never does, and in both colour modes.
  * ========================================================================== */
 .dk-title--backdrop {
-  container-type: inline-size;
+  /* The size container the layout switch is queried against (ADR-0097). */
+  container: dk-title / inline-size;
   display: grid;
+  /* One track that may shrink below its content, so a long word wraps instead of
+     widening the page (WCAG 1.4.10). */
+  grid-template-columns: minmax(0, 1fr);
   margin-block-end: var(--dk-space-lg);
 }
 .dk-title__art {
@@ -1098,11 +1102,14 @@
   block-size: 100%;
   object-fit: cover;
 }
+.dk-title--backdrop .dk-title__body h1 {
+  overflow-wrap: anywhere;
+}
 /* The band's own bottom margin would double the block's. */
 .dk-title--backdrop .dk-title__body .dk-band {
   margin-block-end: 0;
 }
-@container (min-width: 40rem) {
+@container dk-title (min-width: 30rem) {
   .dk-title--backdrop > :is(.dk-title__art, .dk-title__body) {
     grid-area: 1 / 1;
   }
@@ -1134,9 +1141,6 @@
   }
   .dk-title--backdrop .dk-title__body .dk-band {
     border-block-end-color: color-mix(in srgb, var(--dk-title-backdrop-fg) 35%, transparent);
-  }
-  .dk-title--backdrop .dk-title__body h1 {
-    overflow-wrap: anywhere;
   }
 }
 /* Print shows a plain title: no art, no scrim, ordinary ink. */
@@ -1202,5 +1206,9 @@
 @media print {
   .dk-table-scroll {
     overflow: visible;
+  }
+  /* Paper does not scroll: let long cells wrap so a wide table fits the page. */
+  .dk-table-scroll :is(td, th) {
+    overflow-wrap: anywhere;
   }
 }

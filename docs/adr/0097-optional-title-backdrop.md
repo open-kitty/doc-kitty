@@ -61,36 +61,53 @@ disappear from the page.
    path, merged per key like `socialImage` and statically imported only when
    set. A site sets it by layering over its theme (`{extends: theme, assets:
    {titleBackdrop}}`). No theme the toolkit ships sets one (see #539).
-3. **Markup.** On a backdrop page, the `PageTitle` carrier wraps the same three
-   sections it always renders in:
+3. **Markup.** On a backdrop page, the `PageTitle` carrier wraps the live
+   title in:
 
    ```html
    <header class="dk-title dk-title--backdrop" data-dk-title-backdrop="page|default">
      <div class="dk-title__art"><img class="dk-title__img" alt="" …></div>
      <div class="dk-title__body">
-       <!-- the dk:page-hero host, <h1 id="_top">, the dk:metadata-band host -->
+       <!-- <h1 id="_top">, then the dk:metadata-band host -->
      </div>
    </header>
+   <!-- the dk:page-hero host, right after the header -->
    ```
 
-   A page without a backdrop renders exactly the markup it did before. There is
-   still one H1, `_top` is still its id, and the band is still inside
-   Pagefind's body. A theme's slot components still render in their hosts. A
-   Persona page has no title block, so it ignores the field.
-4. **Neutral rendering.** Four custom properties carry the look, each with one
+   The `dk:page-hero` host follows the header rather than sitting in its body.
+   A `hero_image` figure is content, and laid over the art it would sit inside
+   the opener's plaque. The frontmatter gate notes the combination, without
+   failing it. A page without a backdrop renders exactly the markup it did
+   before. There is still one H1, `_top` is still its id, and the band is still
+   inside Pagefind's body. A theme's slot components still render in their
+   hosts. A Persona page has no title block, so it ignores the field.
+4. **Neutral rendering.** Doc Kitty owns the layout and every rule that
+   readability depends on; a theme supplies tokens and decoration. The header is
+   a grid and the size container `dk-title` (`container: dk-title /
+   inline-size`).
+   - **Wide** (`@container dk-title (min-width: 30rem)`): the art and the body
+     share one grid cell. The art fills the block and is cropped to it. The
+     block's height comes from the text and the minimum, never from the art's
+     own ratio.
+   - **Narrower:** the art is a compact 3:1 crop of at most 10rem above the
+     text, and the text keeps the page's own colours.
+   - **Print:** a plain title.
+
+   The switch is a fixed container width, low enough for a narrow reading
+   column such as 33rem. Four custom properties carry the look, each with one
    value in both colour modes:
-   - `--dk-title-backdrop-scrim`: `rgb(0 0 0 / 0.62)`;
-   - `--dk-title-backdrop-fg`: `#fff`;
-   - `--dk-title-backdrop-min-height`: `16rem`;
+   - `--dk-title-backdrop-scrim` is the `background` of `.dk-title__body` in
+     the wide layout, so it takes any background value, a gradient included.
+     Default `rgb(0 0 0 / 0.62)`.
+   - `--dk-title-backdrop-fg` is the `color` of `.dk-title__body`, and is set on
+     its H1, `.dk-band__updated` and `.dk-band__desc`. The status pill keeps its
+     own colours. Default `#fff`.
+   - `--dk-title-backdrop-min-height`: default `16rem`.
    - `--dk-title-backdrop-radius`: the large radius.
 
-   A solid neutral sits behind the image. When the title column is at least
-   40rem wide, the text sits over the art on the scrim, and the art is cropped
-   to the block, whose height comes from the text and the minimum, never from
-   the art's own ratio. White over the scrim,
-   even over a pure-white pixel, is about 6.2:1. When the column is narrower,
-   the art is a compact 3:1 crop of at most 10rem above the text, and the text
-   keeps the page's own colours. Print shows a plain title.
+   A solid neutral (`#2a2d33`, the `background-color` of `.dk-title__art`) sits
+   behind the image, so the scrim always has something dark under it. White
+   over the default scrim, even over a pure-white pixel, is about 6.2:1.
 5. **Not a share image.** The backdrop is outside the share-image chain.
    `hero_image` is unchanged.
 6. **Failures are soft.** `true` with no default configured, a `src` that does
@@ -113,7 +130,7 @@ disappear from the page.
 ### Negative
 
 - A new frontmatter field and theme asset to document and keep in parity.
-- The narrow and wide layouts switch at a fixed 40rem container width. A theme
+- The narrow and wide layouts switch at a fixed 30rem container width. A theme
   can restyle both, but it cannot move the switch without its own CSS.
 
 ### Risks

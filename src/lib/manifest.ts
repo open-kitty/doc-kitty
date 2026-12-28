@@ -28,10 +28,13 @@
  * unchanged (ADR-0015 decision 1, seam 1). Per-carrier slot resolution reads
  * `slotComponents` (WP03 wires the carriers).
  */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import type { AstroIntegration } from 'astro';
 import { createBuildState, type BuildState } from './build-state.js';
 import { chromeOptions } from './chrome-options.js';
-import { emitPrintTokenSheet, emitTableStackSheet, emitTokenSheet, type ResolvedTheme } from './theme.js';
+import { DEFAULT_TABLE_STACK_BELOW, emitPrintTokenSheet, emitTableStackSheet, emitTokenSheet, type ResolvedTheme } from './theme.js';
 
 /** The generated JS manifest module the carriers import from. */
 export const MANIFEST_MODULE_ID = 'virtual:doc-kitty/manifest';
@@ -224,6 +227,42 @@ export function generateManifestSource(
 }
 
 /**
+ * ADR-0098: `--dk-table-stack-below` is read from the theme's `tokens` object at
+ * build time; a container query cannot read a custom property. A theme that
+ * declares it only in one of its `customCss` sheets would see no effect, so say
+ * so. Best effort: a sheet this cannot resolve or read is skipped silently.
+ */
+export function warnStackBreakpointInCss(
+  resolved: Pick<ResolvedTheme, 'tokens' | 'customCss'>,
+  warn: (message: string) => void = console.warn,
+  from: string = path.join(process.cwd(), 'package.json'),
+): void {
+  if (resolved.tokens['--dk-table-stack-below'] !== DEFAULT_TABLE_STACK_BELOW) return;
+  const resolve = createRequire(from).resolve;
+  for (const sheet of resolved.customCss) {
+    if (sheet.startsWith('virtual:') || sheet.startsWith('@open-kitty/doc-toolkit/')) continue;
+    let file: string;
+    try {
+      file = path.isAbsolute(sheet) ? sheet : resolve(sheet);
+    } catch {
+      continue;
+    }
+    let css: string;
+    try {
+      css = readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    if (/--dk-table-stack-below\s*:/.test(css)) {
+      warn(
+        `[dk-theme] ${sheet} sets --dk-table-stack-below, which a stylesheet cannot move: the stacked-table ` +
+          `breakpoint is read at build time. Set it in the theme's tokens object instead (ADR-0098).`,
+      );
+    }
+  }
+}
+
+/**
  * The Astro integration that transports the resolved theme to the carriers.
  *
  * Registered by `defineDocKittyIntegrations` (WP02). Serves both virtual modules
@@ -243,6 +282,7 @@ export function docKittyManifest(
   const printTokensCss = emitPrintTokenSheet(resolved);
   const isPrintTokensCss = (id: string): boolean => id.split('?')[0] === PRINT_TOKENS_CSS_MODULE_ID;
   const tablesCss = emitTableStackSheet(resolved);
+  warnStackBreakpointInCss(resolved);
   const isTablesCss = (id: string): boolean => id.split('?')[0] === TABLES_CSS_MODULE_ID;
 
   // A minimal Vite plugin; its shape is checked structurally against Vite's

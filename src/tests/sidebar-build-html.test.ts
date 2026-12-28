@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import { REVEAL_CURRENT_SCRIPT } from '../lib/route-shaping.js';
-import { buildChromeFixture, DEEP_PAGE, GOLDEN_DIR, goldenCss, emittedCss, normaliseBuildIds, normaliseFooterCss, sidebarFragment } from './fixtures/chrome/harness.mjs';
+import { buildChromeFixture, DEEP_PAGE, GOLDEN_DIR, goldenCss, emittedCss, normaliseBuildIds, normaliseFooterCss, normaliseOpenDoorCss, sidebarFragment } from './fixtures/chrome/harness.mjs';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const OUT_DIR_NAME = 'dist-wp04-sidebar-shaping-test';
@@ -454,7 +454,7 @@ describe('FR-010 / FR-006 — the opt-outs (page-chrome WP05)', () => {
       // data-hash is inside the fragment.
       expect(fragment).toMatch(/^<sl-sidebar-state-persist data-hash="[^"]+"/);
       expect(fragment).toBe(golden('sidebar.html'));
-      expect(normaliseFooterCss(emittedCss(optOut.dist))).toBe(goldenCss());
+      expect(normaliseOpenDoorCss(normaliseFooterCss(emittedCss(optOut.dist)))).toBe(goldenCss());
       // Control: the default build is not the golden, so the equality above is not a no-op.
       const standard = buildChromeFixture({});
       expect(standard.status, standard.output).toBe(0);

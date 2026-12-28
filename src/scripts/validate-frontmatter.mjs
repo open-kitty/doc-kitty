@@ -687,6 +687,13 @@ export function validate(
   if (typeof data.kind === 'string' && data.kind.length > 0 && !KINDS.includes(data.kind)) {
     warnings.push(`\`kind: ${data.kind}\` is not in the canonical set (${KINDS.join(', ')})`);
   }
+  // ADR-0097: both are allowed; say where the hero goes, so it is no surprise.
+  if (data.title_backdrop !== undefined && data.hero_image !== undefined) {
+    warnings.push(
+      '`hero_image` and `title_backdrop` are both set: the hero figure renders below the opener, not over the art. ' +
+        'For a share image without a figure, use `social_thumb`.',
+    );
+  }
 
   // FR-022 / ADR-0021 D1: a `kind: Presentation` page MUST live under
   // `presentations/`. This is the path+kind invariant the out-of-frame deck
