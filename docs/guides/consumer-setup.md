@@ -1542,6 +1542,11 @@ appears only when the site serves the per-page agent JSON route
 - A draft, and a page outside the docs collection, has no format links.
 - A published page with no date gets no Atom entry. The date is `updated` or
   `generated.at`.
+- On an index page (a section `README`, or the site root) the OKF link names the
+  section's `index.md`: the entry list that holds the README body first and then
+  the children, as the rendered hub does. On the root page that is also the
+  bundle's own `okf/index.md`
+  ([ADR-0099](../adr/0099-index-page-okf-link-names-the-section-index.md)).
 
 Turn the Atom entries off with `pageFormats: { atom: false }`. The Atom link
 carries `type=entry`. A static host picks the response `Content-Type` from the
