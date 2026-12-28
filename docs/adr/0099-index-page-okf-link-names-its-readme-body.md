@@ -15,10 +15,12 @@ related:
 
 ## Status
 
-Proposed (2026-12-28). It decides #565, raised in the Operation Open Door
+Accepted (2026-12-28). It decides #565, raised in the Operation Open Door
 grounding (finding F6). On 28 December 2026 the Operator ruled for this option,
-first-hand in the Open Door coordinator's session. The ADR awaits the
-Architect's acceptance at merge.
+first-hand in the Open Door coordinator's session.
+Accepted by the Architect, given first-hand in the Custodian Lab lander's session
+(`session_01E5wJU8tSDcj5XFeug4UgvZ`) on 28 December 2026, as the pull request
+landed ("Accept all three").
 
 ## Context
 

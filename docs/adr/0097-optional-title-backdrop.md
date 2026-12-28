@@ -18,10 +18,12 @@ related:
 
 ## Status
 
-Proposed (2026-12-28). It implements the Operator's ruling D1 of
+Accepted (2026-12-28). It implements the Operator's ruling D1 of
 28 December 2026 in Operation Open Door: chapter openers are a Doc Kitty
-capability, not a site-local slot (#562). It awaits the Architect's acceptance
-at merge.
+capability, not a site-local slot (#562).
+Accepted by the Architect, given first-hand in the Custodian Lab lander's session
+(`session_01E5wJU8tSDcj5XFeug4UgvZ`) on 28 December 2026, as the pull request
+landed ("Accept all three").
 
 ## Context
 
