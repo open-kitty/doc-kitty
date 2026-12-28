@@ -23,6 +23,10 @@ before and after for every entry.
 - [The Markdown processor pin and the security overrides](./satteri-pin-and-security-overrides.md):
   a site with OpenAPI pages removes its `@astrojs/markdown-satteri` pin, and
   any site can copy the toolkit's pnpm override set for `css-what` and `katex`.
+- [Table and footer wrappers, and the image helpers](./table-and-footer-wrappers.md):
+  tables and the footer's link groups gain a wrapper, so `> table` and
+  `+ table` selectors need `.dk-table-scroll`; two image helpers are replaced
+  by `lookupDocImage`; an index page's OKF link names its README body.
 - [Astro floor for the Vite advisory](./astro-floor-for-the-vite-advisory.md):
   `astro` 7.4.13 or later is required, so a site that meets the toolkit's
   peers cannot resolve a Vite release inside the critical dev-server advisory.
