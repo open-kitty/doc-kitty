@@ -10,6 +10,9 @@
  *   guides/chapter-wide     16:9 page art: its ratio must not size the block
  *   guides/chapter-hero     page art and a hero_image, which stays in the body
  *   context/audience/reader a Persona with the field: no title block, so no backdrop
+ *   guides/tables           a stacked descriptive table, an unmarked comparison matrix,
+ *                           a wide table, and a marker that marks nothing
+ *   guides/tables-mdx       the MDX form of the marker
  */
 const page = (slug, frontmatter, body) => [
   `docs/guides/${slug}.md`,
@@ -109,6 +112,60 @@ title_backdrop:
 `,
     `# Chapter hero\n${PROSE}`,
   ),
+  page(
+    'tables',
+    `
+title: Tables
+description: Every table scrolls in a labelled region; the marked one stacks on a narrow column.
+doc_status: active
+updated: 2026-12-28T00:00:00Z
+kind: Reference
+`,
+    `# Tables\n\n## Fields
+
+<!-- dk-table: stack -->
+| Field | Required | Meaning |
+| --- | --- | --- |
+| \`title\` | yes | The page title, shown as its heading and in search results. |
+| \`doc_status\` | yes | Where the page is in its life: draft, active, deprecated or superseded. |
+| \`title_backdrop\` | no | Decorative art behind the title, from the page or the site. |
+
+## Comparison
+
+| Feature | Plain | Backdrop | Hero |
+| --- | --- | --- | --- |
+| One H1 | yes | yes | yes |
+| Share image | no | no | yes |
+
+## Wide
+
+| A | B | C | D | E | F | G | H | I | J |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a_long_cell_value_a | b_long_cell_value_b | c_long_cell_value_c | d_long_cell_value_d | e_long_cell_value_e | f_long_cell_value_f | g_long_cell_value_g | h_long_cell_value_h | i_long_cell_value_i | j_long_cell_value_j |
+
+<!-- dk-table: stack -->
+
+This paragraph follows a marker, so the marker marks nothing.
+`,
+  ),
+  [
+    'docs/guides/tables-mdx.mdx',
+    `---
+title: Tables in MDX
+description: The stack marker written as an MDX expression comment.
+doc_status: active
+updated: 2026-12-28T00:00:00Z
+kind: Reference
+---
+
+## Fields
+
+{/* dk-table: stack */}
+| Field | Meaning |
+| --- | --- |
+| \`title\` | The page title |
+`,
+  ],
   [
     'docs/context/audience/reader.md',
     `---

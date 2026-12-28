@@ -61,7 +61,7 @@ test('an in-page Gherkin block keeps the flow gap and its step blocks the list g
       return true;
     };
     return [...document.querySelectorAll<HTMLElement>(
-      '.sl-markdown-content .dk-gherkin__steps > li > :is(table, .expressive-code)',
+      '.sl-markdown-content .dk-gherkin__steps > li > :is(table, .dk-table-scroll, .expressive-code)',
     )]
       .filter(isLastBlock)
       .map((el) => getComputedStyle(el).marginBottom);

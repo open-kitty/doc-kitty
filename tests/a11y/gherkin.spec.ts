@@ -154,7 +154,8 @@ test.describe('In-page Gherkin (/guides/scenarios-in-pages/)', () => {
     await expect(dataTable.getByRole('columnheader')).toHaveText(['sku', 'description', 'value']);
     await expect(dataTable.getByRole('row')).toHaveCount(3);
 
-    const examples = ruled.locator(':scope > table');
+    // Every Markdown table sits in its scroll region (ADR-0098).
+    const examples = ruled.locator(':scope > .dk-table-scroll > table');
     await expect(examples, 'the Examples table follows its outline').toHaveCount(1);
     await expect(examples.getByRole('columnheader')).toHaveText(['value', 'outcome']);
 

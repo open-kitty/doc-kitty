@@ -209,6 +209,15 @@ so it must keep its own text readable there; the toolkit recolours only the H1
 and its own band's date and description. The design and the markup contract are in
 [ADR-0097](../adr/0097-optional-title-backdrop.md).
 
+### Tables
+
+Every Markdown table sits in `.dk-table-scroll`, the region that scrolls it; a
+table marked to stack carries `.dk-table--stack` and `data-label` on its body
+cells. `--dk-table-stack-below` (default `40rem`) is the column width below which
+a marked table stacks. A container query cannot read a custom property, so the
+build reads it from the theme's `tokens` object; setting it in a stylesheet does
+not move the breakpoint ([ADR-0098](../adr/0098-table-scroll-regions-and-stacked-rows.md)).
+
 ## The slot surface
 
 doc-kitty registers **six carrier overrides** with Starlight — `Head`,

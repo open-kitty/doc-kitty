@@ -28,7 +28,7 @@ import {
   registryToSidebar,
   BUILD_GENERATED_SECTION_IDS,
 } from './sections.js';
-import { resolveTheme, DEFAULT_TOKEN_SHEET, type DocKittyTheme } from './theme.js';
+import { resolveTheme, DEFAULT_TOKEN_SHEET, DK_COMPONENTS_CSS_SHEET, type DocKittyTheme } from './theme.js';
 import {
   ROUTE_MIDDLEWARE,
   routeShapingIntegration,
@@ -51,6 +51,7 @@ import { compressHtmlIntegration } from './integrations/compress-html.js';
 import {
   deckSplitIntegration,
   singleH1Integration,
+  tablesIntegration,
   baseAbsoluteLinksIntegration,
   directiveIntegration,
   markdownProcessorIntegration,
@@ -68,7 +69,7 @@ import { pdfDocumentNames, resolvePdfOptions, resolvePrintLayer, validatePdfOpti
 import { printRouteIntegrations } from './integrations/print-route.js';
 import { createBuildState } from './build-state.js';
 import type { DocKittyGherkinOption } from './integrations/shared.js';
-import { docKittyManifest, THEME_CSS_MODULE_ID } from './manifest.js';
+import { docKittyManifest, TABLES_CSS_MODULE_ID, THEME_CSS_MODULE_ID } from './manifest.js';
 import { docImagesIntegration } from './doc-images.js';
 import { docKittyFavicon, faviconHref } from './favicon.js';
 import sitemapOrderIntegration from './sitemap-order.js';
@@ -940,9 +941,12 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
   //    brand replacement and reaches branded docs (#68/C-002); `DeckLayout`
   //    links it explicitly for the out-of-frame deck route, which gets no
   //    global `customCss` injection.
-  const customCss = resolved.generated
+  const baseCss = resolved.generated
     ? resolved.customCss.map((sheet) => (sheet === DEFAULT_TOKEN_SHEET ? THEME_CSS_MODULE_ID : sheet))
     : resolved.customCss;
+  // ADR-0098: the stacked-table sheet follows the component sheet, so a theme's own
+  // sheets (later in the list) can still restyle stacked rows.
+  const customCss = baseCss.flatMap((sheet) => (sheet === DK_COMPONENTS_CSS_SHEET ? [sheet, TABLES_CSS_MODULE_ID] : [sheet]));
 
   // FR-009 font forwarding (MECHANISM, not a brand mandate): each `assets.fonts`
   // entry a theme declares is forwarded to Starlight's `<head>` as a
@@ -1232,6 +1236,8 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     // One <h1> per page (#191): drops a leading body H1 that repeats the title and
     // demotes any other body H1, so Starlight's title stays the only <h1>.
     singleH1Integration,
+    // Always on (ADR-0098, #564): every table in a labelled scroll region.
+    tablesIntegration,
     // Always-on authored-content base-prefix seam (review-cycle-1, FR-004/
     // SC-002): base-prefixes every root-absolute internal `<a href>` a rendered
     // markdown page emits. No-ops when no `base` is configured.

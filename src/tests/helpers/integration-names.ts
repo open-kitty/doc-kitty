@@ -40,6 +40,8 @@ export const PINNED_FULL_INTEGRATION_ORDER: readonly string[] = [
   'doc-kitty:served-surfaces',
   'doc-kitty:deck-split',
   'doc-kitty:single-h1',
+  // Always on (ADR-0098, #564): table scroll regions and the stack marker.
+  'doc-kitty:tables',
   'doc-kitty:base-absolute-links',
   '@astrojs/sitemap',
   'doc-kitty:sitemap-order',
