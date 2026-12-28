@@ -23,6 +23,7 @@ const EXAMPLE_DIR = path.join(REPO_ROOT, 'example');
 const BUILDS_DIR = path.join(EXAMPLE_DIR, '.dk-test-chrome');
 const ASTRO_BIN = path.join(EXAMPLE_DIR, 'node_modules', 'astro', 'bin', 'astro.mjs');
 const FINGERPRINT_FILE = '.dk-build-fingerprint';
+const OUTPUT_FILE = '.dk-build-output';
 
 export const GOLDEN_DIR = path.join(CHROME_DIR, 'golden');
 /** The toolkit sources a build reads; a change to one is why goldens exist. */
@@ -91,18 +92,24 @@ function buildEnv(options, env) {
  * @param {Record<string, string | null>} [request.files] a site variant: site-relative
  *   paths to overwrite, or to delete with `null`
  * @param {Record<string, string>} [request.env] extra build environment, such as `DK_PUBLISH_DRAFTS`
+ * @param {string} [request.docsAt] where the docs tree sits relative to the Astro root, also passed as `docsDir`;
+ *   `files` paths under `docs/` are written before the move, so they follow the tree
  * @returns {{ status: number | null, output: string, cached: boolean, root: string, dist: string }}
  */
-export function buildChromeFixture({ options = {}, files = {}, env = {} } = {}) {
-  const key = createHash('sha256').update(JSON.stringify({ options, files, env })).digest('hex').slice(0, 16);
-  const root = path.join(BUILDS_DIR, key);
+export function buildChromeFixture({ options = {}, files = {}, env = {}, docsAt = 'docs' } = {}) {
+  const key = createHash('sha256').update(JSON.stringify({ options, files, env, ...(docsAt === 'docs' ? {} : { docsAt }) })).digest('hex').slice(0, 16);
+  const buildDir = path.join(BUILDS_DIR, key);
+  // A docs tree outside the Astro root (`../docs`) needs a parent of its own: the
+  // site then sits one level down, in `site/`, and the tree beside it.
+  const root = docsAt.startsWith('../') ? path.join(buildDir, 'site') : buildDir;
   const dist = path.join(root, 'dist');
   const marker = path.join(root, FINGERPRINT_FILE);
   const fingerprint = sourceFingerprint();
   if (existsSync(marker) && readFileSync(marker, 'utf8') === fingerprint) {
-    return { status: 0, output: '', cached: true, root, dist };
+    const saved = path.join(root, OUTPUT_FILE);
+    return { status: 0, output: existsSync(saved) ? readFileSync(saved, 'utf8') : '', cached: true, root, dist };
   }
-  rmSync(root, { recursive: true, force: true });
+  rmSync(buildDir, { recursive: true, force: true });
   mkdirSync(root, { recursive: true });
   cpSync(SITE_DIR, root, { recursive: true });
   cpSync(path.join(CHROME_DIR, 'astro.config.mjs'), path.join(root, 'astro.config.mjs'));
@@ -114,9 +121,34 @@ export function buildChromeFixture({ options = {}, files = {}, env = {} } = {}) 
       writeFileSync(abs, contents);
     }
   }
-  const run = spawnSync(process.execPath, [ASTRO_BIN, 'build'], { cwd: root, encoding: 'utf8', env: buildEnv(options, env) });
-  if (run.status === 0) writeFileSync(marker, fingerprint);
-  return { status: run.status, output: stripVTControlCharacters(`${run.stdout}\n${run.stderr}`), cached: false, root, dist };
+  if (docsAt !== 'docs') relocateDocs(root, docsAt);
+  const buildOptions = docsAt === 'docs' ? options : { docsDir: docsAt, ...options };
+  const run = spawnSync(process.execPath, [ASTRO_BIN, 'build'], { cwd: root, encoding: 'utf8', env: buildEnv(buildOptions, env) });
+  const output = stripVTControlCharacters(`${run.stdout}\n${run.stderr}`);
+  if (run.status === 0) {
+    // Kept, so a reused build still shows what it logged (a warning a test reads).
+    writeFileSync(path.join(root, OUTPUT_FILE), output);
+    writeFileSync(marker, fingerprint);
+  }
+  return { status: run.status, output, cached: false, root, dist };
+}
+
+/**
+ * Move the fixture's `docs/` to `docsAt` (relative to the Astro root, such as
+ * `../docs` or `.build/docs`) and point the content config's loaders at it, as a
+ * site with that `docsDir` does. The build passes the same value as `docsDir`.
+ */
+function relocateDocs(root, docsAt) {
+  const target = path.resolve(root, docsAt);
+  mkdirSync(path.dirname(target), { recursive: true });
+  cpSync(path.join(root, 'docs'), target, { recursive: true });
+  rmSync(path.join(root, 'docs'), { recursive: true, force: true });
+  const config = path.join(root, 'src', 'content.config.ts');
+  const source = readFileSync(config, 'utf8')
+    .replace("docKittyDocsLoader({ base: 'docs' })", `docKittyDocsLoader({ base: ${JSON.stringify(docsAt)} })`)
+    .replace('docKittyBibliographyLoader()', `docKittyBibliographyLoader({ path: ${JSON.stringify(`${docsAt}/_meta/bibliography.yaml`)} })`)
+    .replace('docKittyToolsLoader()', `docKittyToolsLoader({ path: ${JSON.stringify(`${docsAt}/_meta/tools.yaml`)} })`);
+  writeFileSync(config, source);
 }
 
 /** The site variant with no index page below the root, so every group takes the plain path (WP06's parity test). */

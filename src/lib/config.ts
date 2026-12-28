@@ -69,6 +69,7 @@ import { printRouteIntegrations } from './integrations/print-route.js';
 import { createBuildState } from './build-state.js';
 import type { DocKittyGherkinOption } from './integrations/shared.js';
 import { docKittyManifest, THEME_CSS_MODULE_ID } from './manifest.js';
+import { docImagesIntegration } from './doc-images.js';
 import { docKittyFavicon, faviconHref } from './favicon.js';
 import sitemapOrderIntegration from './sitemap-order.js';
 import { okfExportIntegration } from './okf-export/integration.js';
@@ -1252,6 +1253,9 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     // dynamic import — C-006). Present in EVERY build: `kind-layouts.ts` imports
     // the manifest even on the no-theme path (Hub registered, else Default).
     docKittyManifest(resolved, buildState, { printLayer, pageComments: feedback?.comments !== undefined }),
+    // The docs tree's images (#561): `virtual:doc-kitty/doc-images`, generated from
+    // `docsDir` wherever it sits, for hero, share, avatar and backdrop lookups.
+    docImagesIntegration(path.resolve(process.cwd(), docsDir)),
     // Make the theme's package-asset favicon actually servable at the path
     // handed to Starlight above (no-op with no theme favicon, or when the theme
     // points at a `public/` path the consumer already ships).
