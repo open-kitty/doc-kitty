@@ -1,11 +1,11 @@
 ---
 /*
  * The title backdrop (ADR-0097, #562): decorative chapter art composed behind the
- * page's live title block. `PageTitle` renders this only on a page whose
- * `title_backdrop` resolved to an image, and passes the unchanged title block (the
- * `dk:page-hero` host, Starlight's `<h1 id="_top">` and the `dk:metadata-band`
- * host) as the default slot, so there is still one H1 and the band stays in
- * Pagefind's body.
+ * page's live title. `PageTitle` renders this only on a page whose
+ * `title_backdrop` resolved to an image, and passes Starlight's `<h1 id="_top">`
+ * and the `dk:metadata-band` host as the default slot, so there is still one H1
+ * and the band stays in Pagefind's body. The `dk:page-hero` host follows the
+ * header, outside it.
  *
  * The markup is the cross-repository contract (Operation Open Door §2.10): themes
  * style `.dk-title*`, and the neutral look lives in `dk-components.css`. The image
