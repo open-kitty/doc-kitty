@@ -9,6 +9,80 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 <!-- Unreleased entries live in docs/changelog/unreleased/ as one file per change and are written here at release time. Do not add entries here. -->
 
+## [0.11.0] — 2026-12-28
+
+### 💥 Breaking
+
+- **Two image helpers are gone, and tables and footer groups gain a wrapper (#561, #563, #564, #569).**
+  `resolveColocatedKey` and `matchGlobKey`, exported from
+  `components/slots/image-paths.ts`, are replaced by `lookupDocImage`, which
+  reads the generated docs image table. Every Markdown table now sits inside
+  `div.dk-table-scroll`, so a rule such as `.sl-markdown-content > table` or
+  `p + table` no longer matches it. The footer's two link groups now sit inside
+  `section.dk-machine-data`, each named by a heading with a fixed id
+  (`dk-machine-data-site`, `dk-machine-data-page`), so mount
+  `MachineEntryPoints` and `PageFormats` once per page.
+  See [Table and footer wrappers, and the image helpers](docs/migrations/table-and-footer-wrappers.md).
+
+### Added
+
+- **A page can open on chapter art behind its title (#562, #569).** Before, the only
+  art at the top of a page was `hero_image`, a figure above the title that is
+  also the share image. Now `title_backdrop: true` takes the site's default art
+  (`assets.titleBackdrop`), and `title_backdrop: {src, alt?, position?}` names
+  the page's own art. The live H1 and metadata band sit over it, on a neutral
+  scrim, in `header.dk-title.dk-title--backdrop`. On a narrow screen the art is
+  a crop above the title. The art is decorative unless `alt` is given, is never
+  the share image, and prints as a plain title. Pages without the field are
+  unchanged. Themes style the `dk-title*` classes and the
+  `--dk-title-backdrop-*` tokens. See
+  [ADR-0097](docs/adr/0097-optional-title-backdrop.md).
+
+- **Tables scroll in a labelled region, and a marked table stacks on a narrow column (#564, #569).**
+  Before, a wide table scrolled inside itself, out of reach of the keyboard and
+  unnamed for screen readers. Now every Markdown table sits in a focusable
+  `div.dk-table-scroll` region named after its caption or the heading above it.
+  A `<!-- dk-table: stack -->` comment before a descriptive table (in MDX,
+  `{/* dk-table: stack */}`) shows each row as "header: value" lines on a
+  column narrower than `--dk-table-stack-below` (default `40rem`, read from a
+  theme's `tokens`). The table keeps its semantics. Unmarked tables and
+  comparison matrices never stack. See
+  [ADR-0098](docs/adr/0098-table-scroll-regions-and-stacked-rows.md).
+
+### Changed
+
+- **The footer's two link groups have visible headings (#563, #569).** Before, the
+  site's machine-readable links and the page's data links were named only for
+  screen readers. Now each group starts with a small heading,
+  `.dk-machine-data__heading`, which is also its accessible name, and both sit
+  in `section.dk-machine-data`. The names are unchanged: "Machine-readable" and
+  "This page as data". `footer.pageFormats.label` renames the second, next to
+  the existing `footer.machineEntryPoints.label`. Links, conditions and
+  `rel="alternate"` are unchanged.
+
+- **An index page's "This page as data" OKF link names its own text (#565, #569).**
+  Before, on the root page and on every hub, the OKF link named the section's
+  `index.md` listing. On the root page that is the same file as the site-wide
+  "OKF bundle" link. Now an index page whose README has a body links that
+  body's page in the bundle, for example `/okf/README.md` on the root page. A
+  body-less index keeps its listing, as does every index on a site whose index
+  basename is `index`. The head's `rel="alternate"` link follows.
+  See [ADR-0099](docs/adr/0099-index-page-okf-link-names-its-readme-body.md).
+
+### Fixed
+
+- **Hero, share and Persona images appear on sites whose docs are not in `docs/` (#561, #569).**
+  Before, `hero_image`, `social_thumb` and a Persona's avatar were looked up
+  with a literal `/docs/**` glob. A site whose `docsDir` sits outside the Astro
+  project (`../docs`, as this repository's own site has it) or in a dot folder
+  (`.build/docs`) silently got no hero, the site-default share image and no
+  avatar. Now a generated image table follows `docsDir` wherever it is. Such
+  sites may see these images for the first time. An image that is not there
+  logs one `[dk:image]` warning, naming the page and the path. Symlinked art is
+  followed. Dot folders inside the tree are skipped, as before; `node_modules`
+  is skipped too. A `docsDir` that is the project root also skips `dist`,
+  `public`, `src` and the build output.
+
 ## [0.10.0] — 2026-12-27
 
 ### 💥 Breaking
@@ -2534,7 +2608,8 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/open-kitty/doc-kitty/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/open-kitty/doc-kitty/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/open-kitty/doc-kitty/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/spec-kitty/doc-kitty/compare/v0.8.4...v0.9.0
