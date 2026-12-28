@@ -237,9 +237,13 @@ export function normaliseBuildPaths(html) {
  * they are page chrome outside the sidebar cap's concern. Everything from the first
  * group to the `dk:site-footer` host becomes one marker, on both sides of the
  * golden comparison, so the pages are still held to their bytes everywhere else.
+ * The head's OKF alternate goes too: which file it names on an index page is the
+ * page-formats mapping's business (ADR-0099, #565), not the cap's.
  */
 export function maskFooterGroups(html) {
-  return html.replace(/\s*<(?:section class="dk-machine-data"|nav class="dk-machine-links|nav class="dk-page-formats)[\s\S]*?(?=<div data-dk-slot="dk:site-footer">)/, '<!--footer-groups-->');
+  return html
+    .replace(/<link rel="alternate" type="text\/markdown" title="OKF" href="[^"]*"\/?>/g, '<!--okf-alternate-->')
+    .replace(/\s*<(?:section class="dk-machine-data"|nav class="dk-machine-links|nav class="dk-page-formats)[\s\S]*?(?=<div data-dk-slot="dk:site-footer">)/, '<!--footer-groups-->');
 }
 
 /** sha256 of a string, hex. */
