@@ -1,61 +1,92 @@
 /**
- * Path math for resolving a frontmatter image reference to the key of an
- * `import.meta.glob` entry, kept free of any Astro/Vite imports so it stays
- * unit-testable and lint-clean under `eslint src/**\/*.ts`.
+ * Path math for resolving a frontmatter image reference against the docs tree's
+ * image table, kept free of any Astro/Vite imports so it stays unit-testable and
+ * lint-clean under `eslint src/**\/*.ts`.
  *
- * A `hero_image.src` / `social_thumb` value is authored RELATIVE to its page
- * (e.g. `./assets/overview-hero.png` on `docs/architecture/overview.md`). The
- * optimized-image slots glob the consuming site's docs tree with a project-root
- * absolute pattern (`/docs/**`), whose keys are project-root absolute paths
- * (`/docs/architecture/assets/overview-hero.png`). This module maps the former
- * to the latter, and also recognises values that are already an absolute or
- * remote URL (a bare-string `social_thumb` pointing at a `public/` asset or an
- * external host), which must be used verbatim rather than optimized.
+ * A `hero_image.src`, `social_thumb`, Persona avatar or `title_backdrop.src` value
+ * is authored RELATIVE to its page (e.g. `./assets/overview-hero.png` on
+ * `architecture/overview.md`). The table (`virtual:doc-kitty/doc-images`, #561) is
+ * keyed by paths below the site's `docsDir`, whatever folder that is, and
+ * `entry.filePath` names the page relative to the Astro root, `docsDir` included.
+ * This module maps the former onto the table's keys, and also recognises values
+ * that are already an absolute or remote URL (a bare-string `social_thumb` pointing
+ * at a `public/` asset or an external host), which must be used verbatim rather
+ * than optimized.
  */
+import { posix } from 'node:path';
 
 /** True when `src` is an external URL or a site-absolute (`public/`) path. */
 export function isAbsoluteOrRemote(src: string): boolean {
   return /^(https?:)?\/\//.test(src) || src.startsWith('/') || src.startsWith('data:');
 }
 
+const toPosix = (p: string): string => p.replace(/\\/g, '/');
+
 /**
- * Resolve a page-relative image `src` against the page's `filePath` (relative to
- * the site root, as Astro records it on a content entry) into the project-root
- * absolute key an `import.meta.glob('/docs/**')` map is keyed by.
- *
- * Returns `null` when the value is absolute/remote (nothing to optimize) or when
- * `filePath` is unavailable.
+ * The page's path below `docsDir`, from `entry.filePath` (relative to the Astro
+ * root). `docsDir` is the docs folder relative to the same root (`''` when they
+ * coincide, `../docs` outside it). `null` when the page is not below it.
  */
-export function resolveColocatedKey(
-  src: string,
-  filePath: string | undefined,
-): string | null {
-  if (!filePath || isAbsoluteOrRemote(src)) return null;
-  const dir = filePath.replace(/\\/g, '/').replace(/\/[^/]*$/, '');
-  const parts = dir ? dir.split('/').filter(Boolean) : [];
-  for (const seg of src.split('/')) {
-    if (seg === '' || seg === '.') continue;
-    if (seg === '..') parts.pop();
-    else parts.push(seg);
-  }
-  return '/' + parts.join('/');
+export function pagePathInDocs(filePath: string, docsDir: string): string | null {
+  const rel = posix.relative(posix.normalize(toPosix(docsDir) || '.'), posix.normalize(toPosix(filePath)));
+  return rel === '' || rel.startsWith('../') || rel === '..' || posix.isAbsolute(rel) ? null : rel;
 }
 
 /**
- * Pick the matching glob entry for a resolved key from a set of glob keys.
- * Prefers an exact match; falls back to a suffix match so a difference in how
- * the loader roots `filePath` (with or without a leading collection segment)
- * still resolves the intended asset. Returns the matched key or `null`.
+ * Resolve a page-relative image `src` to its key in the docs image table: the
+ * page's own folder joined with `src`, below `docsDir`. `null` when `src` is
+ * absolute or remote, when the page path is unknown or outside `docsDir`, or when
+ * `src` climbs out of the docs tree.
  */
-export function matchGlobKey(
-  resolvedKey: string | null,
-  globKeys: string[],
-): string | null {
-  if (!resolvedKey) return null;
-  if (globKeys.includes(resolvedKey)) return resolvedKey;
-  const tail = resolvedKey.replace(/^\//, '');
-  const suffixed = globKeys.filter((k) => k.endsWith('/' + tail) || k.endsWith(tail));
-  return suffixed.length === 1 ? suffixed[0] : null;
+export function resolveDocImageKey(src: string, filePath: string | undefined, docsDir: string): string | null {
+  if (!filePath || isAbsoluteOrRemote(src)) return null;
+  const page = pagePathInDocs(filePath, docsDir);
+  if (page === null) return null;
+  const key = posix.normalize(posix.join(posix.dirname(page), toPosix(src)));
+  return key === '.' || key.startsWith('../') || key === '..' ? null : key;
+}
+
+/** What a lookup found: an image to optimise, a URL to use as is, or nothing. */
+export type DocImageLookup<T> =
+  | { image: T }
+  | { verbatim: string }
+  | { missing: string };
+
+/**
+ * Look a frontmatter image up in the docs image table. An absolute or remote
+ * `src` is `verbatim`; a local one is the table's `image`, or `missing` with the
+ * path it was looked for under.
+ */
+export function lookupDocImage<T>(
+  src: string,
+  filePath: string | undefined,
+  docsDir: string,
+  table: Readonly<Record<string, T>>,
+): DocImageLookup<T> {
+  if (isAbsoluteOrRemote(src)) return { verbatim: src };
+  const key = resolveDocImageKey(src, filePath, docsDir);
+  const image = key === null ? undefined : table[key];
+  if (image !== undefined) return { image };
+  const where = key === null ? src : docsDir === '' ? key : `${docsDir}/${key}`;
+  return { missing: where };
+}
+
+const warned = new Set<string>();
+
+/**
+ * Warn once that a page's image was not found. The head and the body of a page
+ * both look its hero up, so the same miss would otherwise be logged twice.
+ */
+export function warnMissingImage(
+  page: string | undefined,
+  field: string,
+  where: string,
+  log: (message: string) => void = console.warn,
+): void {
+  const message = `[dk:image] ${page ?? 'a page'}: ${field} ${where} was not found, so it is not shown`;
+  if (warned.has(message)) return;
+  warned.add(message);
+  log(message);
 }
 
 /** The shape of an image the share slot picks between (an `ImageMetadata` subset). */

@@ -6,15 +6,16 @@
  * optimized image pipeline, so the emitted <img> carries a hashed `/_astro/…`
  * src + `srcset` (NFR-003) and the required alt text (NFR-001). When the page
  * sets no `hero_image`, or its `src` cannot be resolved to a colocated asset,
- * this renders nothing.
+ * this renders nothing; a local `src` that is not there also warns (#561).
  *
- * The consuming site's docs tree is globbed with a project-root-absolute pattern
- * (`/docs/**`), so the lookup resolves against the CONSUMER's project — correct
- * whether the toolkit runs from this workspace or is installed as a dependency.
+ * The image comes from the docs image table (`virtual:doc-kitty/doc-images`),
+ * generated from the site's `docsDir` wherever it sits, so the lookup resolves
+ * against the CONSUMER's docs tree, inside or outside the Astro root.
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { resolveColocatedKey, matchGlobKey } from './image-paths.ts';
+import { docImages, docsDir } from 'virtual:doc-kitty/doc-images';
+import { lookupDocImage, warnMissingImage } from './image-paths.ts';
 
 interface Props {
   heroImage?: { src: string; alt: string };
@@ -24,15 +25,9 @@ interface Props {
 
 const { heroImage, filePath } = Astro.props;
 
-const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '/docs/**/*.{png,jpg,jpeg,webp,avif,gif}',
-  { eager: true },
-);
-const keys = Object.keys(modules);
-const matchedKey = heroImage
-  ? matchGlobKey(resolveColocatedKey(heroImage.src, filePath), keys)
-  : null;
-const image = matchedKey ? modules[matchedKey].default : undefined;
+const found = heroImage ? lookupDocImage<ImageMetadata>(heroImage.src, filePath, docsDir, docImages) : undefined;
+if (found && 'missing' in found) warnMissingImage(filePath, 'hero_image', found.missing);
+const image = found && 'image' in found ? found.image : undefined;
 ---
 
 {

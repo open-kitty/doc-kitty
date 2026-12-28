@@ -19,12 +19,8 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import siteDefaultSocial from '../../assets/social-default.png';
-import {
-  resolveColocatedKey,
-  matchGlobKey,
-  isAbsoluteOrRemote,
-  pickShareImage,
-} from './image-paths.ts';
+import { docImages, docsDir } from 'virtual:doc-kitty/doc-images';
+import { isAbsoluteOrRemote, lookupDocImage, pickShareImage, warnMissingImage } from './image-paths.ts';
 
 interface Props {
   heroImage?: { src: string; alt: string };
@@ -38,8 +34,8 @@ interface Props {
    * The theme's `assets.socialImage` (FR-009), forwarded by the Head carrier. When
    * set it is the terminal site-default share image, overriding the toolkit
    * default; when absent (no theme, or a theme without socialImage) the toolkit
-   * default is used, so the fallback chain is hero_image → social_thumb →
-   * (theme socialImage → toolkit default).
+   * default is used, so the fallback chain is social_thumb → hero_image →
+   * theme socialImage → toolkit default.
    */
   siteDefault?: ImageMetadata;
 }
@@ -49,15 +45,13 @@ const { heroImage, socialThumb, filePath, title, siteTitle, siteDefault } = Astr
 // The terminal site-default: the theme's socialImage when set, else the toolkit's.
 const defaultSocial = siteDefault ?? siteDefaultSocial;
 
-const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '/docs/**/*.{png,jpg,jpeg,webp,avif,gif}',
-  { eager: true },
-);
-const keys = Object.keys(modules);
-
-function lookup(src: string): ImageMetadata | undefined {
-  const key = matchGlobKey(resolveColocatedKey(src, filePath), keys);
-  return key ? modules[key].default : undefined;
+// The docs image table (#561) follows the site's `docsDir`, wherever it sits. A
+// local image that is not there warns once per page and field (the body's hero
+// slot looks the same hero up, and shares the warning).
+function lookup(src: string, field: string): ImageMetadata | undefined {
+  const found = lookupDocImage<ImageMetadata>(src, filePath, docsDir, docImages);
+  if ('missing' in found) warnMissingImage(filePath, field, found.missing);
+  return 'image' in found ? found.image : undefined;
 }
 
 // Resolve the share image through social_thumb → hero_image → site-default.
@@ -71,14 +65,14 @@ if (typeof socialThumb === 'string') {
   if (isAbsoluteOrRemote(socialThumb)) {
     literalUrl = socialThumb;
   } else {
-    image = lookup(socialThumb) ?? defaultSocial;
+    image = lookup(socialThumb, 'social_thumb') ?? defaultSocial;
   }
   alt = title ?? siteTitle ?? 'Share image';
 } else if (socialThumb) {
-  image = lookup(socialThumb.src) ?? defaultSocial;
+  image = lookup(socialThumb.src, 'social_thumb') ?? defaultSocial;
   alt = socialThumb.alt;
 } else if (heroImage) {
-  image = lookup(heroImage.src) ?? defaultSocial;
+  image = lookup(heroImage.src, 'hero_image') ?? defaultSocial;
   alt = heroImage.alt;
 } else {
   image = defaultSocial;

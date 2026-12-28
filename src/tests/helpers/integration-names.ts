@@ -45,6 +45,8 @@ export const PINNED_FULL_INTEGRATION_ORDER: readonly string[] = [
   'doc-kitty:sitemap-order',
   'doc-kitty:okf-export',
   'doc-kitty:manifest',
+  // Always on (#561): the docs tree's images, generated from `docsDir`.
+  'doc-kitty:doc-images',
   'doc-kitty:favicon',
   'doc-kitty:sidebar-icons',
 ];

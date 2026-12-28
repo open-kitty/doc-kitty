@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
   isAbsoluteOrRemote,
-  resolveColocatedKey,
-  matchGlobKey,
+  pagePathInDocs,
+  resolveDocImageKey,
+  lookupDocImage,
+  warnMissingImage,
   pickShareImage,
 } from '../components/slots/image-paths.js';
 import { createHash } from 'node:crypto';
@@ -30,58 +32,71 @@ describe('isAbsoluteOrRemote', () => {
   });
 });
 
-describe('resolveColocatedKey', () => {
-  it('resolves a ./-relative src against the page directory', () => {
-    expect(
-      resolveColocatedKey('./assets/hero.png', 'docs/architecture/overview.md'),
-    ).toBe('/docs/architecture/assets/hero.png');
+describe('pagePathInDocs', () => {
+  it.each([
+    ['docs/guides/a.md', 'docs', 'guides/a.md'],
+    ['../docs/guides/a.md', '../docs', 'guides/a.md'],
+    ['.build/docs/guides/a.md', '.build/docs', 'guides/a.md'],
+    ['guides/a.md', '', 'guides/a.md'],
+    ['./docs/README.md', 'docs/', 'README.md'],
+  ])('%s below %s is %s', (file, dir, expected) => {
+    expect(pagePathInDocs(file, dir)).toBe(expected);
   });
-  it('resolves a bare-relative src (no leading ./)', () => {
-    expect(
-      resolveColocatedKey('assets/hero.png', 'docs/guides/getting-started.md'),
-    ).toBe('/docs/guides/assets/hero.png');
-  });
-  it('honours ../ segments', () => {
-    expect(
-      resolveColocatedKey('../shared/hero.png', 'docs/guides/getting-started.md'),
-    ).toBe('/docs/shared/hero.png');
-  });
-  it('returns null for an absolute/remote src (nothing to optimize)', () => {
-    expect(resolveColocatedKey('/social/card.png', 'docs/a/b.md')).toBeNull();
-    expect(resolveColocatedKey('https://cdn/x.png', 'docs/a/b.md')).toBeNull();
-  });
-  it('returns null when filePath is unavailable', () => {
-    expect(resolveColocatedKey('./assets/hero.png', undefined)).toBeNull();
+  it('is null for a page outside the docs folder', () => {
+    expect(pagePathInDocs('src/pages/x.md', 'docs')).toBeNull();
+    expect(pagePathInDocs('docs/a.md', '../docs')).toBeNull();
   });
 });
 
-describe('matchGlobKey', () => {
-  const keys = [
-    '/docs/architecture/assets/hero.png',
-    '/docs/guides/assets/share.png',
-  ];
-  it('returns null for a null resolved key', () => {
-    expect(matchGlobKey(null, keys)).toBeNull();
+describe('resolveDocImageKey', () => {
+  it('resolves a ./-relative src against the page folder, below docsDir', () => {
+    expect(resolveDocImageKey('./assets/hero.png', 'docs/architecture/overview.md', 'docs')).toBe('architecture/assets/hero.png');
+    expect(resolveDocImageKey('./assets/hero.png', '../docs/architecture/overview.md', '../docs')).toBe('architecture/assets/hero.png');
+    expect(resolveDocImageKey('./assets/hero.png', '.build/docs/governance.md', '.build/docs')).toBe('assets/hero.png');
   });
-  it('prefers an exact match', () => {
-    expect(matchGlobKey('/docs/guides/assets/share.png', keys)).toBe(
-      '/docs/guides/assets/share.png',
-    );
+  it('resolves a bare-relative src (no leading ./)', () => {
+    expect(resolveDocImageKey('assets/hero.png', 'docs/guides/getting-started.md', 'docs')).toBe('guides/assets/hero.png');
   });
-  it('falls back to a unique suffix match', () => {
-    // Glob keys carrying an extra leading segment (a differently-rooted docs
-    // tree) still resolve the intended asset from the `/docs/...`-rooted key.
-    const prefixedKeys = ['/site-root/docs/guides/assets/share.png'];
-    expect(
-      matchGlobKey('/docs/guides/assets/share.png', prefixedKeys),
-    ).toBe('/site-root/docs/guides/assets/share.png');
+  it('honours ../ segments inside the tree', () => {
+    expect(resolveDocImageKey('../shared/hero.png', 'docs/guides/getting-started.md', 'docs')).toBe('shared/hero.png');
   });
-  it('returns null when a suffix match is ambiguous', () => {
-    const ambiguous = ['/a/assets/hero.png', '/b/assets/hero.png'];
-    expect(matchGlobKey('/x/assets/hero.png', ambiguous)).toBeNull();
+  it('is null when src climbs out of the docs tree', () => {
+    expect(resolveDocImageKey('../../x.png', 'docs/guides/a.md', 'docs')).toBeNull();
   });
-  it('returns null when nothing matches', () => {
-    expect(matchGlobKey('/docs/nope/missing.png', keys)).toBeNull();
+  it('is null for an absolute/remote src (nothing to optimize)', () => {
+    expect(resolveDocImageKey('/social/card.png', 'docs/a/b.md', 'docs')).toBeNull();
+    expect(resolveDocImageKey('https://cdn/x.png', 'docs/a/b.md', 'docs')).toBeNull();
+  });
+  it('is null when filePath is unavailable', () => {
+    expect(resolveDocImageKey('./assets/hero.png', undefined, 'docs')).toBeNull();
+  });
+});
+
+describe('lookupDocImage', () => {
+  const table = { 'guides/assets/hero.png': 'HERO' };
+  it('finds a colocated image', () => {
+    expect(lookupDocImage('./assets/hero.png', '../docs/guides/a.md', '../docs', table)).toEqual({ image: 'HERO' });
+  });
+  it('passes an absolute or remote src through verbatim', () => {
+    expect(lookupDocImage('https://cdn/x.png', 'docs/guides/a.md', 'docs', table)).toEqual({ verbatim: 'https://cdn/x.png' });
+  });
+  it('names where it looked when the image is not there', () => {
+    expect(lookupDocImage('./assets/no.png', '../docs/guides/a.md', '../docs', table)).toEqual({ missing: '../docs/guides/assets/no.png' });
+    expect(lookupDocImage('../../no.png', 'docs/guides/a.md', 'docs', table)).toEqual({ missing: '../../no.png' });
+  });
+});
+
+describe('warnMissingImage', () => {
+  it('logs one message per page, field and path', () => {
+    const log: string[] = [];
+    const push = (m: string) => log.push(m);
+    warnMissingImage('docs/a.md', 'hero_image', 'docs/x.png', push);
+    warnMissingImage('docs/a.md', 'hero_image', 'docs/x.png', push);
+    warnMissingImage('docs/a.md', 'social_thumb', 'docs/x.png', push);
+    expect(log).toEqual([
+      '[dk:image] docs/a.md: hero_image docs/x.png was not found, so it is not shown',
+      '[dk:image] docs/a.md: social_thumb docs/x.png was not found, so it is not shown',
+    ]);
   });
 });
 

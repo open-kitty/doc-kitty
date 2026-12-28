@@ -25,7 +25,7 @@
  *      band), so this is the page's SINGLE `<h1>` — it carries `id="_top"`, the
  *      skip-link / back-to-top target Starlight's own title normally provides.
  *   4. An avatar whose `alt` comes from `hero_image.alt`, through the SAME
- *      optimized-image pipeline as the M1 page hero (`import.meta.glob('/docs/**')`
+ *      optimized-image pipeline as the M1 page hero (the docs image table, #561,
  *      + `astro:assets` Image). Missing/unresolved image → no `<img>` at all
  *      (never an empty `alt` on a present image).
  *   5. A `<dl>` field grid — one `.dk-passport__field` row per PRESENT field, in a
@@ -52,7 +52,8 @@
 import type { Props as StarlightRoute } from '@astrojs/starlight/props';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { resolveColocatedKey, matchGlobKey } from '../components/slots/image-paths.ts';
+import { docImages, docsDir } from 'virtual:doc-kitty/doc-images';
+import { lookupDocImage, warnMissingImage } from '../components/slots/image-paths.ts';
 import { normaliseInstant, formatInstant } from '../lib/vocabulary-core.mjs';
 
 const route = Astro.props as StarlightRoute;
@@ -76,18 +77,12 @@ const data = entry.data as unknown as {
 // entry.filePath (relative to the site root) locates the colocated avatar asset.
 const filePath = (entry as unknown as { filePath?: string }).filePath;
 
-// Avatar through the M1 optimized-image pipeline (same approach as PageHero):
-// glob the CONSUMER's docs tree with a project-root-absolute pattern, then resolve
-// the page-relative `hero_image.src` to a glob key. Unresolved → no <img>.
-const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '/docs/**/*.{png,jpg,jpeg,webp,avif,gif}',
-  { eager: true },
-);
-const keys = Object.keys(modules);
-const matchedKey = data.hero_image
-  ? matchGlobKey(resolveColocatedKey(data.hero_image.src, filePath), keys)
-  : null;
-const avatar = matchedKey ? modules[matchedKey].default : undefined;
+// Avatar through the M1 optimized-image pipeline (same lookup as PageHero): the
+// docs image table, generated from the site's `docsDir` (#561), resolves the
+// page-relative `hero_image.src`. Unresolved → no <img>, and a warning.
+const found = data.hero_image ? lookupDocImage<ImageMetadata>(data.hero_image.src, filePath, docsDir, docImages) : undefined;
+if (found && 'missing' in found) warnMissingImage(filePath, 'hero_image', found.missing);
+const avatar = found && 'image' in found ? found.image : undefined;
 
 // Field grid: one row per PRESENT generic field, in a stable reading order.
 const asDate = (v: string | Date | undefined): string | undefined => {

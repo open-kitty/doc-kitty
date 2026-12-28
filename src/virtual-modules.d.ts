@@ -36,3 +36,13 @@ declare module 'virtual:doc-kitty/manifest' {
 
 /** The generated print-token fallback sheet (`emitPrintTokenSheet`, #386). CSS only. */
 declare module 'virtual:doc-kitty/print-tokens.css';
+
+/**
+ * The docs tree's images (#561, `src/lib/doc-images.ts`): every image below the
+ * site's `docsDir`, statically imported, keyed by its path below `docsDir`. That
+ * folder, relative to the Astro root as `entry.filePath` is, is `docsDir`.
+ */
+declare module 'virtual:doc-kitty/doc-images' {
+  export const docImages: Readonly<Record<string, import('astro').ImageMetadata>>;
+  export const docsDir: string;
+}
