@@ -18,10 +18,12 @@ related:
 
 ## Status
 
-Proposed (2026-12-28). It implements the Operator's ruling D4 of
+Accepted (2026-12-28). It implements the Operator's ruling D4 of
 28 December 2026 in Operation Open Door: stacked mobile tables are in scope
-now, as an opt-in per table, with native table semantics kept (#564). It awaits
-the Architect's acceptance at merge.
+now, as an opt-in per table, with native table semantics kept (#564).
+Accepted by the Architect, given first-hand in the Custodian Lab lander's session
+(`session_01E5wJU8tSDcj5XFeug4UgvZ`) on 28 December 2026, as the pull request
+landed ("Accept all three").
 
 ## Context
 
