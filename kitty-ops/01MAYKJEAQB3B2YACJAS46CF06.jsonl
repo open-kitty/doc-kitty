@@ -1,0 +1,4 @@
+{"event": "started", "invocation_id": "01MAYKJEAQB3B2YACJAS46CF06", "profile_id": "curator-carla", "action": "classify", "request_text": "Prepare the Doc Kitty 0.11.0 release-prep PR: version bump, changelog cut, roadmap, rehearsal; release-only", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "1caef5332e6a0470", "governance_context_available": true, "router_confidence": "domain_keyword", "started_at": "2026-12-28T15:16:16.346071+00:00"}
+{"event": "completed", "invocation_id": "01MAYKJEAQB3B2YACJAS46CF06", "completed_at": "2026-12-28T15:59:04.067563+00:00", "outcome": "done", "closed_by": "agent"}
+{"event": "artifact_link", "invocation_id": "01MAYKJEAQB3B2YACJAS46CF06", "at": "2026-12-28T15:59:04.073580+00:00", "kind": "artifact", "ref": "CHANGELOG.md"}
+{"event": "commit_link", "invocation_id": "01MAYKJEAQB3B2YACJAS46CF06", "at": "2026-12-28T15:59:04.074535+00:00", "sha": "d739d5420ca21ff5b4c0ebbb73622b132cca8bf2"}
