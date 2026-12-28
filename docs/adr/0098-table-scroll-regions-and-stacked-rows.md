@@ -79,9 +79,12 @@ author knows which a table is, so stacking cannot be automatic.
    The header row is hidden from sight but stays in the accessibility tree. The
    label is generated content with empty alternative text (`content:
    attr(data-label) / ""`), so a screen reader does not hear it twice. A theme
-   needs no query of its own. It may style
-   `.dk-table--stack :is(td, th)[data-label]::before`, which is drawn only
-   while the table is stacked, because the content exists only then.
+   needs no query of its own. It sets the label's colour and weight with two
+   tokens, `--dk-table-stack-label-color` (default: the strong text colour) and
+   `--dk-table-stack-label-weight` (default: semibold), which the generated rule
+   reads, whatever its own specificity. For anything else it may style
+   `.dk-table--stack :is(td, th)[data-label]::before`, which is drawn only while
+   the table is stacked, because the content exists only then.
 4. **Semantics kept.** A stacked table also carries the explicit ARIA table
    roles (`table`, `rowgroup`, `row`, `columnheader`, `rowheader`, `cell`).
    Changing a cell's `display` drops table semantics in WebKit, and the roles

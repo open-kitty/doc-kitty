@@ -593,7 +593,10 @@ export function tableStackBelow(resolved: Pick<ResolvedTheme, 'tokens'>, warn: (
  * technology, and the label is generated content with empty alternative text, so a
  * screen reader hears the header once, from the table semantics. The selectors
  * carry `.sl-markdown-content` and the class, so they outrank the component
- * sheet's `display: table` rule whatever order the two sheets load in.
+ * sheet's `display: table` rule whatever order the two sheets load in. The label's
+ * colour and weight are the theme's through `--dk-table-stack-label-color` and
+ * `--dk-table-stack-label-weight` (unset by default), so a theme needs no
+ * selector of its own to restyle it.
  */
 export function emitTableStackSheet(resolved: Pick<ResolvedTheme, 'tokens'>, warn?: (message: string) => void): string {
   const below = tableStackBelow(resolved, warn);
@@ -628,8 +631,8 @@ export function emitTableStackSheet(resolved: Pick<ResolvedTheme, 'tokens'>, war
     '    content: attr(data-label);',
     '    content: attr(data-label) / "";',
     '    display: block;',
-    '    color: var(--sl-color-white, var(--dk-color-text-strong));',
-    '    font-weight: var(--dk-weight-semibold);',
+    '    color: var(--dk-table-stack-label-color, var(--sl-color-white, var(--dk-color-text-strong)));',
+    '    font-weight: var(--dk-table-stack-label-weight, var(--dk-weight-semibold));',
     '  }',
     '}',
     '',
