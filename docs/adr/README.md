@@ -108,6 +108,9 @@ kind: Hub
 | [0094](./0094-page-comments-through-hosted-giscus.md) | ADR-0094: Page comments through the hosted giscus | Proposed | 2026-12-27 |
 | [0095](./0095-full-width-frame-default.md) | ADR-0095: The page frame is full width by default again | Accepted | 2026-12-27 |
 | [0096](./0096-doc-kitty-owns-the-kitty-variation-doctrine.md) | ADR-0096: Doc Kitty owns the Kitty Variation doctrine; Open Packs takes it from a release | Accepted | 2026-12-27 |
+| [0097](./0097-optional-title-backdrop.md) | ADR-0097: An optional title backdrop behind the live page title | Accepted | 2026-12-28 |
+| [0098](./0098-table-scroll-regions-and-stacked-rows.md) | ADR-0098: Every table scrolls in a labelled region; marked ones stack on a narrow column | Accepted | 2026-12-28 |
+| [0099](./0099-index-page-okf-link-names-its-readme-body.md) | ADR-0099: An index page's OKF link names its README body when it has one | Accepted | 2026-12-28 |
 
 New ADRs copy
 [`template.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/adr/template.md)
