@@ -31,7 +31,12 @@ export interface ChromeSidebarInput {
 export interface ChromeOptionsInput {
   sidebar?: ChromeSidebarInput;
   metadataBlocks?: { collapsed?: boolean };
-  footer?: { machineEntryPoints?: false | { label: string } };
+  /**
+   * The footer's two link groups (#563): the site's machine entry points (`false`
+   * hides them) and this page's formats. Each `label` is the group's visible
+   * heading and its accessible name.
+   */
+  footer?: { machineEntryPoints?: false | { label: string }; pageFormats?: { label: string } };
   pageFormats?: { atom?: boolean };
   repository?: RepositorySettings;
   /** The "Print / Save as PDF" page control (ADR-0081, #379). Off by default. */
@@ -44,7 +49,7 @@ export interface ChromeOptionsInput {
 export interface ChromeOptions {
   sidebar: { collapsed: boolean; titleIsIndex: boolean };
   metadataBlocks: { collapsed: boolean };
-  footer: { machineEntryPoints: false | { label: string } };
+  footer: { machineEntryPoints: false | { label: string }; pageFormats: { label: string } };
   pageFormats: { atom: boolean };
   repository?: RepositorySettings;
   printControl: boolean;
@@ -53,6 +58,7 @@ export interface ChromeOptions {
 }
 
 const DEFAULT_MACHINE_ENTRY_POINTS_LABEL = 'Machine-readable';
+const DEFAULT_PAGE_FORMATS_LABEL = 'This page as data';
 
 function withDefaults(input: ChromeOptionsInput): ChromeOptions {
   return {
@@ -61,7 +67,10 @@ function withDefaults(input: ChromeOptionsInput): ChromeOptions {
       titleIsIndex: input.sidebar?.titleIsIndex ?? false,
     },
     metadataBlocks: { collapsed: input.metadataBlocks?.collapsed ?? true },
-    footer: { machineEntryPoints: input.footer?.machineEntryPoints ?? { label: DEFAULT_MACHINE_ENTRY_POINTS_LABEL } },
+    footer: {
+      machineEntryPoints: input.footer?.machineEntryPoints ?? { label: DEFAULT_MACHINE_ENTRY_POINTS_LABEL },
+      pageFormats: input.footer?.pageFormats ?? { label: DEFAULT_PAGE_FORMATS_LABEL },
+    },
     pageFormats: { atom: input.pageFormats?.atom ?? true },
     printControl: input.printControl ?? false,
     ...(input.feedback ? { feedback: input.feedback } : {}),
@@ -111,7 +120,7 @@ export function validateChromeOptions(input: ChromeOptionsInput): ChromeOptionsI
     assertBoolean(metadataBlocks.collapsed, 'metadataBlocks.collapsed');
   }
   if (footer !== undefined) {
-    assertObject(footer, 'footer', ['machineEntryPoints']);
+    assertObject(footer, 'footer', ['machineEntryPoints', 'pageFormats']);
     const entryPoints: unknown = footer.machineEntryPoints;
     if (entryPoints !== undefined && entryPoints !== false) {
       if (typeof entryPoints !== 'object' || entryPoints === null || Array.isArray(entryPoints)) {
@@ -119,6 +128,11 @@ export function validateChromeOptions(input: ChromeOptionsInput): ChromeOptionsI
       }
       assertObject(entryPoints, 'footer.machineEntryPoints', ['label']);
       assertNonEmpty(entryPoints.label, 'footer.machineEntryPoints.label');
+    }
+    const formats: unknown = footer.pageFormats;
+    if (formats !== undefined) {
+      assertObject(formats, 'footer.pageFormats', ['label']);
+      assertNonEmpty(formats.label, 'footer.pageFormats.label');
     }
   }
   if (pageFormats !== undefined) {

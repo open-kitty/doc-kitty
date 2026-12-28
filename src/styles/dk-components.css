@@ -1157,3 +1157,22 @@
     border-block-end-color: var(--dk-color-border);
   }
 }
+
+/* ==========================================================================
+ * Footer link groups (`.dk-machine-data`, #563)
+ *
+ * The site's machine-readable links and this page's data links, each under a
+ * small visible heading that also names its group (`aria-labelledby`). The heading
+ * takes a line of its own in the group's wrapping row of links. A theme restyles
+ * the heading; the links keep their own classes (`dk-pill`, `dk-pill--neutral`).
+ * ========================================================================== */
+.dk-machine-data .dk-machine-data__heading {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--dk-color-text-muted);
+  font-size: var(--dk-text-xs);
+  font-weight: var(--dk-weight-semibold);
+  letter-spacing: var(--dk-tracking-caps);
+  line-height: var(--dk-leading-tight);
+  text-transform: uppercase;
+}
