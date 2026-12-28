@@ -153,6 +153,11 @@ function diffDist(a: string, b: string, versions: string[] = []): string[] {
  * base CSS as often as listed, and each rewritten sheet must equal a head sheet byte
  * for byte, whose content-hashed name then replaces the base name everywhere. The
  * byte comparison then runs as usual, so any other output change still fails.
+ *
+ * `htmlLiterals` (#563, #565: page markup that changes on purpose) follow the same
+ * rule for the built HTML: after the sheet renames, each `from` must stand in the
+ * base's `.html` files exactly as often as listed, and is replaced by `to`. Nothing
+ * else in a page is loosened.
  */
 const ALLOWANCE_FILE = path.join(REPO_ROOT, 'tests', 'consumption', 'fixtures', 'intentional-output-change.json');
 
@@ -162,6 +167,8 @@ interface OutputChangeAllowance {
   reason: string;
   /** `count`: how often `from` stands in the base CSS, all of it rewritten (default 1). */
   cssLiterals: Array<{ from: string; to: string; count?: number }>;
+  /** The same, for the base build's HTML, applied after the sheet renames. */
+  htmlLiterals?: Array<{ from: string; to: string; count?: number }>;
 }
 
 function readOutputChangeAllowance(): OutputChangeAllowance | null {
@@ -184,6 +191,7 @@ function rewriteBaseForAllowance(
   headDist: string,
   literals: OutputChangeAllowance['cssLiterals'],
   into: string,
+  htmlLiterals: NonNullable<OutputChangeAllowance['htmlLiterals']> = [],
 ): string {
   cpSync(baseDist, into, { recursive: true });
   const css = listFiles(into).filter((f) => f.endsWith('.css'));
@@ -217,6 +225,18 @@ function rewriteBaseForAllowance(
     const before = text;
     for (const [from, to] of renames) text = text.split(from).join(to);
     if (text !== before) writeFileSync(full, text, 'latin1');
+  }
+  if (htmlLiterals.length > 0) {
+    const pages = listFiles(into).filter((f) => f.endsWith('.html'));
+    const bodies = new Map(pages.map((f) => [f, readFileSync(path.join(into, f), 'utf8')]));
+    for (const { from, to, count = 1 } of htmlLiterals) {
+      const total = [...bodies.values()].reduce((n, t) => n + t.split(from).length - 1, 0);
+      if (total !== count) {
+        throw new Error(`allowance: expected ${from.slice(0, 80)} exactly ${count} time(s) in the base HTML, found ${total}`);
+      }
+      for (const [f, t] of bodies) bodies.set(f, t.split(from).join(to));
+    }
+    for (const [f, t] of bodies) writeFileSync(path.join(into, f), t, 'utf8');
   }
   return into;
 }
@@ -401,9 +421,15 @@ describe('opt-in openapi option — consumption proof (FR-010, SC-004, FR-007)',
       if (allowance?.baseSha === mergeBaseSha && allowance.headRef === branchUnderTest()) {
         console.log(
           `[SC-004] intentional-output-change allowance applied: merge-base ${mergeBaseSha}, branch ${allowance.headRef}; ` +
-            `${allowance.cssLiterals.length} CSS literal(s) rewritten in the base build, then the byte comparison`,
+            `${allowance.cssLiterals.length} CSS and ${allowance.htmlLiterals?.length ?? 0} HTML literal(s) rewritten in the base build, then the byte comparison`,
         );
-        compared = rewriteBaseForAllowance(baseDist, headDist, allowance.cssLiterals, path.join(craftRoot, 'base-dist-allowed'));
+        compared = rewriteBaseForAllowance(
+          baseDist,
+          headDist,
+          allowance.cssLiterals,
+          path.join(craftRoot, 'base-dist-allowed'),
+          allowance.htmlLiterals ?? [],
+        );
       }
       const differences = diffDist(compared, headDist, [VERSION, baseVersion]);
       expect(differences).toEqual([]);
@@ -459,6 +485,19 @@ describe('opt-in openapi option — consumption proof (FR-010, SC-004, FR-007)',
       expect(() => rewriteBaseForAllowance(base, drifted, literals, path.join(craftRoot, 'allow-drift'))).toThrow(
         'equals no head stylesheet',
       );
+
+      // HTML literals: the listed page change passes, any other one still fails, and a
+      // literal that does not stand in the base HTML as often as listed throws.
+      const markup = make('allow-markup', {
+        '_astro/a.NEW.css': ':root{--w:100%}',
+        'index.html': '<link href="/_astro/a.NEW.css"><p>x</p><nav aria-labelledby="h">',
+      });
+      const html = [{ from: '<p>x</p>', to: '<p>x</p><nav aria-labelledby="h">' }];
+      expect(diffDist(rewriteBaseForAllowance(base, markup, literals, path.join(craftRoot, 'allow-html'), html), markup)).toEqual([]);
+      expect(diffDist(rewriteBaseForAllowance(base, other, literals, path.join(craftRoot, 'allow-html-other'), html), other)).not.toEqual([]);
+      expect(() =>
+        rewriteBaseForAllowance(base, markup, literals, path.join(craftRoot, 'allow-html-missing'), [{ from: '<p>z</p>', to: '' }]),
+      ).toThrow('in the base HTML');
     });
 
     it('the marker check finds each marker, in a path, a body and a gzipped body', () => {
