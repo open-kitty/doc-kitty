@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { docKittyManifest, generateManifestSource, THEME_CSS_MODULE_ID } from '../lib/manifest.js';
 import type { ResolvedTheme } from '../lib/theme.js';
+import { resolveTheme } from '../lib/theme.js';
 
 /** Pull the Vite plugin the integration registers at `astro:config:setup`. */
 function pluginOf(resolved: ResolvedTheme) {
@@ -61,3 +62,14 @@ describe('generateManifestSource base kinds', () => {
     expect(generateManifestSource(themed)).not.toContain(SPEC_LAYOUT);
   });
 });
+
+describe('generateManifestSource title backdrop (ADR-0097)', () => {
+  it('exports undefined when no layer sets assets.titleBackdrop', () => {
+    expect(generateManifestSource(resolveTheme(undefined))).toContain('export const themeTitleBackdrop = undefined;');
+  });
+  it('statically imports the default art when a layer sets it', () => {
+    const source = generateManifestSource(resolveTheme({ assets: { titleBackdrop: '/site/art/default.png' } }));
+    expect(source).toMatch(/import (__dk_backdrop_\d+) from "\/site\/art\/default\.png";[\s\S]*export const themeTitleBackdrop = \1;/);
+  });
+});
+

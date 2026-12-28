@@ -182,6 +182,33 @@ The decision, including why a wider column for all content was chosen over a
 prose-measure-optimised one, and the line-length measurements are in
 [ADR-0053](../adr/0053-reading-width.md).
 
+### Title backdrop
+
+A page that sets `title_backdrop` gets its title block (the `dk:page-hero` host,
+the H1 and the `dk:metadata-band` host) inside `header.dk-title.dk-title--backdrop`,
+over `.dk-title__art`. A theme styles those classes and four tokens, the same in
+both colour modes:
+
+| Token | Default | What it sets |
+|---|---|---|
+| `--dk-title-backdrop-scrim` | `rgb(0 0 0 / 0.62)` | The layer between the art and the text |
+| `--dk-title-backdrop-fg` | `#ffffff` | The title, date and description over the scrim |
+| `--dk-title-backdrop-min-height` | `16rem` | The least height of the block on a wide column |
+| `--dk-title-backdrop-radius` | the large radius | The corners of the art and the scrim |
+
+The text sits on the scrim when the title column is at least 40rem wide; below
+that the art is a compact crop above the text, which keeps the page's colours.
+`assets.titleBackdrop` is the default art for `title_backdrop: true`. Like
+`socialImage`, it is imported by the generated manifest, so give a package
+specifier or an absolute file path (for example
+`fileURLToPath(new URL('./art/opener.png', import.meta.url))` in
+`astro.config.mjs`); a relative path or a remote URL does not resolve there. No
+shipped theme sets it: a site adds it in its own layer. A theme's `dk:page-hero`
+or `dk:metadata-band` component renders inside the backdrop too, over the scrim,
+so it must keep its own text readable there; the toolkit recolours only the H1
+and its own band's date and description. The design and the markup contract are in
+[ADR-0097](../adr/0097-optional-title-backdrop.md).
+
 ## The slot surface
 
 doc-kitty registers **six carrier overrides** with Starlight — `Head`,
@@ -386,7 +413,7 @@ interface DocKittyTheme {
   extends?: DocKittyTheme;                 // brand extends default; consumer extends brand
   tokens?: Record<string, string> | string; // --dk-* values, or a css file path
   customCss?: string[];                    // layered after the base + tokens
-  assets?: { logo?; favicon?; socialImage?; fonts?: string[] };
+  assets?: { logo?; favicon?; socialImage?; titleBackdrop?; fonts?: string[] };
   slots?: Partial<Record<DkSlotName, string>>;  // dk: slot name -> .astro path
   layouts?: Partial<Record<Kind, string>>;      // kind -> layout .astro path
 }

@@ -182,6 +182,10 @@ export function generateManifestSource(
   // still ships (byte-identical to the no-theme path).
   const socialImagePath = resolved.assets.socialImage;
   const socialImageIdent = socialImagePath ? identFor(socialImagePath, 'social') : null;
+  // ADR-0097: the theme's or site's default title backdrop, imported the same way
+  // and only when set, so a site without one bundles no art.
+  const titleBackdropPath = resolved.assets.titleBackdrop;
+  const titleBackdropIdent = titleBackdropPath ? identFor(titleBackdropPath, 'backdrop') : null;
   const customSidebarIdent = customSidebar ? identFor(CUSTOM_SIDEBAR_BODY_PATH, 'sidebar') : null;
   const printLayerIdent = printLayer ? identFor(PRINT_LAYER_PATH, 'print') : null;
   const pageCommentsIdent = pageComments ? identFor(PAGE_COMMENTS_PATH, 'comments') : null;
@@ -201,6 +205,8 @@ export function generateManifestSource(
     `export const slotComponents = ${objectLiteral(slotEntries)};`,
     '',
     `export const themeSocialImage = ${socialImageIdent ?? 'undefined'};`,
+    '',
+    `export const themeTitleBackdrop = ${titleBackdropIdent ?? 'undefined'};`,
     '',
     `export const CustomSidebarBody = ${customSidebarIdent ?? 'undefined'};`,
     '',

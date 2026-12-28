@@ -49,6 +49,11 @@ const PUBLISHED_URL = `http://localhost:${PORTS.published}`;
 // The chrome fixture dists, on the next two ports.
 const TITLE_AS_INDEX_PORT = PORTS.draftsOn + 2;
 const UNTHEMED_PORT = PORTS.draftsOn + 3;
+// The Operation Open Door dists (#562, #564), themed and not, on the two after those.
+const OPEN_DOOR_PORT = PORTS.draftsOn + 4;
+const OPEN_DOOR_UNTHEMED_PORT = PORTS.draftsOn + 5;
+const OPEN_DOOR_URL = `http://localhost:${OPEN_DOOR_PORT}`;
+const OPEN_DOOR_UNTHEMED_URL = `http://localhost:${OPEN_DOOR_UNTHEMED_PORT}`;
 const TITLE_AS_INDEX_URL = `http://localhost:${TITLE_AS_INDEX_PORT}`;
 const UNTHEMED_URL = `http://localhost:${UNTHEMED_PORT}`;
 
@@ -74,7 +79,10 @@ const PRINT_CONTROL_SPEC = 'print-control.spec.ts';
 // Page comments (ADR-0094) are on in the title-as-index fixture dist only; the
 // example lane checks that its own build, which leaves them off, never contacts giscus.
 const PAGE_COMMENTS_SPEC = 'page-comments.spec.ts';
-const EXAMPLE_LANE = { testIgnore: [FIXTURE_SMOKE_SPEC, TITLE_AS_INDEX_SPEC, PRINT_CONTROL_SPEC, PAGE_COMMENTS_SPEC] };
+// The title backdrop and table specs run on the Open Door dists only (#562, #564).
+const OPEN_DOOR_SPECS = ['title-backdrop.spec.ts', 'tables.spec.ts'];
+const OPEN_DOOR_LANE = { testMatch: OPEN_DOOR_SPECS };
+const EXAMPLE_LANE = { testIgnore: [FIXTURE_SMOKE_SPEC, TITLE_AS_INDEX_SPEC, PRINT_CONTROL_SPEC, PAGE_COMMENTS_SPEC, ...OPEN_DOOR_SPECS] };
 const UNTHEMED_LANE = {
   testMatch: [FIXTURE_SMOKE_SPEC, 'metadata-blocks.spec.ts', 'footer-links.spec.ts', PRINT_CONTROL_SPEC],
   grep: /axe|fixture dist/i,
@@ -154,6 +162,26 @@ export default defineConfig({
       ...UNTHEMED_LANE,
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark', baseURL: UNTHEMED_URL },
     },
+    {
+      name: 'open-door-light',
+      ...OPEN_DOOR_LANE,
+      use: { ...devices['Desktop Chrome'], colorScheme: 'light', baseURL: OPEN_DOOR_URL },
+    },
+    {
+      name: 'open-door-dark',
+      ...OPEN_DOOR_LANE,
+      use: { ...devices['Desktop Chrome'], colorScheme: 'dark', baseURL: OPEN_DOOR_URL },
+    },
+    {
+      name: 'open-door-unthemed-light',
+      ...OPEN_DOOR_LANE,
+      use: { ...devices['Desktop Chrome'], colorScheme: 'light', baseURL: OPEN_DOOR_UNTHEMED_URL },
+    },
+    {
+      name: 'open-door-unthemed-dark',
+      ...OPEN_DOOR_LANE,
+      use: { ...devices['Desktop Chrome'], colorScheme: 'dark', baseURL: OPEN_DOOR_UNTHEMED_URL },
+    },
   ],
 
   // Serve each built dist under the site base, one server per draft mode. A
@@ -205,6 +233,30 @@ export default defineConfig({
       env: {
         A11Y_PORT: String(UNTHEMED_PORT),
         DK_A11Y_DIST: chromeDistPath('unthemed'),
+        DK_A11Y_EXPECT_DRAFTS: 'on',
+        DK_A11Y_BASE: '/doc-kitty',
+      },
+    },
+    {
+      command: 'node tests/a11y/serve-dist.mjs',
+      url: `${OPEN_DOOR_URL}/doc-kitty/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+      env: {
+        A11Y_PORT: String(OPEN_DOOR_PORT),
+        DK_A11Y_DIST: chromeDistPath('open-door'),
+        DK_A11Y_EXPECT_DRAFTS: 'on',
+        DK_A11Y_BASE: '/doc-kitty',
+      },
+    },
+    {
+      command: 'node tests/a11y/serve-dist.mjs',
+      url: `${OPEN_DOOR_UNTHEMED_URL}/doc-kitty/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+      env: {
+        A11Y_PORT: String(OPEN_DOOR_UNTHEMED_PORT),
+        DK_A11Y_DIST: chromeDistPath('open-door-unthemed'),
         DK_A11Y_EXPECT_DRAFTS: 'on',
         DK_A11Y_BASE: '/doc-kitty',
       },

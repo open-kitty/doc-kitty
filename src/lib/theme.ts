@@ -69,6 +69,13 @@ export interface DocKittyAssets {
   logo?: string;
   favicon?: string;
   socialImage?: string;
+  /**
+   * The default chapter art behind a page title (ADR-0097, #562): what
+   * `title_backdrop: true` shows. An importable path (a package specifier or an
+   * absolute file path), like `socialImage`. Never a share image. Unset by every
+   * theme the toolkit ships, so a site that wants default art sets it in its layer.
+   */
+  titleBackdrop?: string;
   fonts?: string[];
 }
 
@@ -214,6 +221,12 @@ const DEFAULT_BASE: Record<string, string> = {
   '--dk-width-passport': 'var(--dk-width-band)',
   // Full-width page frame by default (ADR-0095); a length such as `120rem` caps it.
   '--dk-width-frame': '100%',
+  // Title backdrop (ADR-0097): one value in both modes. Text sits on the scrim in
+  // white, so the contrast does not depend on the art or on the colour mode.
+  '--dk-title-backdrop-scrim': 'rgb(0 0 0 / 0.62)',
+  '--dk-title-backdrop-fg': '#ffffff',
+  '--dk-title-backdrop-min-height': '16rem',
+  '--dk-title-backdrop-radius': 'var(--dk-radius-lg)',
   // Mode-varying COLOUR tokens — LIGHT (default)
   '--dk-color-bg': '#ffffff',
   '--dk-color-bg-nav': '#f7f8fa',

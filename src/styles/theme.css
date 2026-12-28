@@ -93,6 +93,14 @@
      superseding ADR-0064's 120rem cap); a length such as `120rem` caps it. */
   --dk-width-frame: 100%;
 
+  /* ---- Title backdrop (ADR-0097, once) ----------------------------------
+         White text on a neutral scrim, in both modes: over a pure-white pixel
+         the scrim composites to rgb(97 97 97), about 6.2:1 against white. */
+  --dk-title-backdrop-scrim: rgb(0 0 0 / 0.62);
+  --dk-title-backdrop-fg: #ffffff;
+  --dk-title-backdrop-min-height: 16rem;
+  --dk-title-backdrop-radius: var(--dk-radius-lg);
+
   /* ===== Mode-varying COLOUR tokens — LIGHT (default) ==================== */
 
   /* Surfaces */
