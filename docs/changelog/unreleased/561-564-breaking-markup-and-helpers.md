@@ -10,3 +10,4 @@ section: Breaking
   `section.dk-machine-data`, each named by a heading with a fixed id
   (`dk-machine-data-site`, `dk-machine-data-page`), so mount
   `MachineEntryPoints` and `PageFormats` once per page.
+  See [Table and footer wrappers, and the image helpers](docs/migrations/table-and-footer-wrappers.md).
