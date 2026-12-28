@@ -8,17 +8,21 @@
  *    pass, for example, `{"sidebar":{"titleIsIndex":true}}`. `"theme": null` builds
  *    with no theme, and `"site": null` with no `site`.
  *  - `DK_OUTDIR`, the output folder relative to the build's root.
+ *  - `titleBackdropAsset` in `DK_TEST_OPTIONS`: a path relative to the build's root.
+ *    The site layers it over the theme (or no theme) as `assets.titleBackdrop`, the
+ *    default art of `title_backdrop: true` (ADR-0097). No toolkit theme ships one.
  *
  * The base options repeat the example's, because that config does not export them,
  * without OpenAPI, Gherkin and diagrams, so builds and captures stay small. The
  * base path matches `tests/a11y/serve-dist.mjs`, which mounts every dist under it.
  */
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { defineDocKittyIntegrations } from '@open-kitty/doc-toolkit/config';
 import { specKittyTheme } from '@open-kitty/doc-toolkit/themes/spec-kitty/index.ts';
 
 const BASE = '/doc-kitty';
-const { site = 'https://spec-kitty.github.io', theme = specKittyTheme, ...options } = {
+const { site = 'https://spec-kitty.github.io', theme = specKittyTheme, titleBackdropAsset, ...options } = {
   title: 'Chrome fixture',
   description: 'The frozen site the page-chrome suites build.',
   base: BASE,
@@ -45,9 +49,16 @@ function integrations(resolved) {
   }
 }
 
+/** The theme, with the site's default title backdrop layered on when one is asked for. */
+function withBackdrop(base) {
+  if (!titleBackdropAsset) return base;
+  const assets = { titleBackdrop: fileURLToPath(new URL(titleBackdropAsset, import.meta.url)) };
+  return base ? { extends: base, assets } : { assets };
+}
+
 export default defineConfig({
   ...(site === null ? {} : { site }),
   base: options.base,
   ...(process.env.DK_OUTDIR ? { outDir: `./${process.env.DK_OUTDIR}` } : {}),
-  integrations: integrations({ ...options, theme: theme ?? undefined }),
+  integrations: integrations({ ...options, theme: withBackdrop(theme ?? undefined) }),
 });

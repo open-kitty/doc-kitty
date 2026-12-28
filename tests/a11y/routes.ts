@@ -644,7 +644,7 @@ export function isPublishedProject(testInfo: ProjectInfo): boolean {
 /** The base of the dist a project serves: a chrome fixture dist, or the example. */
 export function baseFor(testInfo: ProjectInfo): string {
   const name = testInfo.project.name;
-  return name.startsWith('unthemed-') || name.startsWith('title-as-index-') ? FIXTURE_BASE : BASE;
+  return name.startsWith('unthemed-') || name.startsWith('title-as-index-') || name.startsWith('open-door-') ? FIXTURE_BASE : BASE;
 }
 
 export function isLightProject(testInfo: ProjectInfo): boolean {

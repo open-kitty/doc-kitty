@@ -45,6 +45,15 @@
  * closing brace with no blank line between them: a separating line would be a
  * literal whitespace node that renders on EVERY page, so a non-draft page would
  * change by one space. Abutted, a non-draft page is byte-identical to before.
+ *
+ * ADR-0097 (#562): a page whose `title_backdrop` resolves to an image renders the
+ * same three sections inside `<TitleBackdrop>` (`header.dk-title--backdrop`), and
+ * the plain sections are gated off with `!backdrop`. The backdrop expression abuts
+ * the first plain section, so a page without a backdrop is byte-identical to
+ * before. `true` takes `themeTitleBackdrop` (the site or theme
+ * `assets.titleBackdrop`); with none configured, or a `src` that does not resolve,
+ * the page renders plain and the build warns. A Persona page has no title block,
+ * so it ignores the field.
  */
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import type { Props as StarlightRoute } from '@astrojs/starlight/props';
@@ -59,6 +68,11 @@ import { chromeOptions } from '../lib/chrome-options.js';
 // The print layer (ADR-0081): the manifest exports it only on a site that turned it on,
 // so every in-frame page gets it there and nowhere else (SC-004).
 import { PrintLayer } from 'virtual:doc-kitty/manifest';
+import { themeTitleBackdrop } from 'virtual:doc-kitty/manifest';
+import { docImages, docsDir } from 'virtual:doc-kitty/doc-images';
+import type { ImageMetadata } from 'astro';
+import TitleBackdrop from './TitleBackdrop.astro';
+import { resolveTitleBackdrop } from '../lib/title-backdrop.js';
 
 const route = (Astro.locals as unknown as { starlightRoute: StarlightRoute })
   .starlightRoute;
@@ -80,6 +94,7 @@ const data = entry.data as unknown as {
   updated?: Date;
   description?: string;
   hero_image?: { src: string; alt: string };
+  title_backdrop?: true | { src: string; alt?: string; position?: string };
 };
 // entry.filePath (relative to the site root) locates colocated hero assets.
 const filePath = (entry as unknown as { filePath?: string }).filePath;
@@ -94,10 +109,40 @@ const isDraft = data.doc_status !== undefined && isDraftEntry(entry as unknown a
 // The print control (#379): opt-in, and never on a print document itself.
 const printRoute = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/print/`;
 const showPrintControl = chromeOptions().printControl && !isPersona && !Astro.url.pathname.startsWith(printRoute);
+// ADR-0097: the chapter art behind the title, or `undefined` for a plain title.
+const backdrop = isPersona
+  ? undefined
+  : resolveTitleBackdrop<ImageMetadata>(data.title_backdrop, {
+      filePath,
+      docsDir,
+      table: docImages,
+      fallback: themeTitleBackdrop,
+      warn: console.warn,
+    });
 ---
 
 {
-  !isPersona && (
+  backdrop && (
+    <TitleBackdrop image={backdrop.image} source={backdrop.source} alt={backdrop.alt} position={backdrop.position}>
+      <div class="dk-page-hero" data-dk-slot="dk:page-hero">
+        <slot name="dk:page-hero">
+          {PageHeroSlot ? <PageHeroSlot /> : <PageHero heroImage={data.hero_image} filePath={filePath} />}
+        </slot>
+      </div>
+      <Default {...route} />
+      <div class="dk-metadata-band" data-dk-slot="dk:metadata-band">
+        <slot name="dk:metadata-band">
+          {MetadataBandSlot ? (
+            <MetadataBandSlot />
+          ) : (
+            showBand && <MetadataBand docStatus={data.doc_status} updated={data.updated} description={data.description} />
+          )}
+        </slot>
+      </div>
+    </TitleBackdrop>
+  )
+}{
+  !isPersona && !backdrop && (
     <>
       {/* dk:page-hero — theme override wins; else the M1 PageHero default. */}
       <div class="dk-page-hero" data-dk-slot="dk:page-hero">
@@ -115,10 +160,10 @@ const showPrintControl = chromeOptions().printControl && !isPersona && !Astro.ur
   )
 }
 
-{!isPersona && <Default {...route} />}
+{!isPersona && !backdrop && <Default {...route} />}
 
 {
-  !isPersona && (
+  !isPersona && !backdrop && (
     <>
       {/* dk:metadata-band — theme override wins; else the M1 band on published pages. */}
       <div class="dk-metadata-band" data-dk-slot="dk:metadata-band">

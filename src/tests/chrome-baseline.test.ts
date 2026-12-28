@@ -18,6 +18,8 @@ import {
   elementEnd,
   emittedCss,
   FOOTER_CSS_RULES,
+  normaliseOpenDoorCss,
+  OPEN_DOOR_CSS_PARTS,
   GOLDEN_DIR,
   goldenCss,
   METADATA_PANELS,
@@ -99,7 +101,7 @@ describe('the frozen fixture matches its pre-mission goldens', () => {
       const current = emittedCss(dist);
       expect(current, 'the theme is in the CSS').toMatch(BRAND_ACCENT);
       // WP09's scoped sheets and the theme's link pills land in the shared stylesheet.
-      expect(normaliseFooterCss(current)).toBe(goldenCss());
+      expect(normaliseOpenDoorCss(normaliseFooterCss(current))).toBe(goldenCss());
     },
     BUILD_TIMEOUT,
   );
@@ -171,7 +173,8 @@ describe('normaliseFooterAndHeadLinks keeps the page comparison honest', () => {
   it(
     "normaliseFooterCss removes WP09's rules and no others",
     () => {
-      const css = emittedCss(buildChromeFixture().dist);
+      // Operation Open Door's own rules have their own normaliser (below).
+      const css = normaliseOpenDoorCss(emittedCss(buildChromeFixture().dist));
       const green = goldenCss();
       expect(normaliseFooterCss(css)).toBe(green);
       expect(FOOTER_CSS_RULES, 'the ten rules are the whole list').toHaveLength(10);
@@ -206,6 +209,23 @@ describe('normaliseFooterAndHeadLinks keeps the page comparison honest', () => {
         expect(() => normaliseFooterCss(css + rule), `repeating ${rule}`).toThrow('exactly once');
       }
       expect(() => normaliseFooterCss(green)).toThrow('exactly once');
+    },
+    BUILD_TIMEOUT,
+  );
+});
+
+describe('normaliseOpenDoorCss keeps the CSS comparison honest', () => {
+  it(
+    'removes each Open Door part exactly once, and throws on a missing, edited or repeated one',
+    () => {
+      const css = emittedCss(buildChromeFixture().dist);
+      expect(OPEN_DOOR_CSS_PARTS.length).toBeGreaterThan(0);
+      const once = normaliseOpenDoorCss(css);
+      for (const part of OPEN_DOOR_CSS_PARTS) {
+        expect(once, part).not.toContain(part);
+        expect(() => normaliseOpenDoorCss(css.replace(part, '')), `removing ${part}`).toThrow('exactly once');
+        expect(() => normaliseOpenDoorCss(css + part), `repeating ${part}`).toThrow('exactly once');
+      }
     },
     BUILD_TIMEOUT,
   );
@@ -278,7 +298,7 @@ describe('the sidebar default changes the fixture, and the opt-out undoes exactl
         openGroups(current['sidebar.html']),
       );
       expect(openGroups(current['sidebar.html']), 'the current branch stays open').toBeGreaterThan(0);
-      expect(normaliseFooterCss(current['css.txt'])).toBe(goldenCss());
+      expect(normaliseOpenDoorCss(normaliseFooterCss(current['css.txt']))).toBe(goldenCss());
     },
     BUILD_TIMEOUT,
   );

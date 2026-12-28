@@ -246,6 +246,15 @@ export const frontmatterSchema = z
       })
       .optional(),
     hero_image: z.object({ src: z.string(), alt: z.string() }).optional(),
+    // Opt-in chapter art behind the live title (ADR-0097, #562): `true` takes the
+    // site or theme default (`assets.titleBackdrop`); an object names page art,
+    // relative to the page. Decorative unless `alt` is given. Never a share image.
+    title_backdrop: z
+      .union([
+        z.literal(true),
+        z.object({ src: z.string().min(1), alt: z.string().optional(), position: z.string().optional() }).strict(),
+      ])
+      .optional(),
     social_thumb: z
       .union([z.object({ src: z.string(), alt: z.string() }), z.string()])
       .optional(),

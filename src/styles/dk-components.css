@@ -1067,3 +1067,93 @@
   color: var(--dk-color-text);
   font-size: var(--dk-text-sm);
 }
+
+/* ==========================================================================
+ * Title backdrop (`.dk-title--backdrop`, ADR-0097, #562)
+ *
+ * Chapter art behind the live title block. The neutral look only: a theme styles
+ * the same classes and tokens. Narrow (a title column under 40rem), the art is a
+ * compact crop above the text, and the text keeps the page's own colours. Wider,
+ * the art fills the block and the text sits on `--dk-title-backdrop-scrim` in
+ * `--dk-title-backdrop-fg`, over a solid neutral behind the image, so it stays
+ * readable before the image loads, if it never does, and in both colour modes.
+ * ========================================================================== */
+.dk-title--backdrop {
+  container-type: inline-size;
+  display: grid;
+  margin-block-end: var(--dk-space-lg);
+}
+.dk-title__art {
+  overflow: hidden;
+  aspect-ratio: 3 / 1;
+  max-block-size: 10rem;
+  margin-block-end: var(--dk-space-sm);
+  border-radius: var(--dk-title-backdrop-radius);
+  /* The solid fallback: what the scrim sits on until, or unless, the art loads. */
+  background-color: #2a2d33;
+}
+.dk-title__img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+/* The band's own bottom margin would double the block's. */
+.dk-title--backdrop .dk-title__body .dk-band {
+  margin-block-end: 0;
+}
+@container (min-width: 40rem) {
+  .dk-title--backdrop > :is(.dk-title__art, .dk-title__body) {
+    grid-area: 1 / 1;
+  }
+  /* The art fills whatever height the text and the minimum give the block; its
+     own ratio must not size the row, or a 16:9 photo would make it 34rem tall. */
+  .dk-title__art {
+    position: relative;
+    aspect-ratio: auto;
+    max-block-size: none;
+    margin-block-end: 0;
+  }
+  .dk-title__img {
+    position: absolute;
+    inset: 0;
+  }
+  .dk-title__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-block-size: var(--dk-title-backdrop-min-height);
+    padding: var(--dk-space-xl) var(--dk-space-xl) var(--dk-space-lg);
+    border-radius: var(--dk-title-backdrop-radius);
+    background: var(--dk-title-backdrop-scrim);
+    color: var(--dk-title-backdrop-fg);
+  }
+  .dk-title--backdrop .dk-title__body :is(h1, .dk-band__updated, .dk-band__desc) {
+    color: var(--dk-title-backdrop-fg);
+  }
+  .dk-title--backdrop .dk-title__body .dk-band {
+    border-block-end-color: color-mix(in srgb, var(--dk-title-backdrop-fg) 35%, transparent);
+  }
+  .dk-title--backdrop .dk-title__body h1 {
+    overflow-wrap: anywhere;
+  }
+}
+/* Print shows a plain title: no art, no scrim, ordinary ink. */
+@media print {
+  .dk-title__art {
+    display: none;
+  }
+  .dk-title--backdrop .dk-title__body {
+    background: none;
+    color: inherit;
+    padding: 0;
+    min-block-size: 0;
+  }
+  .dk-title--backdrop .dk-title__body :is(h1, .dk-band__updated, .dk-band__desc) {
+    color: inherit;
+  }
+  .dk-title--backdrop .dk-title__body .dk-band {
+    border-block-end-color: var(--dk-color-border);
+  }
+}

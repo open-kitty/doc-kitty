@@ -15,6 +15,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { OPEN_DOOR_FILES, OPEN_DOOR_OPTIONS } from './open-door-pages.mjs';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const CHROME_DIR = path.join(REPO_ROOT, 'src', 'tests', 'fixtures', 'chrome');
@@ -53,6 +54,20 @@ export const CHROME_DISTS = {
     printControl: true,
     pdf: { sections: true, exclude: { sections: ['context', 'reference', 'adr', 'glossary'] } },
   },
+  // Operation Open Door (#562, #564): the backdrop and table pages, with the site's
+  // default backdrop, on the spec-kitty theme and with no theme.
+  'open-door': { ...OPEN_DOOR_OPTIONS },
+  'open-door-unthemed': { ...OPEN_DOOR_OPTIONS, theme: null },
+};
+
+/**
+ * Pages a dist adds to the frozen site, by dist name, as `files` (so the frozen
+ * site's goldens do not move). The two Operation Open Door dists carry the title
+ * backdrop and table pages (#562, #564) and a default backdrop, themed and not.
+ */
+export const CHROME_DIST_FILES = {
+  'open-door': OPEN_DOOR_FILES,
+  'open-door-unthemed': OPEN_DOOR_FILES,
 };
 export const chromeDistPath = (name) => `example/dist-chrome-${name}`;
 
@@ -198,6 +213,43 @@ export function readBaseline(dist) {
     'page.html': `${normaliseBuildIds(read(NON_HUB_PAGE))}\n`,
     'css.txt': emittedCss(dist),
   };
+}
+
+/**
+ * What Operation Open Door adds to the fixture's emitted CSS (#562 title backdrop,
+ * #563 footer headings, #564 tables): its token declarations and its rules, as the
+ * bundler writes them. The baseline compares the CSS with these removed, so the
+ * rest still has to match the golden byte for byte.
+ */
+export const OPEN_DOOR_CSS_PARTS = [
+  "--dk-title-backdrop-scrim:#0000009e;",
+  "--dk-title-backdrop-fg:#fff;",
+  "--dk-title-backdrop-min-height:16rem;",
+  "--dk-title-backdrop-radius:var(--dk-radius-lg);",
+  ".dk-title--backdrop{margin-block-end:var(--dk-space-lg);display:grid;container-type:inline-size}",
+  ".dk-title__art{aspect-ratio:3;max-block-size:10rem;border-radius:var(--dk-title-backdrop-radius);background-color:#2a2d33;margin-block-end:var(--dk-space-sm);overflow:hidden}",
+  ".dk-title__img{object-fit:cover;block-size:100%;inline-size:100%;display:block}",
+  ".dk-title--backdrop .dk-title__body .dk-band{margin-block-end:0}",
+  "@container (width>=40rem){.dk-title--backdrop>:is(.dk-title__art,.dk-title__body){grid-area:1/1}.dk-title__art{aspect-ratio:auto;max-block-size:none;margin-block-end:0;position:relative}.dk-title__img{position:absolute;inset:0}.dk-title__body{min-block-size:var(--dk-title-backdrop-min-height);padding:var(--dk-space-xl) var(--dk-space-xl) var(--dk-space-lg);border-radius:var(--dk-title-backdrop-radius);background:var(--dk-title-backdrop-scrim);color:var(--dk-title-backdrop-fg);flex-direction:column;justify-content:flex-end;display:flex;position:relative}.dk-title--backdrop .dk-title__body :is(h1,.dk-band__updated,.dk-band__desc){color:var(--dk-title-backdrop-fg)}.dk-title--backdrop .dk-title__body .dk-band{border-block-end-color:color-mix(in srgb, var(--dk-title-backdrop-fg) 35%, transparent)}.dk-title--backdrop .dk-title__body h1{overflow-wrap:anywhere}}",
+  "@media print{.dk-title__art{display:none}.dk-title--backdrop .dk-title__body{color:inherit;background:0 0;min-block-size:0;padding:0}.dk-title--backdrop .dk-title__body :is(h1,.dk-band__updated,.dk-band__desc){color:inherit}.dk-title--backdrop .dk-title__body .dk-band{border-block-end-color:var(--dk-color-border)}}",
+];
+
+/**
+ * The CSS without {@link OPEN_DOOR_CSS_PARTS}. Each part must stand exactly once; one
+ * that is missing, changed or repeated throws, so a sheet that lost or edited one
+ * does not compare clean. After a bundler or minifier upgrade, rebuild the fixture
+ * and update the literals from `emittedCss(dist)`.
+ */
+export function normaliseOpenDoorCss(css) {
+  let out = css;
+  for (const part of OPEN_DOOR_CSS_PARTS) {
+    const first = out.indexOf(part);
+    if (first === -1 || out.indexOf(part, first + 1) !== -1) {
+      throw new Error(`normaliseOpenDoorCss: expected exactly once in the emitted CSS: ${part.slice(0, 120)}`);
+    }
+    out = out.slice(0, first) + out.slice(first + part.length);
+  }
+  return out;
 }
 
 /** The panels of the page golden's non-hub page, by their `dk-panel--*` modifier. */

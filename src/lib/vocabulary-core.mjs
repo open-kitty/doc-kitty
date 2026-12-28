@@ -931,6 +931,7 @@ export const STATUS_GOVERNABLE_FIELDS = Object.freeze([
   'audience',
   'moscow',
   'hero_image',
+  'title_backdrop',
   'social_thumb',
   'tags',
   'resource',

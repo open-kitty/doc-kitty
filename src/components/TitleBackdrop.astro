@@ -1,0 +1,44 @@
+---
+/*
+ * The title backdrop (ADR-0097, #562): decorative chapter art composed behind the
+ * page's live title block. `PageTitle` renders this only on a page whose
+ * `title_backdrop` resolved to an image, and passes the unchanged title block (the
+ * `dk:page-hero` host, Starlight's `<h1 id="_top">` and the `dk:metadata-band`
+ * host) as the default slot, so there is still one H1 and the band stays in
+ * Pagefind's body.
+ *
+ * The markup is the cross-repository contract (Operation Open Door §2.10): themes
+ * style `.dk-title*`, and the neutral look lives in `dk-components.css`. The image
+ * is decorative (`alt=""`) unless the page gives `alt`, loads eagerly (it is at the
+ * top of the page), and comes through Astro's pipeline as sized derivatives.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  /** Where the art came from: the page's own `src`, or the default for `true`. */
+  source: 'page' | 'default';
+  alt?: string;
+  /** A CSS `object-position`, already checked by the caller. */
+  position?: string;
+}
+
+const { image, source, alt, position } = Astro.props;
+---
+
+<header class="dk-title dk-title--backdrop" data-dk-title-backdrop={source}>
+  <div class="dk-title__art">
+    <Image
+      class="dk-title__img"
+      src={image}
+      alt={alt ?? ''}
+      widths={[640, 1024, 1600, 2400]}
+      sizes="(max-width: 60rem) 100vw, 60rem"
+      loading="eager"
+      decoding="async"
+      style={position ? `object-position: ${position}` : undefined}
+    />
+  </div>
+  <div class="dk-title__body"><slot /></div>
+</header>

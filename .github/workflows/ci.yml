@@ -411,6 +411,20 @@ jobs:
           path: example/dist-chrome-unthemed
           retention-days: 1
           include-hidden-files: true
+      - name: Upload open-door dist for the a11y lane
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: example-dist-chrome-open-door
+          path: example/dist-chrome-open-door
+          retention-days: 1
+          include-hidden-files: true
+      - name: Upload open-door-unthemed dist for the a11y lane
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: example-dist-chrome-open-door-unthemed
+          path: example/dist-chrome-open-door-unthemed
+          retention-days: 1
+          include-hidden-files: true
 
   # --- Lane: plantuml-allowlist — the real service in ALLOWLIST mode (#268). ---
   # Proves the documented opt-in (ADR-0074, FR-012): a digest-pinned PlantUML
@@ -517,6 +531,17 @@ jobs:
         with:
           name: example-dist-chrome-unthemed
           path: example/dist-chrome-unthemed
+      # The Operation Open Door dists (#562, #564), for the `open-door-*` projects.
+      - name: Download open-door dist
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: example-dist-chrome-open-door
+          path: example/dist-chrome-open-door
+      - name: Download open-door-unthemed dist
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: example-dist-chrome-open-door-unthemed
+          path: example/dist-chrome-open-door-unthemed
       # The ONE allowlisted browser download — Chromium only, explicit (never a
       # silent postinstall). A no-op verify in the pinned image, kept for discipline.
       - name: Install Chromium (explicit, allowlisted)

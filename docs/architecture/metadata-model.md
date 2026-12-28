@@ -42,6 +42,7 @@ put in frontmatter.
 | `tom_classification` | no | `[id \| { measure, scope?, note? }]` | content-graph `classified-as` edges, `/api/pages` record, OKF export |
 | `hero_image` | no | `{ src, alt }` | page hero + default social image |
 | `social_thumb` | no | `{ src, alt } \| string` | OG / Twitter share image |
+| `title_backdrop` | no | `true \| { src, alt?, position? }` | decorative art behind the page title, never a share image ([ADR-0097](../adr/0097-optional-title-backdrop.md)) |
 | `agent` | no | `{ discoverable, priority, keywords }` | agent-API visibility/ordering |
 | `moscow` | no | `{ level: Must\|Should\|Could\|Won't, rationale }` | MVP/extended split and MoSCoW board on planning pages |
 | `tags` | no | `[string]` | agent-API, filtering |
@@ -288,6 +289,24 @@ Facebook and X show no SVG card (#180). A page whose `social_thumb` or
 `assets.socialImage` is an SVG gets the toolkit's default PNG, each with a build
 warning: give the theme's `assets.socialImage` a PNG or JPEG. The site-wide default's `og:image:alt` is the
 site title.
+
+`title_backdrop` is chapter art behind the live title, not a hero: the H1 and the
+metadata band sit over it, and it is never the share image. `true` takes the
+site's or theme's default (`assets.titleBackdrop`); an object names the page's
+own art, relative to the page. The image is decorative unless `alt` is given, and
+`position` is a CSS `object-position`
+([ADR-0097](../adr/0097-optional-title-backdrop.md)):
+
+```yaml
+title_backdrop:
+  src: ./assets/governance-opener.png
+  position: center 30%
+```
+
+Every one of these page-relative paths resolves below the site's `docsDir`,
+whether that folder is `docs`, sits outside the Astro project (`../docs`), or is a
+dot folder (`.build/docs`). A local image that is not there renders nothing and
+logs a `[dk:image]` (or `[dk:title-backdrop]`) warning naming the page (#561).
 
 Image handling differs by purpose:
 

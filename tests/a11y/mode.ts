@@ -15,12 +15,13 @@ export type Mode = 'light' | 'dark';
 // The published projects (`published-light`, `published-dark`; see
 // playwright.config.ts) serve the drafts-off dist in the same two colour modes, so
 // the `published-` prefix names the dist, not the mode. The same goes for the chrome
-// fixture projects' `title-as-index-` and `unthemed-` prefixes.
+// fixture projects' `title-as-index-`, `unthemed-`, `open-door-` and
+// `open-door-unthemed-` prefixes.
 export function modeOf(projectName: string): Mode {
-  const name = projectName.replace(/^(published|title-as-index|unthemed)-/, '');
+  const name = projectName.replace(/^(published|title-as-index|unthemed|open-door-unthemed|open-door)-/, '');
   if (name !== 'light' && name !== 'dark') {
     throw new Error(
-      `Unexpected project name '${projectName}'; expected 'light' or 'dark', with an optional 'published-', 'title-as-index-' or 'unthemed-' prefix.`,
+      `Unexpected project name '${projectName}'; expected 'light' or 'dark', with an optional 'published-', 'title-as-index-', 'unthemed-', 'open-door-' or 'open-door-unthemed-' prefix.`,
     );
   }
   return name;

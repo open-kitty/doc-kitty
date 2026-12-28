@@ -7,11 +7,11 @@
 import { cpSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { buildChromeFixture, CHROME_DISTS, chromeDistPath, REPO_ROOT } from './harness.mjs';
+import { buildChromeFixture, CHROME_DIST_FILES, CHROME_DISTS, chromeDistPath, REPO_ROOT } from './harness.mjs';
 
 for (const [name, options] of Object.entries(CHROME_DISTS)) {
   const started = Date.now();
-  const build = buildChromeFixture({ options });
+  const build = buildChromeFixture({ options, files: CHROME_DIST_FILES[name] ?? {} });
   if (build.status !== 0) {
     console.error(build.output);
     console.error(`build-dists: the ${name} fixture failed to build (exit ${build.status})`);
