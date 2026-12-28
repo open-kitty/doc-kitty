@@ -2,7 +2,7 @@
 title: Roadmap
 description: "Phased plan for doc-kitty: the tracker's outcome milestones, the epics under them, and each feature's MoSCoW priority and status."
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2026-12-28T00:00:00Z
 type: Plan
 kind: Planning
 authors:
@@ -18,15 +18,18 @@ This plan splits the work into an MVP and an extended scope, and prioritizes eac
 feature with MoSCoW. The per-feature detail lives in [features](./features/README.md); the
 reasoning behind the shape lives in the [decision records](../adr/README.md).
 
-**Status (2026-12-27): the toolkit is at `0.10.0`.** The
+**Status (2026-12-28): the toolkit is at `0.11.0`.** The
 MVP and the whole first Should tier shipped by September 2026 (`0.1.0`).
 November and December added OpenAPI pages, print and PDF output, a pack
 reader, large-hub sidebars and listings, the MCP server package, and the
 Kitty Variation staged as doctrine. `0.10.0` carries opt-in page comments
 (#545), the full-width page frame as the default again (#547, ADR-0095),
 command paths kept inside the project (#558), release tarballs with
-`SHA256SUMS` (#552) and the move to the EUPL-1.2 licence (#542). See
-[Where we are now](#where-we-are-now-2026-12-27).
+`SHA256SUMS` (#552) and the move to the EUPL-1.2 licence (#542). `0.11.0`
+adds an optional title backdrop (#562, ADR-0097), labelled table scroll
+regions with opt-in stacked rows (#564, ADR-0098) and visible footer group
+headings (#563), and fixes hero and share images for any `docsDir` (#561). See
+[Where we are now](#where-we-are-now-2026-12-28).
 
 **Source of truth.** The [tracker](https://github.com/open-kitty/doc-kitty/issues)
 holds the work: its milestones, epics and priorities, as re-triaged on
@@ -206,9 +209,9 @@ still flags as *unproven* is the reuse ceiling: the toolkit is exercised at
 a contract, not a fleet), and there is **no versioned, install-provable release**.
 Those two are what the productization step closed.
 
-## Where we are now (2026-12-27)
+## Where we are now (2026-12-28)
 
-The toolkit is at **`0.10.0`** (2026-12-27). Since `0.1.0` in September it has
+The toolkit is at **`0.11.0`** (2026-12-28). Since `0.1.0` in September it has
 had a release every week or two: OpenAPI pages (`0.6.0`, `0.7.0`), print and
 PDF output, the pack reader, the sidebar child cap and the Kitty Variation
 staged as doctrine (`0.8.0`), paged hub listings (`0.8.1`), the move to the
@@ -216,8 +219,21 @@ staged as doctrine (`0.8.0`), paged hub listings (`0.8.1`), the move to the
 skills in the package (`0.8.4`), the published MCP server and the sub-processor
 catalog (`0.9.0`), themes in their own package (`0.9.1`), and page comments,
 the full-width frame default, confined command paths and the EUPL-1.2 licence
-(`0.10.0`). The
+(`0.10.0`), and the title backdrop, table scroll regions and footer headings
+(`0.11.0`). The
 [changelog](../changelog/releases.md) has every entry.
+
+**`0.11.0` shipped** Operation Open Door (#569): an optional title backdrop
+(#562, [ADR-0097](../adr/0097-optional-title-backdrop.md)), tables in labelled
+scroll regions with opt-in stacked rows
+(#564, [ADR-0098](../adr/0098-table-scroll-regions-and-stacked-rows.md)),
+visible footer group headings (#563), an index page's OKF link to its own body
+(#565, [ADR-0099](../adr/0099-index-page-okf-link-names-its-readme-body.md)),
+and hero, share and Persona images for a `docsDir` outside `docs/` (#561).
+The table and footer wrappers and the removed image helpers are breaking for
+sites whose own CSS or code reaches into them; the
+[migration guide](../migrations/table-and-footer-wrappers.md) lists the
+changes.
 
 **`0.10.0` shipped** opt-in page comments through giscus (#545,
 [ADR-0094](../adr/0094-page-comments-through-hosted-giscus.md)), the full-width
