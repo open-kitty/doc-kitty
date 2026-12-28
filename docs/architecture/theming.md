@@ -205,10 +205,11 @@ works too.
 specifier or an absolute file path (for example
 `fileURLToPath(new URL('./art/opener.png', import.meta.url))` in
 `astro.config.mjs`); a relative path or a remote URL does not resolve there. No
-shipped theme sets it: a site adds it in its own layer. A theme's `dk:page-hero`
-or `dk:metadata-band` component renders inside the backdrop too, over the scrim,
-so it must keep its own text readable there; the toolkit recolours only the H1
-and its own band's date and description. The design and the markup contract are in
+shipped theme sets it: a site adds it in its own layer. A theme's `dk:metadata-band`
+component renders inside the backdrop too, over the scrim, so it must keep its own
+text readable there; the toolkit recolours only the H1 and its own band's date and
+description. A `dk:page-hero` component renders after the header.
+The design and the markup contract are in
 [ADR-0097](../adr/0097-optional-title-backdrop.md).
 
 ### Tables
@@ -283,7 +284,7 @@ Starlight-native `logo`/`title` config and brand CSS (see §"Wiring").
 
 | Slot | Purpose | Data | Carrier / position |
 |---|---|---|---|
-| `dk:page-hero` | page hero from `hero_image {src, alt}` via the Astro image pipeline | `entry.data.hero_image` | `PageTitle`, above the `<h1>` |
+| `dk:page-hero` | page hero from `hero_image {src, alt}` via the Astro image pipeline | `entry.data.hero_image` | `PageTitle`, above the `<h1>` (below the header on a title-backdrop page) |
 | `dk:metadata-band` | `doc_status` / `updated` / `description` strip | `entry.data.{doc_status,updated,description}` | `PageTitle`, below the `<h1>` |
 | `dk:audience` | "Who is this for" block | `entry.data.audience[]` | `MarkdownContent`, before `<slot/>` |
 | `dk:related` | related-pages block | `entry.data.related[]` + resolved targets | `MarkdownContent`, after `<slot/>` |

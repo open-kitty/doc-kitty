@@ -1551,7 +1551,9 @@ appears only when the site serves the per-page agent JSON route
   `generated.at`.
 - On an index page (a section `README`, or the site root) whose README has a
   body, the OKF link names that body's page in the bundle (`README.md` beside the
-  section's `index.md`); a body-less index links its `index.md` listing. The
+  section's `index.md`); a body-less index links its `index.md` listing, and so
+  does any index on a site whose index basename is `index`, where the body has no
+  separate page. The
   bundle's own entry list stays `okf/index.md`, linked as "OKF bundle"
   ([ADR-0099](../adr/0099-index-page-okf-link-names-its-readme-body.md)).
 
