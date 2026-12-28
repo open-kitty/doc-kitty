@@ -51,6 +51,16 @@ describe('pageFormatLinks', () => {
     expect(links(entry, over)).toEqual(expected);
   });
 
+  // ADR-0099 (#565): an index page's OKF link is its section index, which lists
+  // the README body (exported as `<id>.md`) first and then the children, as the
+  // rendered hub shows both. It is not the body page, on the root or below it.
+  it('names the section index, not the README body page, on index pages (ADR-0099)', () => {
+    const okf = (entry: PageEntry) => links(entry).find((l) => l.startsWith('OKF '));
+    expect(okf(page('index', 'docs/README.md'))).toBe('OKF /okf/index.md');
+    expect(okf(page('guides/b', 'docs/guides/b/README.md'))).toBe('OKF /okf/guides/b/index.md');
+    expect(okf(page('guides/b', 'docs/guides/b/README.md'))).not.toBe('OKF /okf/guides/b/README.md');
+  });
+
   it('has none for a page that opted out of agent discovery, while its source link stays', () => {
     const hidden = page('guides/a', 'docs/guides/a.md', { agent: { discoverable: false } });
     expect(links(hidden)).toEqual([]);
