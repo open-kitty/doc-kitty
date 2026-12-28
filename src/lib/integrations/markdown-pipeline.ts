@@ -20,6 +20,8 @@ import deckSplit from '../remark/deck-split.js';
 import relativeMdLinks from '../remark/relative-md-links.js';
 import baseAbsoluteLinks from '../rehype/base-absolute-links.js';
 import singleH1 from '../rehype/single-h1.js';
+import tableScrollRegion from '../rehype/table-scroll-region.js';
+import tableStackMarker from '../remark/table-stack-marker.js';
 import { normalizeBasePrefix } from './shared.js';
 
 /**
@@ -36,6 +38,22 @@ export const deckSplitIntegration: AstroIntegration = {
   hooks: {
     'astro:config:setup': ({ updateConfig }) => {
       updateConfig({ markdown: { remarkPlugins: [deckSplit] } });
+    },
+  },
+};
+
+/**
+ * Tables (ADR-0098, #564): always on. The remark half turns a
+ * `<!-- dk-table: stack -->` marker into the `dk-table--stack` class on the table
+ * after it; the rehype half wraps every table in a labelled, focusable scroll
+ * region and labels a stacked table's cells. A no-op on a page with no table, and
+ * on a deck.
+ */
+export const tablesIntegration: AstroIntegration = {
+  name: 'doc-kitty:tables',
+  hooks: {
+    'astro:config:setup': ({ updateConfig }) => {
+      updateConfig({ markdown: { remarkPlugins: [tableStackMarker], rehypePlugins: [tableScrollRegion] } });
     },
   },
 };

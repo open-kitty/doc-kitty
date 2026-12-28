@@ -428,7 +428,7 @@
 
 /* A data table or doc string belongs to its step: tighten it up against the
    step text instead of floating a full paragraph gap away. */
-.dk-gherkin__steps > li > :is(table, .expressive-code, pre) {
+.dk-gherkin__steps > li > :is(table, .dk-table-scroll, .expressive-code, pre) {
   margin-block: var(--dk-space-xs);
 }
 
@@ -1038,7 +1038,7 @@
 .sl-markdown-content
   .dk-gherkin__steps
   > li
-  > :is(table, .expressive-code, pre):is(:last-child, :has(~ script:last-child):not(:has(~ :not(script)))):not(
+  > :is(table, .dk-table-scroll, .expressive-code, pre):is(:last-child, :has(~ script:last-child):not(:has(~ :not(script)))):not(
     :where(.not-content *)
   ) {
   /* Mirrors Starlight's list-item gap (markdown.css, a literal 1.25rem; Starlight
@@ -1175,4 +1175,32 @@
   letter-spacing: var(--dk-tracking-caps);
   line-height: var(--dk-leading-tight);
   text-transform: uppercase;
+}
+
+/* ==========================================================================
+ * Table scroll regions (`.dk-table-scroll`, ADR-0098, #564)
+ *
+ * Every Markdown table sits in a focusable, labelled region that scrolls on its
+ * own, so a wide table can be reached and scrolled with the keyboard. The table
+ * inside is a real table again (Starlight makes it `display: block` to scroll it).
+ * The region is the size container a stacked table's layout is queried against,
+ * and the stacked layout itself is the generated `virtual:doc-kitty/tables.css`.
+ * ========================================================================== */
+.dk-table-scroll {
+  container: dk-table / inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+.sl-markdown-content .dk-table-scroll > table:not(:where(.not-content *)) {
+  display: table;
+  overflow: visible;
+}
+.dk-table-scroll:focus-visible {
+  outline: 2px solid var(--sl-color-text-accent, currentColor);
+  outline-offset: 2px;
+}
+@media print {
+  .dk-table-scroll {
+    overflow: visible;
+  }
 }

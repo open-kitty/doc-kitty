@@ -31,12 +31,18 @@
 import type { AstroIntegration } from 'astro';
 import { createBuildState, type BuildState } from './build-state.js';
 import { chromeOptions } from './chrome-options.js';
-import { emitPrintTokenSheet, emitTokenSheet, type ResolvedTheme } from './theme.js';
+import { emitPrintTokenSheet, emitTableStackSheet, emitTokenSheet, type ResolvedTheme } from './theme.js';
 
 /** The generated JS manifest module the carriers import from. */
 export const MANIFEST_MODULE_ID = 'virtual:doc-kitty/manifest';
 /** The generated token-sheet CSS module `config.ts` layers into `customCss`. */
 export const THEME_CSS_MODULE_ID = 'virtual:doc-kitty/theme.css';
+/**
+ * The stacked-table sheet (ADR-0098): a container query whose breakpoint is the
+ * theme's `--dk-table-stack-below`, written in at build time. Added to every
+ * site's `customCss`, right after the component sheet.
+ */
+export const TABLES_CSS_MODULE_ID = 'virtual:doc-kitty/tables.css';
 /**
  * The generated print-token fallback (`emitPrintTokenSheet`, #386). Imported by
  * `print/print.client.ts`, so it rides the same module graph as `print.css`, and only
@@ -236,6 +242,8 @@ export function docKittyManifest(
   const isThemeCss = (id: string): boolean => id.split('?')[0] === THEME_CSS_MODULE_ID;
   const printTokensCss = emitPrintTokenSheet(resolved);
   const isPrintTokensCss = (id: string): boolean => id.split('?')[0] === PRINT_TOKENS_CSS_MODULE_ID;
+  const tablesCss = emitTableStackSheet(resolved);
+  const isTablesCss = (id: string): boolean => id.split('?')[0] === TABLES_CSS_MODULE_ID;
 
   // A minimal Vite plugin; its shape is checked structurally against Vite's
   // `PluginOption` at the `updateConfig({ vite })` call below (no `vite` type
@@ -248,7 +256,7 @@ export function docKittyManifest(
       // CSS sheet: keep the `.css` id (un-prefixed) so Vite treats it as CSS.
       // Any query suffix (`?inline`, `?direct`, …) still names the sheet; keep it
       // on the id so Vite applies the query's own handling in `astro dev`.
-      if (isThemeCss(id) || isPrintTokensCss(id)) return id;
+      if (isThemeCss(id) || isPrintTokensCss(id) || isTablesCss(id)) return id;
       return null;
     },
     load(id: string): string | null {
@@ -257,6 +265,7 @@ export function docKittyManifest(
       if (id === RESOLVED_MANIFEST) return generateManifestSource(resolved, { customSidebar: usesCustomSidebar(state), printLayer, pageComments });
       if (isThemeCss(id)) return themeCss;
       if (isPrintTokensCss(id)) return printTokensCss;
+      if (isTablesCss(id)) return tablesCss;
       return null;
     },
   };

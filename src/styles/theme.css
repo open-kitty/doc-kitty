@@ -101,6 +101,11 @@
   --dk-title-backdrop-min-height: 16rem;
   --dk-title-backdrop-radius: var(--dk-radius-lg);
 
+  /* ---- Tables (ADR-0098, once) -------------------------------------------
+         Below this column width a table marked "dk-table: stack" stacks its rows.
+         The build reads it into a container query; this declaration documents it. */
+  --dk-table-stack-below: 40rem;
+
   /* ===== Mode-varying COLOUR tokens — LIGHT (default) ==================== */
 
   /* Surfaces */

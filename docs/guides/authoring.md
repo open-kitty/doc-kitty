@@ -2,7 +2,7 @@
 title: Authoring a document
 description: Create a page that satisfies DocKitty, write Gherkin behaviour specs that publish as Specification pages, show scenarios in any page, and show their test results.
 doc_status: active
-updated: 2026-11-24T00:00:00Z
+updated: 2026-12-28T00:00:00Z
 type: Guide
 kind: How-To
 tags: [authoring, workflow, gherkin, bdd]
@@ -12,6 +12,8 @@ related:
   - adr/0034-redirect-coverage-gate
   - adr/0046-gherkin-feature-pages
   - adr/0051-gherkin-in-any-page
+  - adr/0097-optional-title-backdrop
+  - adr/0098-table-scroll-regions-and-stacked-rows
   - adr/0055-gherkin-scenario-results
   - adr/0061-gherkin-authoring-aids
   - adr/0062-specification-layout-and-draft-notice
@@ -53,6 +55,48 @@ related:
 
 5. **Preview** with `pnpm --filter example dev` and confirm the page renders
    where you expect (a `README.md` maps to its directory route).
+
+## Art behind the page title
+
+A page can open on a piece of chapter art, with its title and metadata band
+set over it. Name the art next to the page, or ask for the site's default:
+
+```yaml
+title_backdrop:
+  src: ./assets/governance-opener.png
+  position: center 30%   # optional, a CSS object-position
+# or
+title_backdrop: true     # the site's or theme's default art
+```
+
+The art is decorative, so screen readers skip it; add `alt` only if the
+picture carries meaning the page needs. It is never the page's share image:
+use `hero_image` or `social_thumb` for that. On a narrow screen the art
+becomes a short strip above the title. If the file is missing, or `true` finds
+no default, the title is plain and the build warns
+([ADR-0097](../adr/0097-optional-title-backdrop.md)).
+
+## Tables on narrow screens
+
+Every table scrolls on its own, inside a region a keyboard user can focus and
+a screen reader announces by name: "Table: " and the heading above it. Give a
+page's tables distinct headings, and each region gets a distinct name.
+
+A table that describes items one per row (a field reference, say) can stack
+on a narrow column, showing each row as a list of "header: value" lines. Put
+this comment on the line before the table:
+
+```markdown
+<!-- dk-table: stack -->
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `title` | yes | The page title. |
+```
+
+In an `.mdx` page, write `{/* dk-table: stack */}` instead. The HTML comment
+does not show on GitHub or in other renderers. Leave comparison tables, read
+across rows and down columns, unmarked: they keep scrolling sideways
+([ADR-0098](../adr/0098-table-scroll-regions-and-stacked-rows.md)).
 
 ## How your pages appear in the sidebar
 
