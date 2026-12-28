@@ -1,0 +1,178 @@
+{
+  "event_count": 30,
+  "last_event_id": "01MAYD1860KQM3DJXDXNESMEMF",
+  "materialized_at": "2026-12-28T13:21:58.976170+00:00",
+  "mission_number": "",
+  "mission_slug": "open-door-title-footer-tables-01MAY5ND",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 5,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 0,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MAY6MV50B9RHG80F35QPZ15T",
+      "last_transition_at": "2026-12-28T11:30:20.960942+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Independent adversarial review: CHANGES (minor); folded."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "review-cycle://open-door-title-footer-tables-01MAY5ND/WP01-image-resolution-for-any-docsdir/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 30313,
+      "shell_pid_created_at": "1798456711.01",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done"
+      }
+    },
+    "WP02": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude::node-norris",
+      "lane": "approved",
+      "last_event_id": "01MAY7E82VFK74A16WFYMBW2W7",
+      "last_transition_at": "2026-12-28T11:44:13.403509+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Independent adversarial review: CHANGES (1 major: art ratio sized the block; 3 minor/notes); all folded and re-tested (Vitest + 44 Playwright)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "review-cycle://open-door-title-footer-tables-01MAY5ND/WP02-title-backdrop/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 5919,
+      "shell_pid_created_at": "1798457428.26",
+      "subtasks": {
+        "T005": "done",
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done"
+      }
+    },
+    "WP03": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude::node-norris",
+      "lane": "approved",
+      "last_event_id": "01MAY8QRN2ZHS73Q74YDVQQ35M",
+      "last_transition_at": "2026-12-28T12:06:53.858977+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Independent adversarial review: APPROVE (2 minor: prop defaults folded; changelog in WP05)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "review-cycle://open-door-title-footer-tables-01MAY5ND/WP03-footer-group-headings/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 20748,
+      "shell_pid_created_at": "1798458259.61",
+      "subtasks": {
+        "T012": "done",
+        "T013": "done",
+        "T014": "done"
+      }
+    },
+    "WP04": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude::node-norris",
+      "lane": "approved",
+      "last_event_id": "01MAY9MYBCY0ZVMV9WXEVQGRT9",
+      "last_transition_at": "2026-12-28T12:22:49.964852+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Independent adversarial review: APPROVE (4 minor folded or documented as limits in ADR-0098)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "review-cycle://open-door-title-footer-tables-01MAY5ND/WP04-table-scroll-regions-and-stacked-rows/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 17120,
+      "shell_pid_created_at": "1798459606.83",
+      "subtasks": {
+        "T015": "done",
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done"
+      }
+    },
+    "WP05": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::node-norris",
+      "lane": "approved",
+      "last_event_id": "01MAYD1860KQM3DJXDXNESMEMF",
+      "last_transition_at": "2026-12-28T13:21:58.976170+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP05's work is commit 387242f, made before the claim (WP04 approval gated the claim); nothing new since.",
+        "Covered by the aggregate review (ADR-0099 reasoning verified against okf-export/core.mjs); the Operator's ruling changed the decision afterwards, and that change is covered by the pre-PR review."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "review-cycle://open-door-title-footer-tables-01MAY5ND/WP05-root-okf-page-link-decision/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 15399,
+      "shell_pid_created_at": "1798460564.08",
+      "subtasks": {
+        "T020": "done",
+        "T021": "done"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "accept_commit": "124d9332847909767ef84df50a3e44a22e650e1e",
+  "acceptance_history": [
+    {
+      "accept_commit": "124d9332847909767ef84df50a3e44a22e650e1e",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-28T13:23:44.239104+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "c4822222e0ab5bf48c11dd4ee72380336a97fab7"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-28T13:23:44.239104+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "c4822222e0ab5bf48c11dd4ee72380336a97fab7",
+  "created_at": "2026-12-28T11:13:11.768316+00:00",
+  "flattened": false,
+  "friendly_name": "Open Door: images for any docsDir, title backdrop, footer headings, tables",
+  "mid8": "01MAY5ND",
+  "mission_id": "01MAY5NDE5G5PQBK1GREBRSC6A",
+  "mission_number": null,
+  "mission_slug": "open-door-title-footer-tables-01MAY5ND",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Operation Open Door (#561-#565): Doc Kitty owns the semantics and neutral rendering of chapter openers, footer groups and tables. Open Kitty Design styles them, and open-kitty.github.io adopts them.",
+  "purpose_tldr": "Fix image lookups for any docsDir and add the title backdrop, visible footer group headings and accessible tables that Operation Open Door needs.",
+  "slug": "open-door-title-footer-tables-01MAY5ND",
+  "status_phase": "1",
+  "target_branch": "issue-562-open-door",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
