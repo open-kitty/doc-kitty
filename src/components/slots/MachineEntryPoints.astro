@@ -1,21 +1,31 @@
 ---
 /*
  * The footer's links to the site's machine entry points (page-chrome FR-001, FR-003,
- * FR-004). Only what the site serves, from `servedSurfaces()`, and nothing at all when
- * that is nothing. `Footer.astro` does not mount this when the group is off.
+ * FR-004). Only what the site serves, from `servedSurfaces()`: `Footer.astro` passes
+ * the links and mounts this only when there are some and the group is on. The visible
+ * heading names the group (#563), with `footer.machineEntryPoints.label`.
  */
 import { chromeOptions } from '../../lib/chrome-options.js';
-import { machineEntryPoints } from '../../lib/page-formats.js';
+import { machineEntryPoints, type MachineEntryPoint } from '../../lib/page-formats.js';
 import { servedSurfaces } from '../../lib/served-surfaces.js';
 import { withBase } from '../../lib/with-base.js';
 
+interface Props {
+  links?: MachineEntryPoint[];
+  label?: string;
+}
+
+// Mounted with no props (a theme importing it on its own), it reads the same
+// options and surfaces Footer.astro does.
 const setting = chromeOptions().footer.machineEntryPoints;
-const links = setting === false ? [] : machineEntryPoints(servedSurfaces());
+const { links = setting === false ? [] : machineEntryPoints(servedSurfaces()), label = setting === false ? '' : setting.label } = Astro.props;
 ---
 
+{/* One per page: the ids below are unique because the footer renders once. */}
 {
-  setting !== false && links.length > 0 && (
-    <nav class="dk-machine-links" aria-label={setting.label}>
+  links.length > 0 && label !== '' && (
+    <nav class="dk-machine-links" aria-labelledby="dk-machine-data-site">
+      <h2 class="dk-machine-data__heading" id="dk-machine-data-site">{label}</h2>
       {links.map(({ label, path }) => <a href={withBase(path)}>{label}</a>)}
     </nav>
   )

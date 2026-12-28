@@ -179,7 +179,9 @@ describe('the chrome fixture', () => {
     'FR-004: the group can be turned off, or relabelled, and the page formats stay',
     () => {
       const stock = read(built(), NON_HUB_PAGE);
-      expect(group(stock, 'machine-links')).toContain('aria-label="Machine-readable"');
+      // #563: the group is named by its visible heading, with the same name as before.
+      expect(group(stock, 'machine-links')).toContain('aria-labelledby="dk-machine-data-site"');
+      expect(group(stock, 'machine-links')).toMatch(/<h2 class="dk-machine-data__heading[^"]*" id="dk-machine-data-site"[^>]*>Machine-readable<\/h2>/);
 
       const off = read(built({ options: { footer: { machineEntryPoints: false } } }), NON_HUB_PAGE);
       expect(group(off, 'machine-links')).toBeUndefined();
@@ -187,8 +189,33 @@ describe('the chrome fixture', () => {
       expect(headLinks(off).map((l) => l.href), 'the head is not part of the group').toContain(`${BASE}/rss.xml`);
 
       const relabelled = read(built({ options: { footer: { machineEntryPoints: { label: 'For agents' } } } }), NON_HUB_PAGE);
-      expect(group(relabelled, 'machine-links')).toContain('aria-label="For agents"');
+      expect(group(relabelled, 'machine-links')).toMatch(/id="dk-machine-data-site"[^>]*>For agents<\/h2>/);
       expect(group(relabelled, 'machine-links')).not.toContain('Machine-readable');
+    },
+    BUILD_TIMEOUT,
+  );
+
+  it(
+    '#563: both groups sit in one section, each named by its visible heading; footer.pageFormats.label renames the second',
+    () => {
+      const stock = read(built(), NON_HUB_PAGE);
+      const section = /<section class="dk-machine-data">[\s\S]*?<\/section>/.exec(stock)?.[0] ?? '';
+      expect(group(section, 'machine-links'), 'the site group is in the section').toBeDefined();
+      expect(group(section, 'page-formats'), 'the page group is in the section').toBeDefined();
+      expect(group(stock, 'page-formats')).toContain('aria-labelledby="dk-machine-data-page"');
+      expect(group(stock, 'page-formats')).toMatch(/id="dk-machine-data-page"[^>]*>This page as data<\/h2>/);
+      expect(stock, 'no group is named by aria-label any more').not.toMatch(/<nav class="dk-(machine-links|page-formats)[^>]*aria-label=/);
+
+      const renamed = read(built({ options: { footer: { pageFormats: { label: 'Page data' } } } }), NON_HUB_PAGE);
+      expect(group(renamed, 'page-formats')).toMatch(/id="dk-machine-data-page"[^>]*>Page data<\/h2>/);
+
+      // With the site group off, the section holds only the page group; on a page with
+      // no formats and no source either, there is no section at all.
+      const off = read(built({ options: { footer: { machineEntryPoints: false } } }), NON_HUB_PAGE);
+      expect(/<section class="dk-machine-data">[\s\S]*?<\/section>/.exec(off)?.[0]).not.toContain('dk-machine-links');
+      // A draft has no page formats, and this fixture sets no repository, so no source.
+      const offDist = built({ options: { footer: { machineEntryPoints: false } } });
+      expect(read(offDist, DRAFT_PAGE)).not.toContain('dk-machine-data');
     },
     BUILD_TIMEOUT,
   );

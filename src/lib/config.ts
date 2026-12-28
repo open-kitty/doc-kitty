@@ -491,8 +491,11 @@ export interface DocKittyOptions {
   /** Whether a page's metadata blocks start collapsed. Default `true`. */
   metadataBlocks?: ChromeOptionsInput['metadataBlocks'];
   /**
-   * The footer's group of links to the site's machine-readable surfaces. On by
-   * default, labelled "Machine-readable". `{ label }` renames it; `false` removes it.
+   * The footer's two link groups, each under a visible heading that is also its
+   * accessible name (#563). `machineEntryPoints` is the site's machine-readable
+   * surfaces: on by default, labelled "Machine-readable"; `{ label }` renames it
+   * and `false` removes it. `pageFormats` is this page's data links, labelled
+   * "This page as data"; `{ label }` renames it.
    */
   footer?: ChromeOptionsInput['footer'];
   /** The per-page formats. `atom` is the per-page Atom entry, default `true`. */

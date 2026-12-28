@@ -20,7 +20,7 @@ const define = (options: Record<string, unknown>) =>
 const DEFAULTS: ChromeOptions = {
   sidebar: { collapsed: true, titleIsIndex: false },
   metadataBlocks: { collapsed: true },
-  footer: { machineEntryPoints: { label: 'Machine-readable' } },
+  footer: { machineEntryPoints: { label: 'Machine-readable' }, pageFormats: { label: 'This page as data' } },
   pageFormats: { atom: true },
   printControl: false,
 };
@@ -72,14 +72,14 @@ const CASES: Array<{ key: string; accepted: Record<string, unknown>; read: Parti
   {
     key: 'footer.machineEntryPoints false',
     accepted: { footer: { machineEntryPoints: false } },
-    read: { footer: { machineEntryPoints: false } },
+    read: { footer: { machineEntryPoints: false, pageFormats: { label: 'This page as data' } } },
     rejected: { footer: { machineEntryPoints: true } },
     message: '[dk-config] footer.machineEntryPoints must be false or an object with label',
   },
   {
     key: 'footer.machineEntryPoints.label',
     accepted: { footer: { machineEntryPoints: { label: 'For machines' } } },
-    read: { footer: { machineEntryPoints: { label: 'For machines' } } },
+    read: { footer: { machineEntryPoints: { label: 'For machines' }, pageFormats: { label: 'This page as data' } } },
     rejected: { footer: { machineEntryPoints: { label: '  ' } } },
     message: '[dk-config] footer.machineEntryPoints.label must be a non-empty string',
   },
@@ -89,6 +89,20 @@ const CASES: Array<{ key: string; accepted: Record<string, unknown>; read: Parti
     read: {},
     rejected: { footer: { machineEntryPoints: {} } },
     message: '[dk-config] footer.machineEntryPoints.label must be a non-empty string',
+  },
+  {
+    key: 'footer.pageFormats.label',
+    accepted: { footer: { pageFormats: { label: 'Page data' } } },
+    read: { footer: { machineEntryPoints: { label: 'Machine-readable' }, pageFormats: { label: 'Page data' } } },
+    rejected: { footer: { pageFormats: { label: '' } } },
+    message: '[dk-config] footer.pageFormats.label must be a non-empty string',
+  },
+  {
+    key: 'footer.pageFormats, an unknown key',
+    accepted: { footer: { pageFormats: { label: 'Page data' } } },
+    read: { footer: { machineEntryPoints: { label: 'Machine-readable' }, pageFormats: { label: 'Page data' } } },
+    rejected: { footer: { pageFormats: { label: 'Page data', hidden: true } } },
+    message: '[dk-config] unknown key "hidden" under footer.pageFormats; expected label',
   },
   {
     key: 'pageFormats.atom',
@@ -143,7 +157,7 @@ describe('option validation', () => {
 
   it.each([
     ['metadataBlocks', '[dk-config] metadataBlocks must be an object with collapsed'],
-    ['footer', '[dk-config] footer must be an object with machineEntryPoints'],
+    ['footer', '[dk-config] footer must be an object with machineEntryPoints, pageFormats'],
     ['pageFormats', '[dk-config] pageFormats must be an object with atom'],
     ['repository', '[dk-config] repository must be an object with provider, repo, branch, siteDir'],
   ])('%s must be an object', (key, message) => {
@@ -196,7 +210,7 @@ describe('chromeOptions()', () => {
     define({
       sidebar: { collapsed: false, titleIsIndex: true },
       metadataBlocks: { collapsed: false },
-      footer: { machineEntryPoints: false },
+      footer: { machineEntryPoints: false, pageFormats: { label: 'Page data' } },
       pageFormats: { atom: false },
       repository: { ...REPOSITORY, siteDir: 'example' },
       printControl: true,
@@ -204,7 +218,7 @@ describe('chromeOptions()', () => {
     expect(chromeOptions()).toEqual({
       sidebar: { collapsed: false, titleIsIndex: true },
       metadataBlocks: { collapsed: false },
-      footer: { machineEntryPoints: false },
+      footer: { machineEntryPoints: false, pageFormats: { label: 'Page data' } },
       pageFormats: { atom: false },
       repository: { ...REPOSITORY, siteDir: 'example' },
       printControl: true,

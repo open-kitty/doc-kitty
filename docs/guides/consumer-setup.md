@@ -1335,7 +1335,8 @@ earlier release changes some of them; see
 | `sidebar.collapsed` | `true` | Generated sidebar groups start closed. |
 | `sidebar.titleIsIndex` | `false` | A group's label links to the group's index page. |
 | `metadataBlocks.collapsed` | `true` | Related, external references and similar blocks start closed. |
-| `footer.machineEntryPoints` | `{ label: 'Machine-readable' }` | The footer group of links to the surfaces the site serves. |
+| `footer.machineEntryPoints` | `{ label: 'Machine-readable' }` | The footer group of links to the surfaces the site serves, under that heading. |
+| `footer.pageFormats` | `{ label: 'This page as data' }` | The heading of the footer group of this page's data links. |
 | `pageFormats.atom` | `true` | Each published, dated page gets an Atom entry and a link to it. |
 | `repository` | unset | Adds a source link on each page. |
 
@@ -1493,6 +1494,16 @@ footer: { machineEntryPoints: false },
 ```
 
 `false` removes the group only. A page's own format links stay.
+
+Each group shows its label as a small heading, which is also the group's name
+for screen readers. Rename the page group's heading the same way:
+
+```ts
+footer: { pageFormats: { label: 'Page data' } },
+```
+
+Both groups sit in one `section.dk-machine-data`; each heading is
+`.dk-machine-data__heading`, for a theme to restyle.
 
 Detection knows only the standard route paths. A route at a custom path, such
 as an agent index mounted with another `indexPath`, isn't detected, so it isn't

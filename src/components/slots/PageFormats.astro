@@ -4,17 +4,35 @@
  * FR-025, contracts/page-formats.md). The `dk-pill` classes get their look from the
  * spec-kitty theme alone, so without a theme these are plain links (C-004). The style
  * below sets size and the fallback focus ring only, never a pill's look.
+ *
+ * `Footer.astro` passes the links and mounts this only when there are some. The
+ * visible heading names the group (#563), with `footer.pageFormats.label`.
  */
 import type { Props as StarlightRoute } from '@astrojs/starlight/props';
+import { chromeOptions } from '../../lib/chrome-options.js';
+import type { PageFormatLink } from '../../lib/page-formats.js';
 import { currentPageLinks } from '../../lib/page-formats-route.js';
 
+interface Props {
+  formats?: PageFormatLink[];
+  source?: string;
+  label?: string;
+}
+
+// Mounted with no props (a theme importing it on its own), it reads the current
+// page's links and the option itself, as it did before Footer.astro passed them.
+const passed = Astro.props.formats !== undefined;
 const route = (Astro.locals as unknown as { starlightRoute: StarlightRoute }).starlightRoute;
-const { formats, source } = await currentPageLinks(route.entry);
+const own = passed ? undefined : await currentPageLinks(route.entry);
+const formats = Astro.props.formats ?? own?.formats ?? [];
+const source = passed ? Astro.props.source : own?.source;
+const label = Astro.props.label ?? chromeOptions().footer.pageFormats.label;
 ---
 
 {
   (formats.length > 0 || source) && (
-    <nav class="dk-page-formats" aria-label="This page as data">
+    <nav class="dk-page-formats" aria-labelledby="dk-machine-data-page">
+      <h2 class="dk-machine-data__heading" id="dk-machine-data-page">{label}</h2>
       {formats.map(({ label, href, type }) => (
         <a class="dk-pill dk-pill--neutral" rel="alternate" type={type} href={href}>
           {label}

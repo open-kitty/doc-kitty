@@ -232,6 +232,7 @@ export const OPEN_DOOR_CSS_PARTS = [
   ".dk-title--backdrop .dk-title__body .dk-band{margin-block-end:0}",
   "@container (width>=40rem){.dk-title--backdrop>:is(.dk-title__art,.dk-title__body){grid-area:1/1}.dk-title__art{aspect-ratio:auto;max-block-size:none;margin-block-end:0;position:relative}.dk-title__img{position:absolute;inset:0}.dk-title__body{min-block-size:var(--dk-title-backdrop-min-height);padding:var(--dk-space-xl) var(--dk-space-xl) var(--dk-space-lg);border-radius:var(--dk-title-backdrop-radius);background:var(--dk-title-backdrop-scrim);color:var(--dk-title-backdrop-fg);flex-direction:column;justify-content:flex-end;display:flex;position:relative}.dk-title--backdrop .dk-title__body :is(h1,.dk-band__updated,.dk-band__desc){color:var(--dk-title-backdrop-fg)}.dk-title--backdrop .dk-title__body .dk-band{border-block-end-color:color-mix(in srgb, var(--dk-title-backdrop-fg) 35%, transparent)}.dk-title--backdrop .dk-title__body h1{overflow-wrap:anywhere}}",
   "@media print{.dk-title__art{display:none}.dk-title--backdrop .dk-title__body{color:inherit;background:0 0;min-block-size:0;padding:0}.dk-title--backdrop .dk-title__body :is(h1,.dk-band__updated,.dk-band__desc){color:inherit}.dk-title--backdrop .dk-title__body .dk-band{border-block-end-color:var(--dk-color-border)}}",
+  ".dk-machine-data .dk-machine-data__heading{color:var(--dk-color-text-muted);font-size:var(--dk-text-xs);font-weight:var(--dk-weight-semibold);letter-spacing:var(--dk-tracking-caps);line-height:var(--dk-leading-tight);text-transform:uppercase;flex-basis:100%;margin:0}",
 ];
 
 /**
@@ -293,6 +294,8 @@ const HEAD_MARKER = '<!--head:alternates-->';
 const HEAD_ALTERNATES = /\s*(?:<link rel="alternate" type="[^"]*" title="[^"]*" href="[^"]*"\/?>\s*)+/g;
 const DK_CHROME_META = /(<meta name="dk-chrome" content="doc-kitty-carriers">)\s*/;
 const SITE_FOOTER_HOST = /<\/footer>\s*(?=<div data-dk-slot="dk:site-footer">)/;
+/** The section the two groups sit in (#563), once they are markers. */
+const MACHINE_DATA_SECTION = /\s*<section class="dk-machine-data">\s*(<!--footer:machine-links-->)\s*(<!--footer:page-formats-->)\s*<\/section>\s*/;
 
 /**
  * What WP09 is allowed to change in a page, as position markers, so a comparison holds
@@ -316,10 +319,14 @@ export function normaliseFooterAndHeadLinks(html, side) {
   if (side === 'actual') {
     must(GROUP_REGION('machine-links'), 'machine links group');
     must(GROUP_REGION('page-formats'), 'page formats group');
-    return html
+    const grouped = html
       .replace(GROUP_REGION('machine-links'), FOOTER_MARKER('machine-links'))
-      .replace(GROUP_REGION('page-formats'), FOOTER_MARKER('page-formats'))
-      .replace(HEAD_ALTERNATES, HEAD_MARKER);
+      .replace(GROUP_REGION('page-formats'), FOOTER_MARKER('page-formats'));
+    // The section around both groups (#563) is part of what this mission adds. It
+    // is folded away only when it still holds both groups, in order, so a group
+    // moved out of it still compares unequal.
+    must(/<section class="dk-machine-data">/, 'dk-machine-data section');
+    return grouped.replace(MACHINE_DATA_SECTION, '$1$2').replace(HEAD_ALTERNATES, HEAD_MARKER);
   }
   must(DK_CHROME_META, 'dk-chrome meta');
   must(SITE_FOOTER_HOST, 'site footer host after an article footer');

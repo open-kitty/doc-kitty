@@ -51,3 +51,16 @@ test('axe, target size and focus ring: the footer groups', async ({ page }, test
   const results = await new AxeBuilder({ page }).include('.dk-machine-links').include('.dk-page-formats').withTags([...WCAG_TAGS]).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('the footer groups keep their accessible names, now from visible headings (#563)', async ({ page }, testInfo) => {
+  await gotoInMode(page, `${baseFor(testInfo)}${PAGE}`, modeOf(testInfo.project.name));
+  const site = page.getByRole('navigation', { name: 'Machine-readable', exact: true });
+  const formats = page.getByRole('navigation', { name: 'This page as data', exact: true });
+  await expect(site).toHaveCount(1);
+  await expect(formats).toHaveCount(1);
+  await expect(site.getByRole('heading', { level: 2, name: 'Machine-readable' })).toBeVisible();
+  await expect(formats.getByRole('heading', { level: 2, name: 'This page as data' })).toBeVisible();
+  // The heading is read once, as the name: links follow it in reading order.
+  await expect(page.locator('section.dk-machine-data > nav')).toHaveCount(2);
+});
+
