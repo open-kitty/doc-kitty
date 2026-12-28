@@ -47,8 +47,10 @@
  * change by one space. Abutted, a non-draft page is byte-identical to before.
  *
  * ADR-0097 (#562): a page whose `title_backdrop` resolves to an image renders the
- * same three sections inside `<TitleBackdrop>` (`header.dk-title--backdrop`), and
- * the plain sections are gated off with `!backdrop`. The backdrop expression abuts
+ * H1 and the `dk:metadata-band` host inside `<TitleBackdrop>`
+ * (`header.dk-title--backdrop`), and the `dk:page-hero` host right after it, so a
+ * hero figure is never laid over the art; the plain sections are gated off with
+ * `!backdrop`. The backdrop expression abuts
  * the first plain section, so a page without a backdrop is byte-identical to
  * before. `true` takes `themeTitleBackdrop` (the site or theme
  * `assets.titleBackdrop`); with none configured, or a `src` that does not resolve,
@@ -124,11 +126,6 @@ const backdrop = isPersona
 {
   backdrop && (
     <TitleBackdrop image={backdrop.image} source={backdrop.source} alt={backdrop.alt} position={backdrop.position}>
-      <div class="dk-page-hero" data-dk-slot="dk:page-hero">
-        <slot name="dk:page-hero">
-          {PageHeroSlot ? <PageHeroSlot /> : <PageHero heroImage={data.hero_image} filePath={filePath} />}
-        </slot>
-      </div>
       <Default {...route} />
       <div class="dk-metadata-band" data-dk-slot="dk:metadata-band">
         <slot name="dk:metadata-band">
@@ -140,6 +137,14 @@ const backdrop = isPersona
         </slot>
       </div>
     </TitleBackdrop>
+  )
+}{
+  backdrop && (
+    <div class="dk-page-hero" data-dk-slot="dk:page-hero">
+      <slot name="dk:page-hero">
+        {PageHeroSlot ? <PageHeroSlot /> : <PageHero heroImage={data.hero_image} filePath={filePath} />}
+      </slot>
+    </div>
   )
 }{
   !isPersona && !backdrop && (

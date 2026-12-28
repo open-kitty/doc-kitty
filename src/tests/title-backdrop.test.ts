@@ -57,3 +57,24 @@ describe('safeObjectPosition', () => {
     expect(safeObjectPosition(v)).toBeUndefined();
   });
 });
+
+describe('the frontmatter gate on a page with both a hero and a backdrop', () => {
+  it('accepts it, and says where the hero renders', async () => {
+    const { validate } = await import('../scripts/validate-frontmatter.mjs');
+    const data = {
+      title: 'Both',
+      description: 'A page with both a hero image and a title backdrop, for the advisory warning.',
+      doc_status: 'active',
+      updated: '2026-12-28',
+      type: 'Context',
+      kind: 'Reference',
+      hero_image: { src: './a.png', alt: 'A' },
+      title_backdrop: true,
+    };
+    const { problems, warnings } = validate('context/both.md', data);
+    expect(problems).toEqual([]);
+    expect(warnings.some((w: string) => w.includes('the hero figure renders below the opener'))).toBe(true);
+    const { warnings: alone } = validate('context/one.md', { ...data, hero_image: undefined });
+    expect(alone.some((w: string) => w.includes('hero figure'))).toBe(false);
+  });
+});

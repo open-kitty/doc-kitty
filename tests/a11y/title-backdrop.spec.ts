@@ -67,7 +67,8 @@ test.describe('title backdrop', () => {
       // The long title wraps inside the block, never past it.
       expect(h1.x + h1.width).toBeLessThanOrEqual(body.x + body.width + 1);
       expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      const narrow = (await header.evaluate((el) => el.getBoundingClientRect().width)) < 640;
+      // The layout switches at a 30rem (480px) title column (ADR-0097).
+      const narrow = (await header.evaluate((el) => el.getBoundingClientRect().width)) < 480;
       if (narrow) {
         // A compact crop above the text, at most 10rem tall.
         expect(art.y + art.height).toBeLessThanOrEqual(body.y + 1);
@@ -94,6 +95,18 @@ test.describe('title backdrop', () => {
     expect(body.height).toBeGreaterThanOrEqual(minHeight - 1);
   });
 
+  test('a long unbroken word in the title wraps: the page never scrolls sideways', async ({ page }, testInfo) => {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoInMode(page, `${baseFor(testInfo)}${LONG}`, modeOf(testInfo.project.name));
+      await page.locator('header.dk-title--backdrop h1').evaluate((h1) => {
+        h1.textContent = `Chapter ${'Supercalifragilisticexpialidocious'.repeat(3)} opener`;
+      });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('text over the art and over the solid fallback has 4.5:1 or more, measured on the pixels', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const mode = modeOf(testInfo.project.name);
@@ -114,8 +127,9 @@ test.describe('title backdrop', () => {
     await gotoInMode(page, `${baseFor(testInfo)}${ART}`, mode);
     await expect(page.locator('.dk-title__img')).toHaveAttribute('alt', '');
     expect(await page.locator('.dk-title__art').evaluate((el) => el.querySelectorAll('a, button, [tabindex]').length)).toBe(0);
-    // The skip link still lands on the title.
+    // The skip link's target, the H1, is the one inside the opener.
     await expect(page.locator('a[href="#_top"]').first()).toHaveCount(1);
+    await expect(page.locator('header.dk-title--backdrop #_top')).toHaveCount(1);
     await gotoInMode(page, `${baseFor(testInfo)}${LONG}`, mode);
     await expect(page.locator('.dk-title__img')).toHaveAttribute('alt', 'A pale gradient with a gold sun on the right');
   });

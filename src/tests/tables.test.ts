@@ -131,3 +131,29 @@ describe('the stacked-table sheet', () => {
     expect(emitTableStackSheet(resolveTheme(undefined))).toContain('content: attr(data-label) / "";');
   });
 });
+
+describe('where the stacked-table breakpoint comes from', () => {
+  it('a brand layer merged through extends feeds it, as a consumer layer does', async () => {
+    const { emitTableStackSheet, resolveTheme } = await import('../lib/theme.js');
+    const brand = { name: 'brand', tokens: { '--dk-table-stack-below': '30rem' }, customCss: ['/brand/brand.css'] };
+    expect(emitTableStackSheet(resolveTheme({ extends: brand }))).toContain('(width < 30rem)');
+    expect(emitTableStackSheet(resolveTheme({ extends: brand, tokens: { '--dk-table-stack-below': '25rem' } }))).toContain('(width < 25rem)');
+  });
+  it('warns when a stylesheet tries to set it, and not when the tokens object does', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const { warnStackBreakpointInCss } = await import('../lib/manifest.js');
+    const { resolveTheme } = await import('../lib/theme.js');
+    const dir = mkdtempSync(join(tmpdir(), 'dk-stack-'));
+    const sheet = join(dir, 'brand.css');
+    writeFileSync(sheet, ':root { --dk-table-stack-below: 30rem; }');
+    const log: string[] = [];
+    warnStackBreakpointInCss(resolveTheme({ customCss: [sheet] }), (m) => log.push(m));
+    expect(log).toHaveLength(1);
+    expect(log[0]).toContain('cannot move');
+    const quiet: string[] = [];
+    warnStackBreakpointInCss(resolveTheme({ customCss: [sheet], tokens: { '--dk-table-stack-below': '30rem' } }), (m) => quiet.push(m));
+    expect(quiet).toEqual([]);
+  });
+});

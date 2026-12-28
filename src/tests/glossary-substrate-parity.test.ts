@@ -61,6 +61,7 @@ import markuaCallouts from '../lib/remark/markua-callouts.js';
 import glossaryTerm from '../lib/remark/glossary-term.js';
 import glossaryAutolink from '../lib/remark/glossary-autolink.js';
 import deckSplit from '../lib/remark/deck-split.js';
+import tableStackMarker from '../lib/remark/table-stack-marker.js';
 import schematic from '../lib/remark/schematic.js';
 import relativeMdLinks from '../lib/remark/relative-md-links.js';
 import gherkinFence from '../lib/remark/gherkin-fence.js';
@@ -187,6 +188,13 @@ const CONSCIOUS_EXCLUSIONS: Exclusion[] = [
     plugin: glossaryAutolink,
     kind: 'boundary',
     why: 'BEYOND the re-derive cut-off: the autolinker is the consumer of the re-derived tree, not part of the substrate it re-derives.',
+  },
+  {
+    plugin: tableStackMarker,
+    kind: 'inert',
+    why:
+      'always-on table stack marker (ADR-0098): moves a `<!-- dk-table: stack -->` comment onto the next table as a class and drops the ' +
+      'comment node. It changes no text node, so the terms and auto-links the re-derive computes cannot differ because of it.',
   },
   {
     plugin: deckSplit,

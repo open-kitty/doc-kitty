@@ -16,11 +16,11 @@ symlinkSync(path.join(root, '../shared/art'), path.join(root, 'linked'));
 symlinkSync(root, path.join(root, 'guides/loop'));
 
 describe('listDocImages', () => {
-  it('lists every raster image, sorted, without dot folders, _meta or node_modules, following links once', () => {
-    expect(listDocImages(root)).toEqual(['a.png', 'dist/f.png', 'guides/assets/b.JPG', 'linked/g.png']);
+  it('lists every raster image, sorted, without dot folders or node_modules, following links once', () => {
+    expect(listDocImages(root)).toEqual(['_meta/d.png', 'a.png', 'dist/f.png', 'guides/assets/b.JPG', 'linked/g.png']);
   });
   it('leaves out the top-level folders it is told to skip (the build output of a root docs folder)', () => {
-    expect(listDocImages(root, new Set(['dist']))).toEqual(['a.png', 'guides/assets/b.JPG', 'linked/g.png']);
+    expect(listDocImages(root, new Set(['dist']))).toEqual(['_meta/d.png', 'a.png', 'guides/assets/b.JPG', 'linked/g.png']);
   });
   it('walks a docs folder that is itself a dot folder', () => {
     expect(listDocImages(path.join(root, '.obsidian'))).toEqual(['c.webp']);

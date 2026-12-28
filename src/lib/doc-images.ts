@@ -26,8 +26,8 @@ const RESOLVED_ID = `\0${DOC_IMAGES_MODULE_ID}`;
 /** The raster formats Astro's image pipeline takes, as the old glob listed them. */
 export const DOC_IMAGE_PATTERN = /\.(png|jpe?g|webp|avif|gif)$/i;
 
-/** Folders below `docsDir` that hold no page images: installs and the reserved `_meta`. */
-const SKIPPED_DIRS = new Set(['node_modules', '_meta']);
+/** Folders below `docsDir` that hold no page images: installs. (`_meta` is walked: the old glob did.) */
+const SKIPPED_DIRS = new Set(['node_modules']);
 /**
  * Build output and project folders, skipped too when the docs folder is the Astro
  * root itself (`docsDir: ''`), so built images are never read back as sources.

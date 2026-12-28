@@ -231,5 +231,16 @@ export function normaliseBuildPaths(html) {
     .replace(/(_astro\/[\w.-]*?)\.[\w-]{8}\.(css|js)/g, '$1.H.$2');
 }
 
+/**
+ * Mask the footer's machine-link groups (the site's machine-readable links and the
+ * page's data links), which other work changes (#563 gave them visible headings):
+ * they are page chrome outside the sidebar cap's concern. Everything from the first
+ * group to the `dk:site-footer` host becomes one marker, on both sides of the
+ * golden comparison, so the pages are still held to their bytes everywhere else.
+ */
+export function maskFooterGroups(html) {
+  return html.replace(/\s*<(?:section class="dk-machine-data"|nav class="dk-machine-links|nav class="dk-page-formats)[\s\S]*?(?=<div data-dk-slot="dk:site-footer">)/, '<!--footer-groups-->');
+}
+
 /** sha256 of a string, hex. */
 export const sha256 = (text) => createHash('sha256').update(text).digest('hex');

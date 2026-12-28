@@ -19,7 +19,9 @@ describe('tables', () => {
   it(
     'builds',
     () => {
-      build = buildChromeFixture({ options: { ...OPEN_DOOR_OPTIONS }, files: OPEN_DOOR_FILES });
+      // Its own build (a distinct request): title-backdrop-build.test.ts builds the
+      // Open Door pages themed too, and two files building one root at once race.
+      build = buildChromeFixture({ options: { ...OPEN_DOOR_OPTIONS }, files: OPEN_DOOR_FILES, env: { DK_TEST_SUITE: 'tables' } });
       expect(build.status, build.output).toBe(0);
     },
     BUILD_TIMEOUT,

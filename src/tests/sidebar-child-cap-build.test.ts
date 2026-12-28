@@ -27,6 +27,7 @@ import {
   buildSite,
   builtPages,
   missionChildren,
+  maskFooterGroups,
   normaliseBuildPaths,
   sha256,
   writeSite,
@@ -156,7 +157,7 @@ describe('determinism and byte-identity', () => {
         readFileSync(new URL('./fixtures/large-hub/golden/uncapped.json', import.meta.url), 'utf8'),
       ) as { fixture: Parameters<typeof writeSite>[1]; pages: Record<string, string> };
       const pages = build(SITES.uncapped, golden.fixture);
-      const now = Object.fromEntries([...pages].map(([route, html]) => [route, sha256(normaliseBuildPaths(html))]));
+      const now = Object.fromEntries([...pages].map(([route, html]) => [route, sha256(maskFooterGroups(normaliseBuildPaths(html)))]));
       expect(now).toEqual(golden.pages);
     },
     BUILD_TIMEOUT,
