@@ -10,7 +10,7 @@ import type { ChromeOptions, RepositorySettings } from './chrome-options.js';
 import { normalizeBasePrefix } from './integrations/shared.js';
 import type { DocKittyFrontmatter, IndexBasenameOption } from './metadata.js';
 import { isDraftEntry, pageSourceId, slugFromEntryId } from './metadata.js';
-import { bundlePathOf } from './okf-export/core.mjs';
+import { bundlePathOf, hasBody, overviewPathOf } from './okf-export/core.mjs';
 import { atomEligible } from './routes/atom-eligible.js';
 import type { ServedSurfaces } from './served-surfaces.js';
 
@@ -38,6 +38,8 @@ export interface PageEntry {
   data: DocKittyFrontmatter;
   /** The source file, relative to the project root. */
   filePath?: string;
+  /** The Markdown body, without its frontmatter, as the docs collection holds it. */
+  body?: string;
 }
 
 /** What the site serves, in footer order. `surfaces` is undefined when detection has not run. */
@@ -63,6 +65,18 @@ function nodeIdOf(filePath: string | undefined, docsDir: string): string | undef
   if (filePath === undefined) return undefined;
   const prefix = docsDir === '' ? '' : `${docsDir}/`;
   return filePath.startsWith(prefix) ? filePath.slice(prefix.length).replace(/\.mdx?$/i, '') : undefined;
+}
+
+/**
+ * The page's file in the OKF bundle (ADR-0099, #565). An index page whose README
+ * has a body links that body, exported as the concept page `<id>.md`
+ * (`overviewPathOf`, #238): it is this page as data. A body-less index links its
+ * section listing (`index.md`), which is all it has; so does every other page its
+ * own file.
+ */
+export function okfPathOf(nodeId: string, body: string | undefined, indexBasename?: IndexBasenameOption): string {
+  const overview = body !== undefined && hasBody(body) ? overviewPathOf(nodeId, indexBasename) : undefined;
+  return overview ?? bundlePathOf(nodeId, indexBasename);
 }
 
 export interface PageFormatInput {
@@ -91,7 +105,7 @@ export function pageFormatLinks({ entry, surfaces, options, base, docsDir, index
   if (surfaces.agentPages) links.push({ label: 'JSON', href: `${prefix}/api/pages/${pageId}.json`, type: 'application/json' });
   const nodeId = nodeIdOf(entry.filePath, docsDir);
   if (surfaces.okf && nodeId !== undefined) {
-    links.push({ label: 'OKF', href: `${prefix}/okf/${encodePath(bundlePathOf(nodeId, indexBasename))}`, type: 'text/markdown' });
+    links.push({ label: 'OKF', href: `${prefix}/okf/${encodePath(okfPathOf(nodeId, entry.body, indexBasename))}`, type: 'text/markdown' });
   }
   if (options.pageFormats.atom && surfaces.pageAtom && atomEligible(entry)) {
     links.push({ label: 'Atom', href: `${prefix}/api/pages/${pageId}.atom.xml`, type: 'application/atom+xml;type=entry' });

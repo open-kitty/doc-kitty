@@ -367,7 +367,7 @@ function conceptDocument(node, source, edges, nodes, indexNames, links) {
  * @param {string} source raw source text ('' when absent)
  * @returns {boolean}
  */
-const hasBody = (source) =>
+export const hasBody = (source) =>
   matter(source)
     .content.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/^[ \t]*(?:import|export)\s.*$/gm, '')
