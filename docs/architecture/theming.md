@@ -221,8 +221,9 @@ a marked table stacks, queried against the `dk-table` container. A container
 query cannot read a custom property, so the build reads it from the theme's
 `tokens` object (any layer, `extends` included); setting it in a stylesheet does
 not move the breakpoint, and the build says so. The toolkit emits the whole
-stacked state; a theme can style `.dk-table--stack :is(td, th)[data-label]::before`,
-drawn only while stacked ([ADR-0098](../adr/0098-table-scroll-regions-and-stacked-rows.md)).
+stacked state. A theme sets the label's look with `--dk-table-stack-label-color`
+and `--dk-table-stack-label-weight`, and can style
+`.dk-table--stack :is(td, th)[data-label]::before`, drawn only while stacked ([ADR-0098](../adr/0098-table-scroll-regions-and-stacked-rows.md)).
 
 ## The slot surface
 

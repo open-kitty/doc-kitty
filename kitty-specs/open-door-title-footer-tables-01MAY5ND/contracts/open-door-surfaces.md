@@ -52,8 +52,9 @@ against. The decisions behind it are in ADR-0097, ADR-0098 and ADR-0099.
   and ARIA table roles.
 - Stacked below `--dk-table-stack-below` (default `40rem`). The build reads it
   from the merged `tokens`, a brand's included.
-- Doc Kitty emits the whole stacked state. The theme hook is
-  `.dk-table--stack :is(td, th)[data-label]::before`.
+- Doc Kitty emits the whole stacked state. The label's tokens are
+  `--dk-table-stack-label-color` and `--dk-table-stack-label-weight`; the theme
+  hook is `.dk-table--stack :is(td, th)[data-label]::before`.
 
 ## OKF page link (#565)
 

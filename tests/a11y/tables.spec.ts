@@ -51,6 +51,20 @@ test.describe('tables', () => {
     expect(await matrix.evaluate((el) => getComputedStyle(el).display)).toBe('table');
   });
 
+  test('narrow: a theme restyles the label through its tokens alone', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoInMode(page, `${baseFor(testInfo)}${PAGE}`, modeOf(testInfo.project.name));
+    const cell = region(page, 'Table: Fields').locator('tbody td').first();
+    const label = () => cell.evaluate((el) => {
+      const css = getComputedStyle(el, '::before');
+      return { color: css.color, weight: css.fontWeight };
+    });
+    const before = await label();
+    await page.addStyleTag({ content: ':root { --dk-table-stack-label-color: rgb(1, 2, 3); --dk-table-stack-label-weight: 800; }' });
+    expect(await label()).toEqual({ color: 'rgb(1, 2, 3)', weight: '800' });
+    expect(before.color).not.toBe('rgb(1, 2, 3)');
+  });
+
   test('narrow: the stacked table is still a table in the accessibility tree', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoInMode(page, `${baseFor(testInfo)}${PAGE}`, modeOf(testInfo.project.name));

@@ -126,6 +126,12 @@ describe('the stacked-table sheet', () => {
     expect(sheet).toContain('(width < 40rem)');
     expect(log).toHaveLength(1);
   });
+  it('takes the label colour and weight from theme tokens, defaulting to the strong text', async () => {
+    const { emitTableStackSheet, resolveTheme } = await import('../lib/theme.js');
+    const sheet = emitTableStackSheet(resolveTheme(undefined));
+    expect(sheet).toContain('color: var(--dk-table-stack-label-color, var(--sl-color-white, var(--dk-color-text-strong)));');
+    expect(sheet).toContain('font-weight: var(--dk-table-stack-label-weight, var(--dk-weight-semibold));');
+  });
   it('labels without a second reading: the generated label has empty alternative text', async () => {
     const { emitTableStackSheet, resolveTheme } = await import('../lib/theme.js');
     expect(emitTableStackSheet(resolveTheme(undefined))).toContain('content: attr(data-label) / "";');
