@@ -357,14 +357,28 @@ export const docKittyFields = {
   agent: agentHints,
 };
 
+export interface DocKittySchemaOptions<Extra extends z.ZodRawShape> {
+  /**
+   * The site's own frontmatter fields, as zod fields (`z` from `astro/zod`). They
+   * add to the convention's fields; naming one of those throws, because the
+   * toolkit reads them everywhere and `dockitty-validate-frontmatter` checks them.
+   */
+  extend?: Extra;
+}
+
 /**
  * Starlight docs schema extended with the convention's metadata. Pass to
  * `defineCollection({ schema: docKittyDocsSchema() })` in a site's
- * `content.config.ts`.
+ * `content.config.ts`. `extend` adds the site's own fields (#577).
  */
-export function docKittyDocsSchema() {
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- no extra fields
+export function docKittyDocsSchema<Extra extends z.ZodRawShape = {}>({ extend }: DocKittySchemaOptions<Extra> = {}) {
+  const taken = Object.keys(extend ?? {}).filter((key) => Object.hasOwn(docKittyFields, key));
+  if (taken.length > 0) {
+    throw new Error(`[dk-config] docKittyDocsSchema extend cannot redefine the convention's own field(s): ${taken.join(', ')}`);
+  }
   return docsSchema({
-    extend: z.object(docKittyFields),
+    extend: z.object({ ...docKittyFields, ...(extend as Extra) }),
   });
 }
 
