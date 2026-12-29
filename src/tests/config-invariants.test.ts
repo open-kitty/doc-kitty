@@ -583,6 +583,19 @@ describe('Starlight head entries (#295: merged, not replaced)', () => {
     expect(head.filter((e) => e.attrs?.href === font)).toHaveLength(1);
   });
 
+  it('leaves out the rail script and its pre-paint entry with tocRail: false (#580)', () => {
+    const off = defineDocKittyIntegrations({ title: 'Docs', docsDir: 'docs', tocRail: false });
+    expect(headOf(off)).toEqual([]);
+    const names = (list: unknown[]) => list.map((i) => (i as { name?: string }).name);
+    const on = names(defineDocKittyIntegrations({ title: 'Docs', docsDir: 'docs' }));
+    expect(names(off)).toEqual(on.filter((name) => name !== 'doc-kitty:toc-rail'));
+  });
+
+  it('refuses a tocRail that is not a boolean', () => {
+    const tocRail = 'false' as unknown as boolean;
+    expect(() => defineDocKittyIntegrations({ title: 'Docs', docsDir: 'docs', tocRail })).toThrow('[dk-config] tocRail must be a boolean');
+  });
+
   it('is unchanged when the consumer sets no head', () => {
     const head = headOf(defineDocKittyIntegrations({ title: 'Docs', docsDir: 'docs' }));
     expect(head).toHaveLength(1);

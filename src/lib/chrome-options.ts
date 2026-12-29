@@ -112,7 +112,7 @@ function assertObject(value: unknown, key: string, keys: readonly string[]): ass
   if (extra !== undefined) throw new Error(`[dk-config] unknown key "${extra}" under ${key}; expected ${keys.join(', ')}`);
 }
 
-function assertBoolean(value: unknown, key: string): void {
+export function assertBoolean(value: unknown, key: string): void {
   if (value !== undefined && typeof value !== 'boolean') throw new Error(`[dk-config] ${key} must be a boolean`);
 }
 

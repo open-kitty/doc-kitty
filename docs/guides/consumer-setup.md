@@ -1359,6 +1359,7 @@ earlier release changes some of them; see
 | `footer.pageFormats` | `{ label: 'This page as data' }` | The heading of the footer group of this page's data links. |
 | `pageFormats.atom` | `true` | Each published, dated page gets an Atom entry and a link to it. |
 | `repository` | unset | Adds a source link on each page. |
+| `tocRail` | `true` | The toggle that collapses the page outline. `false` leaves it out, for a site that brings its own outline. |
 
 A wrong type or an unknown key throws at config time. The message starts with
 `[dk-config]` and names the key.
