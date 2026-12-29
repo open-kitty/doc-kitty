@@ -111,6 +111,7 @@ kind: Hub
 | [0097](./0097-optional-title-backdrop.md) | ADR-0097: An optional title backdrop behind the live page title | Accepted | 2026-12-28 |
 | [0098](./0098-table-scroll-regions-and-stacked-rows.md) | ADR-0098: Every table scrolls in a labelled region; marked ones stack on a narrow column | Accepted | 2026-12-28 |
 | [0099](./0099-index-page-okf-link-names-its-readme-body.md) | ADR-0099: An index page's OKF link names its README body when it has one | Accepted | 2026-12-28 |
+| [0100](./0100-one-listing-policy.md) | ADR-0100: One listing policy decides which published pages are listed | Proposed | 2026-12-29 |
 
 New ADRs copy
 [`template.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/adr/template.md)
