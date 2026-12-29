@@ -9,13 +9,12 @@ import type { AstroIntegration } from 'astro';
  * `glossaryIntegration` — the module is referenced by its absolute on-disk path so
  * it resolves without a package-exports entry.
  *
- * Unlike the diagrams/glossary seams there is NO presence/opt-in gate: this is
- * appended UNCONDITIONALLY to the integrations array (D2 — the TOC rail is a
- * baseline chrome behavior on every site, so it must not sit behind a
- * `DocKittyOptions` toggle). The island itself early-returns on any page whose DOM
- * carries no `.right-sidebar` TOC, so a TOC-free page stays cost-free at runtime,
- * and it augments Starlight's rendered sidebar with one native `<button>` rather
- * than overriding a `components` carrier (the five-carrier lock, DIRECTIVE_001).
+ * Unlike the diagrams/glossary seams there is no opt-in gate: the TOC rail is
+ * baseline chrome (D2), on unless a site sets `tocRail: false` (#580). The island
+ * itself early-returns on any page whose DOM carries no `.right-sidebar` TOC, so a
+ * TOC-free page stays cost-free at runtime, and it augments Starlight's rendered
+ * sidebar with one native `<button>` rather than overriding a `components` carrier
+ * (the five-carrier lock, DIRECTIVE_001).
  */
 export const tocRailIntegration: AstroIntegration = {
   name: 'doc-kitty:toc-rail',

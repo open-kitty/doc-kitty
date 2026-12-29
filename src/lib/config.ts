@@ -64,7 +64,7 @@ import { subprocessorsIntegration } from './integrations/subprocessors.js';
 import { pageAtomIntegration } from './integrations/page-atom.js';
 import { servedSurfacesIntegration } from './integrations/served-surfaces.js';
 import { sidebarIconsIntegration } from './integrations/sidebar-icons.js';
-import { validateChromeOptions, type ChromeOptionsInput, type ChromeSidebarInput } from './chrome-options.js';
+import { assertBoolean, validateChromeOptions, type ChromeOptionsInput, type ChromeSidebarInput } from './chrome-options.js';
 import { pdfDocumentNames, resolvePdfOptions, resolvePrintLayer, validatePdfOptions, type PdfOptionsInput } from './pdf-options.js';
 import { printRouteIntegrations } from './integrations/print-route.js';
 import { createBuildState } from './build-state.js';
@@ -509,6 +509,12 @@ export interface DocKittyOptions {
    */
   repository?: ChromeOptionsInput['repository'];
   /**
+   * The collapsible outline rail (#580), default `true`. `false` leaves out its
+   * toggle and the script that restores a collapsed rail before first paint, for a
+   * site or plugin that brings its own outline.
+   */
+  tocRail?: boolean;
+  /**
    * The "Print / Save as PDF" control on every page (ADR-0081, #379): it prints the page
    * and, when the page's section has a PDF, offers it as a download. Off by default.
    */
@@ -757,6 +763,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     markua = false,
     githubAlerts = false,
     tomAnnex = false,
+    tocRail = true,
     indexBasename,
     exclude,
     gherkin,
@@ -786,6 +793,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
   // The page-chrome options: validated EAGERLY, so a bad value throws before any hook
   // runs, and published for the carriers and routes, which must not import this
   // module. `chromeOptions()` is the one reader, and it owns the defaults.
+  assertBoolean(tocRail, 'tocRail');
   const chromeInput = validateChromeOptions({ sidebar: sidebarChromeInput, metadataBlocks, footer, pageFormats, repository, printControl, feedback });
   setInternalEnv(DK_CHROME_OPTIONS_ENV, JSON.stringify(chromeInput));
 
@@ -1037,7 +1045,9 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
         // `<html>` for a returning reader with a collapsed preference, so the
         // outline never flashes expanded then collapses. The SOURCE lives in
         // WP01's `toc-rail/pre-paint` (blocked-storage-safe `try/catch`).
-        { tag: 'script', content: PRE_PAINT_SCRIPT },
+        // Left out with `tocRail: false`: a stored preference would hide an outline
+        // the reader then has no toggle to bring back.
+        ...(tocRail ? [{ tag: 'script' as const, content: PRE_PAINT_SCRIPT }] : []),
         // The current-sidebar-entry reveal (FR-022) is not a head entry: the
         // `Sidebar` carrier ships it right after Starlight's sidebar, so it runs
         // before the sidebar is first painted (FR-004, ADR-0063).
@@ -1188,11 +1198,10 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     // toolkit's route middleware (registered in `starlightConfig` above) reads,
     // and prints the shaping warnings once when the build is done.
     routeShapingIntegration(routeShaping, buildState),
-    // Always-on collapsible-TOC-rail client seam (FR-006, IC-04, D2): appended
-    // UNCONDITIONALLY — the TOC rail is baseline chrome, so it is NOT gated on a
-    // `DocKittyOptions` toggle. Its `injectScript('page', …)` island early-returns
-    // on any TOC-free page, so a non-TOC route stays cost-free.
-    tocRailIntegration,
+    // Collapsible-TOC-rail client seam (FR-006, IC-04, D2): baseline chrome, on
+    // unless `tocRail: false` (#580). Its `injectScript('page', …)` island
+    // early-returns on any TOC-free page, so a non-TOC route stays cost-free.
+    ...(tocRail ? [tocRailIntegration] : []),
     // Always-on diagram/image lightbox (#185): like the TOC rail, baseline reading
     // behaviour with no toggle; its island returns early on a page with no target.
     lightboxIntegration,
