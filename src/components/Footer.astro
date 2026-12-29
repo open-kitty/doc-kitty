@@ -26,7 +26,7 @@
 import { Fragment as EmptyFragment } from 'astro/runtime/server/index.js';
 import Default from '@astrojs/starlight/components/Footer.astro';
 import type { Props as StarlightRoute } from '@astrojs/starlight/props';
-import { slotComponents, PageComments } from 'virtual:doc-kitty/manifest';
+import { slotComponents, themeLogo, PageComments } from 'virtual:doc-kitty/manifest';
 import { chromeOptions } from '../lib/chrome-options.js';
 import MachineEntryPoints from './slots/MachineEntryPoints.astro';
 import PageFormats from './slots/PageFormats.astro';
@@ -79,7 +79,7 @@ const showPage = pageLinks.formats.length > 0 || pageLinks.source !== undefined;
   renders AFTER (below) the article footer; with no theme this host stays empty.
 */}
 <div data-dk-slot="dk:site-footer">
-  {SiteFooter && <SiteFooter />}
+  {SiteFooter && <SiteFooter logo={themeLogo} />}
 </div>
 {/* dk:site-footer named host point (a page/consumer may still inject). */}
 <slot name="dk:site-footer" />
