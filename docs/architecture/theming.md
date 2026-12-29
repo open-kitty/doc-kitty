@@ -2,7 +2,7 @@
 title: Theming and chrome
 description: "How a consumer changes the docsite's look and chrome without forking: slots, tokens, and per-kind layouts."
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Reference
 authors:
@@ -429,7 +429,7 @@ interface DocKittyTheme {
   extends?: DocKittyTheme;                 // brand extends default; consumer extends brand
   tokens?: Record<string, string> | string; // --dk-* values, or a css file path
   customCss?: string[];                    // layered after the base + tokens
-  assets?: { logo?; favicon?; socialImage?; titleBackdrop?; fonts?: string[] };
+  assets?: { logo?; favicon?; socialImage?; titleBackdrop?; fonts?: string[]; preloadFonts?: string[] };
   slots?: Partial<Record<DkSlotName, string>>;  // dk: slot name -> .astro path
   layouts?: Partial<Record<Kind, string>>;      // kind -> layout .astro path
 }
@@ -474,6 +474,19 @@ export const myBrand: DocKittyTheme = {
   pipeline, so any package the consumer has installed resolves. `favicon` is
   resolved at config time, from the toolkit's own package first and then from
   the consumer's project root, so a favicon in the brand package resolves too.
+- **The footer.** A `dk:site-footer` component receives the theme's `assets.logo`
+  as its `logo` prop: the imported image, with `src`, `width` and `height`. It is
+  `undefined` when no layer sets a logo.
+- **Fonts.** Name each file in `@font-face` in the theme's own stylesheet, and list
+  the few that show above the fold in `assets.preloadFonts`, as package specifiers
+  (`'@my-org/brand/fonts/body.woff2'`). Every page then preloads them at the URL the
+  stylesheet uses. Only `woff2`, `woff`, `ttf` and `otf` files are accepted.
+  `assets.fonts` is different: it links stylesheet URLs.
+- **Heading sizes.** `--dk-text-h1` to `--dk-text-h5` in the theme's `tokens` object
+  size the headings apart from the type scale. One that is set applies at every
+  width; one that is not keeps Starlight's size, which grows on a wide screen. A
+  theme whose `tokens` is a CSS file path can't use them, because the toolkit
+  doesn't read that file.
 - **Direction.** The toolkit never depends on such a package. Whether a brand
   ships inside this repository or in its own package is a decision about that
   brand: ADR-0011 recorded it for the Spec Kitty brand.

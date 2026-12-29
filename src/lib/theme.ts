@@ -76,7 +76,14 @@ export interface DocKittyAssets {
    * theme the toolkit ships, so a site that wants default art sets it in its layer.
    */
   titleBackdrop?: string;
+  /** Stylesheet URLs, each linked in the head of every page. */
   fonts?: string[];
+  /**
+   * Font files every page preloads (#581): importable paths, like `socialImage`,
+   * to the files the theme's own stylesheet names in `@font-face`. The build
+   * resolves both to one hashed URL. List only faces used above the fold.
+   */
+  preloadFonts?: string[];
 }
 
 /**
@@ -363,6 +370,15 @@ const BRIDGE: ReadonlyArray<readonly [string, string]> = [
   ['--sl-sidebar-width', '--dk-width-sidebar'],
 ];
 
+/**
+ * Heading sizes a theme may set apart from the type scale (#581). Not in the
+ * Default catalog: unset, Starlight keeps deriving them from `--sl-text-*`, larger
+ * on a wide screen. A set value applies at every width.
+ */
+const HEADING_SIZE_BRIDGE: ReadonlyArray<readonly [string, string]> = [1, 2, 3, 4, 5].map(
+  (level) => [`--sl-text-h${level}`, `--dk-text-h${level}`] as const,
+);
+
 /** The shipped Default layer: full catalog + its static sheets — the token
  * catalog (brand-replaceable, matched by IDENTITY not position — see
  * `config.ts`'s `customCss` derivation) followed by every `GLOBAL_COMPONENT_SHEETS`
@@ -537,7 +553,7 @@ export function emitTokenSheet(resolved: ResolvedTheme): string {
   parts.push(
     block(
       ':root:root',
-      BRIDGE.map(([sl, dk]) => `${sl}: var(${dk});`),
+      [...BRIDGE, ...HEADING_SIZE_BRIDGE.filter(([, dk]) => dk in resolved.tokens)].map(([sl, dk]) => `${sl}: var(${dk});`),
     ),
   );
 
