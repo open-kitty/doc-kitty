@@ -2,7 +2,7 @@
 title: Consumer setup — build a docsite from the published toolkit
 description: The install → configure → theme → build path for a net-new adopter, using only the published @open-kitty/doc-toolkit surface.
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Guide
 kind: How-To
 tags: [adoption, setup, consumer, theming, release]
@@ -425,6 +425,19 @@ export const collections = {
   }),
 };
 ```
+
+To add frontmatter fields of your own, pass them as `extend`, written with the
+`z` from `astro/zod`:
+
+```ts
+import { z } from 'astro/zod';
+
+schema: docKittyDocsSchema({ extend: { team: z.string().optional() } }),
+```
+
+The build checks them and keeps them on `entry.data`. A field the convention
+already defines, such as `doc_status`, can't be redefined: the build stops and
+names it. A field you don't declare is dropped, as before.
 
 The loader `base: 'docs'` is the *content root* (where your `docs/` tree lives),
 which is independent of the *URL* `base` (`/docs`) from step 3 — the former tells
