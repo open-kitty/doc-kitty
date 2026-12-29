@@ -25,6 +25,7 @@ const DEFAULTS: ChromeOptions = {
   printControl: false,
 };
 const REPOSITORY = { provider: 'gitlab', repo: 'owner/name', branch: 'main' };
+const SELF_HOSTED = { sourceUrlTemplate: 'https://git.example.com/{repo}/src/branch/{branch}/{path}', repo: 'owner/name', branch: 'main' };
 
 const CASES: Array<{ key: string; accepted: Record<string, unknown>; read: Partial<ChromeOptions>; rejected: Record<string, unknown>; message: string }> = [
   {
@@ -146,6 +147,20 @@ const CASES: Array<{ key: string; accepted: Record<string, unknown>; read: Parti
     rejected: { repository: { ...REPOSITORY, siteDir: '' } },
     message: '[dk-config] repository.siteDir must be a non-empty string',
   },
+  ...(
+    [
+      [{ sourceUrlTemplate: 'git.example.com/{path}' }, 'repository.sourceUrlTemplate must be an http(s) URL with a literal host'],
+      [{ sourceUrlTemplate: 'https://git.example.com/{ref}/{path}' }, 'repository.sourceUrlTemplate has an unknown placeholder "{ref}"; expected {repo}, {branch}, {path}'],
+      [{ sourceUrlTemplate: 'https://git.example.com/{repo}' }, 'repository.sourceUrlTemplate must contain {path}'],
+      [{ ...SELF_HOSTED, provider: 'gitlab' }, 'repository.provider and repository.sourceUrlTemplate cannot be set together'],
+    ] as const
+  ).map(([bad, message]) => ({
+    key: message,
+    accepted: { repository: SELF_HOSTED },
+    read: { repository: SELF_HOSTED } as Partial<ChromeOptions>,
+    rejected: { repository: { ...SELF_HOSTED, ...bad } },
+    message: `[dk-config] ${message}`,
+  })),
 ];
 
 describe('option validation', () => {
@@ -159,7 +174,7 @@ describe('option validation', () => {
     ['metadataBlocks', '[dk-config] metadataBlocks must be an object with collapsed'],
     ['footer', '[dk-config] footer must be an object with machineEntryPoints, pageFormats'],
     ['pageFormats', '[dk-config] pageFormats must be an object with atom'],
-    ['repository', '[dk-config] repository must be an object with provider, repo, branch, siteDir'],
+    ['repository', '[dk-config] repository must be an object with provider, repo, branch, siteDir, sourceUrlTemplate'],
   ])('%s must be an object', (key, message) => {
     expect(() => define({ [key]: true })).toThrow(new Error(message));
     expect(() => define({ [key]: null })).toThrow(new Error(message));

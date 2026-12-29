@@ -503,7 +503,8 @@ export interface DocKittyOptions {
   pageFormats?: ChromeOptionsInput['pageFormats'];
   /**
    * Where the site's sources are hosted, for a page's source link. Unset means no
-   * source link. `provider`, `repo` (owner/name) and `branch` are all required;
+   * source link. `repo` (owner/name), `branch` and one of `provider` or, for a
+   * self-hosted server, `sourceUrlTemplate` (#579) are required;
    * `siteDir` is the repo-relative folder of the site, when it is not the repo root.
    */
   repository?: ChromeOptionsInput['repository'];

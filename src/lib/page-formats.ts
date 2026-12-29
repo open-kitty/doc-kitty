@@ -123,16 +123,16 @@ export function headAlternates(surfaces: ServedSurfaces | undefined, formats: re
   ];
 }
 
-const SOURCE_VIEW: Record<RepositorySettings['provider'], (repo: string, branch: string) => string> = {
-  github: (repo, branch) => `https://github.com/${repo}/blob/${branch}`,
-  gitlab: (repo, branch) => `https://gitlab.com/${repo}/-/blob/${branch}`,
-  bitbucket: (repo, branch) => `https://bitbucket.org/${repo}/src/${branch}`,
+const SOURCE_VIEW: Record<NonNullable<RepositorySettings['provider']>, string> = {
+  github: 'https://github.com/{repo}/blob/{branch}/{path}',
+  gitlab: 'https://gitlab.com/{repo}/-/blob/{branch}/{path}',
+  bitbucket: 'https://bitbucket.org/{repo}/src/{branch}/{path}',
 };
 
 /**
  * The page's source file on its host. None without repository settings, for a
  * generated page (its file is not what an author edits), for a draft, or for a page
- * with no file. Hosted services only: a self-hosted instance has another origin.
+ * with no file. A self-hosted server's URL comes from the site's own template (#579).
  */
 export function sourceLink(entry: PageEntry | undefined, repository: RepositorySettings | undefined): string | undefined {
   if (!entry || !repository || !entry.filePath || isDraftEntry(entry)) return undefined;
@@ -144,5 +144,7 @@ export function sourceLink(entry: PageEntry | undefined, repository: RepositoryS
   // machine, not only after a browser removes the dot segments (ADR-0093's `site/`).
   const file = posix.normalize(siteDir === '' ? entry.filePath : `${siteDir}/${entry.filePath}`);
   if (file === '..' || file.startsWith('../')) return undefined;
-  return `${SOURCE_VIEW[repository.provider](repository.repo, encodePath(repository.branch))}/${encodePath(file)}`;
+  const values: Record<string, string> = { repo: repository.repo, branch: encodePath(repository.branch), path: encodePath(file) };
+  // One pass, so a value that itself contains braces is never expanded again.
+  return (repository.sourceUrlTemplate ?? SOURCE_VIEW[repository.provider]).replace(/\{(repo|branch|path)\}/g, (_, name: string) => values[name] ?? '');
 }
