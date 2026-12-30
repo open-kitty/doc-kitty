@@ -10,6 +10,27 @@ in proportion to the risk of the work; it is available guidance, not a gate.
 Without web access, read it in a clone of open-kitty/open-packs at `71814e0`,
 under `packs/foundation/procedures/`.
 
+## Guidance
+
+This file and [`.kittify/charter/charter.md`](./.kittify/charter/charter.md) come
+first. Where a Charter service is available, its activation for this repository is
+`doc-kitty`: ask it for the step you are doing (for example `software-dev`,
+`implement`) and the agent profile that fits, then read the items that bear on the
+task. `frontend-freddy` suits site and theme work, `node-norris` the scripts and
+MCP server, `comms-cleo` and `curator-carla` the docs, `reviewer-renata` reviews.
+Consulting Charter needs no Mission and no Op. Without a service, carry on with the
+repository's own rules.
+
+`spec-kitty` itself is not connected to Charter here yet: there is no
+`.kittify/charter/charter-service.json`, so its `charter context` and `agent profile`
+commands report `CHARTER_PROVIDER_NOT_ESTABLISHED`, and it cannot create a Mission
+unless it is given a Mission Type.
+
+Before a decision that reaches other repositories, such as a contract they consume,
+read the intended architecture in
+[open-kitty/wayfinder](https://github.com/open-kitty/wayfinder/blob/main/docs/README.md).
+Accepted ADRs there are ratified, drafts are candidates, and research is evidence.
+
 ## Documentation
 
 All documentation about this toolkit is in `docs/`, written in **DocKitty**.
@@ -51,9 +72,12 @@ When making an architectural decision, check `docs/adr/README.md`.
 Reusable skills for operating on a DocKitty tree live in
 [`src/skills/`](./src/skills) (`doc-kitty-find`, `-write` and `-scaffold`).
 They ship in the `@open-kitty/doc-toolkit` package, and a consumer installs
-them with `dockitty-skills` (opt-in, never on package install). They are based
-on Common Docs and add the Kitty twists and the toolkit's `dockitty-*`
-commands. [`agents/README.md`](./agents/README.md) now only points to them.
+them with `dockitty-skills` (opt-in, never on package install). To load them in
+this repository, run
+`node src/scripts/skills-install.mjs install --harness claude` (or `agents` for
+Codex and others). The copies are git-ignored: edit `src/skills/`, then install
+again. They are based on Common Docs and add the Kitty twists and the toolkit's
+`dockitty-*` commands. [`agents/README.md`](./agents/README.md) now only points to them.
 
 The convention itself is staged as Spec Kitty doctrine in
 `doctrine/kitty-variation/`: a styleguide, four procedures, a glossary, four

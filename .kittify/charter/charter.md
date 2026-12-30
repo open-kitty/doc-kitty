@@ -1,10 +1,10 @@
 # Project charter — doc-kitty
 
 <!--
-Curated, display-only companion to the authoritative
-`.kittify/charter/charter.yaml`. It holds the rationale behind the project's
-governance. It is never a charter-resolving input, and `charter generate` never
-overwrites it. Detail and doctrine live in charter.yaml and the in-repo docs.
+The project's own rules and their rationale, written by hand and read as prose.
+No tool resolves or generates this file. Reusable guidance comes from Charter's
+`doc-kitty` activation (see "Guidance from Charter" below). Where the two
+differ, this file and AGENTS.md come first.
 -->
 
 ## Purpose
@@ -32,7 +32,8 @@ Four outcomes, each answering a way that docs-next-to-code fails:
 
 In scope: the toolkit, the convention, the generators, the metadata contract, the
 theme layer, the CI/CD pipeline, and a worked example. Out of scope: authoring the
-documentation content itself, and hosting a retrieval/embedding (RAG) index.
+documentation content itself, and hosting a retrieval/embedding (RAG) index. No
+customer or client data is kept in the repository.
 
 ## Three separated axes
 
@@ -71,7 +72,8 @@ load-bearing ones:
 - Doc-sanity: frontmatter validation, link and `related` integrity (the build
   fails on a dangling ref), markdownlint, and a Vale prose stylecheck.
 - Tests: Vitest unit tests for the toolkit; an example build that asserts the
-  generated artifacts. Playwright checks arrive with the component system (M2).
+  generated artifacts; Playwright lanes for accessibility, layout and visual
+  regression on the built sites. Test in proportion to the risk.
 - Accessibility target WCAG 2.2 AA. A nightly smoke flow checks the deployed site
   and runs only when the deployment changed.
 - Node 22+ and pnpm. Deploy to GitHub Pages on the mainline branch only.
@@ -79,8 +81,9 @@ load-bearing ones:
 ## Documentation policy
 
 The project dogfoods its own convention. Every page carries `title`,
-`description`, `doc_status`, `updated`, `type` (validated against the section), and
-`kind`. The tree conforms to OKF v0.2. Writing is audience-oriented and avoids
+`description`, `doc_status`, `updated` and `kind`. `type` is optional: when omitted
+it is derived from the section registry, and a mismatch is a warning (ADR-0004,
+ADR-0065). The tree conforms to OKF v0.2. Writing is audience-oriented and avoids
 common AI-writing tells (em-dash overuse, rule-of-three padding, hedging, puffery,
 filler); headings are sentence case; landings teach then link; one idea per
 sentence. Living documentation: a behaviour change updates its docs in the same
@@ -94,9 +97,13 @@ ADR-0005's `divio_type`). Deviation from the canonical structure is tolerated wi
 graceful degradation and is unsupported out of the box; a genuine exception to a
 gate is recorded as an ADR with its rationale.
 
-## Doctrine baseline
+## Guidance from Charter
 
-This charter uses the built-in `software-dev` mission doctrine as its baseline
-(specification-by-example and BDD, domain-driven design, atomic design, C4
-modelling, execution lanes, and the standard directives), with the project-specific
-policy above layered on top. The full selection lives in `charter.yaml`.
+Reusable guidance is adopted through the Charter activation `doc-kitty`, built on
+Open Packs' `general-purpose` and `javascript` packs. It covers decision records,
+living documentation, the Kitty Variation, accessibility, atomic design, web
+conventions, supply-chain safety and proportionate testing. The activation is the
+source for what is selected; this file does not repeat the list.
+
+`DIRECTIVE_042` (Common Docs) is left out on purpose: it allows one documentation
+root, and this repository has two, `docs/` and the worked example's `example/docs/`.
