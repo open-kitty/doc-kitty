@@ -42,6 +42,7 @@ import type {
   AudienceRecord,
   FeatureRecord,
   IndexLinks,
+  ExtraSurfaceLink,
   McpWiringPointer,
   PageGeneratedStamp,
   PageSourceRef,
@@ -80,6 +81,7 @@ afterAll(() => {
 const KEYS = {
   AgentLink: { href: true } satisfies Record<keyof AgentLink, true>,
   AgentTitledLink: { href: true, title: true } satisfies Record<keyof AgentTitledLink, true>,
+  ExtraSurfaceLink: { id: true, href: true, title: true, type: true } satisfies Record<keyof ExtraSurfaceLink, true>,
   McpWiringPointer: { href: true, title: true, usage: true } satisfies Record<keyof McpWiringPointer, true>,
   SectionRecord: { id: true, label: true, order: true, purpose: true } satisfies Record<keyof SectionRecord, true>,
   ResolvedRelatedRecord: { ref: true, title: true, kind: true, doc_status: true } satisfies Record<
@@ -96,7 +98,7 @@ const KEYS = {
   } satisfies Record<keyof AgentRecordEntry, true>,
   IndexLinks: {
     self: true, llms: true, sitemap: true, contentGraph: true, rss: true, bibliography: true,
-    scenarios: true, tomAnnex: true, subprocessors: true, subprocessorFeed: true, mcp: true,
+    scenarios: true, tomAnnex: true, subprocessors: true, subprocessorFeed: true, mcp: true, extra: true,
   } satisfies Record<keyof IndexLinks, true>,
   AgentIndex: {
     title: true, version: true, count: true, buildId: true, generatedFrom: true, sections: true,

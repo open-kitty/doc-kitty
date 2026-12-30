@@ -47,6 +47,13 @@ own list.
 The limit is the list. A route at a non-standard path isn't detected, so it
 isn't linked. The agent index has a `links` override for that case.
 
+A site adds its own routes to the list with `extraSurfaces`
+([guide](../guides/consumer-setup.md#list-your-own-machine-routes)). They pass
+through the same detection and the same value, as `extra`, so an entry without a
+route is left out everywhere. The footer, `llms.txt` and the agent index read
+them. The index keeps them in `_links.extra`, apart from its own links, so a
+surface DocKitty adds later can't take a name a site already uses there.
+
 ## The conditional sidebar renderer
 
 The `Sidebar` carrier normally renders Starlight's sidebar as it is. Two

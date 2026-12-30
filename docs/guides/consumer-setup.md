@@ -1550,6 +1550,34 @@ The `agentIndexRoute` option `links` takes `pages`, `rss`, `bibliography`,
 `scenarios` and the opt-in `mcp`. `mcp` is off by default. Detection decides
 `llms` and `sitemap`.
 
+#### List your own machine routes
+
+A site can serve a JSON route of its own, such as `src/pages/api/products.json.ts`.
+Name it in `extraSurfaces`, and DocKitty lists it with its own surfaces:
+
+```ts
+extraSurfaces: [
+  { id: 'products', path: '/api/products.json', label: 'Products', mediaType: 'application/json' },
+],
+```
+
+It then appears in three places, each with the site's base path:
+
+- `/api/index.json`, as an entry of `_links.extra` with `id`, `href`, `title` and `type`;
+- `/llms.txt`, as a line `Products: <address>`;
+- the footer's machine-readable group, after DocKitty's own links.
+
+DocKitty lists a route, but doesn't create it. An entry whose route doesn't
+exist is left out of all three, without a warning. A route that another
+integration adds counts, wherever that integration stands in your config. As
+above, a static file in `public/` isn't a route, and neither is a redirect.
+
+All four keys are required. Write `path` without the base. The build stops when:
+
+- an `id` or `path` belongs to a DocKitty surface, or is used twice;
+- a `path` has a parameter, such as `/api/[...slug].json`: a link needs one real
+  address.
+
 ### Page formats and the source link
 
 Each published page links its JSON, OKF and Atom versions, in the footer and

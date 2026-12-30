@@ -36,6 +36,14 @@ export interface AgentTitledLink extends AgentLink {
   title: string;
 }
 
+/** One of the site's own machine routes (`extraSurfaces`, #595), an entry of `_links.extra`. */
+export interface ExtraSurfaceLink extends AgentTitledLink {
+  /** The name the site gave it, unique within the list. */
+  id: string;
+  /** The media type the route answers with. */
+  type: string;
+}
+
 /**
  * The opt-in MCP wiring pointer (WP01/T005, FR-009): how an agent launches the
  * generic DocKitty MCP server against this site. Emitted at `_links.mcp` on
@@ -167,6 +175,11 @@ export interface IndexLinks {
   subprocessorFeed?: AgentLink;
   /** Present only when the site opts in with `links.mcp` (FR-009). */
   mcp?: McpWiringPointer;
+  /**
+   * Present only when the site lists its own machine routes (`extraSurfaces`, #595).
+   * A list of its own, so a site's names never meet the toolkit's. Additive within major "3".
+   */
+  extra?: ExtraSurfaceLink[];
 }
 
 /** The machine index, `/api/index.json`. */

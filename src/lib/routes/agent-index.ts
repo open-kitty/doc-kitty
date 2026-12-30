@@ -27,6 +27,7 @@ import {
 } from './shared.js';
 import { checkedPageSize, HUB_PAGINATION_KEYS, resolveHubString, type HubCap, type HubListingPage } from '../child-cap.js';
 import { buildDocsIndex, collectDocEntries } from '../docs-index.js';
+import type { ExtraSurface } from '../extra-surfaces.js';
 import { servedSurfaces } from '../served-surfaces.js';
 import { DK_OPENAPI_ENV } from '../internal-env.mjs';
 import { readPublication } from '../openapi/publication.js';
@@ -269,7 +270,12 @@ function recordLinks(
  * content-graph link is always emitted (the integration injects the route on
  * every site, #176); the MCP pointer stays opt-in (FR-009).
  */
-function indexLinks(site: URL | undefined, indexPath: string, declared: DeclaredSurfaces): IndexLinks {
+function indexLinks(
+  site: URL | undefined,
+  indexPath: string,
+  declared: DeclaredSurfaces,
+  extra: readonly ExtraSurface[] = [],
+): IndexLinks {
   return {
     self: { href: absolute(site, indexPath) },
     ...(declared.llms ? { llms: { href: absolute(site, '/llms.txt') } } : {}),
@@ -297,6 +303,10 @@ function indexLinks(site: URL | undefined, indexPath: string, declared: Declared
             usage: mcpLaunchUsage(site),
           },
         }
+      : {}),
+    // #595: the site's own machine routes.
+    ...(extra.length > 0
+      ? { extra: extra.map(({ id, path, label, mediaType }) => ({ id, href: absolute(site, path), title: label, type: mediaType })) }
       : {}),
   };
 }
@@ -452,7 +462,7 @@ export function agentIndexRoute(options: AgentIndexRouteOptions): APIRoute {
       count: pages.length,
       buildId,
       sections,
-      _links: indexLinks(site, indexPath, declared),
+      _links: indexLinks(site, indexPath, declared, surfaces?.extra),
       pages,
     };
 

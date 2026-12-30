@@ -42,7 +42,7 @@ export interface PageEntry {
   body?: string;
 }
 
-/** What the site serves, in footer order. `surfaces` is undefined when detection has not run. */
+/** What the site serves, in footer order: the toolkit's surfaces, then the site's own (#595). `surfaces` is undefined when detection has not run. */
 export function machineEntryPoints(surfaces: ServedSurfaces | undefined): MachineEntryPoint[] {
   if (!surfaces) return [];
   const all: Array<[boolean, string, string]> = [
@@ -55,7 +55,10 @@ export function machineEntryPoints(surfaces: ServedSurfaces | undefined): Machin
     [surfaces.scenarios, 'Scenarios', '/api/scenarios.json'],
     [surfaces.okf, 'OKF bundle', '/okf/index.md'],
   ];
-  return all.filter(([served]) => served).map(([, label, path]) => ({ label, path }));
+  return [
+    ...all.filter(([served]) => served).map(([, label, path]) => ({ label, path })),
+    ...(surfaces.extra ?? []).map(({ label, path }) => ({ label, path })),
+  ];
 }
 
 const encodePath = (rel: string): string => rel.split('/').map(encodeURIComponent).join('/');
