@@ -215,6 +215,10 @@ kitty-specs/**/decisions/index.json.lock
 .claude/skills/spk-*/
 # <<< Spec Kitty agent files <<<
 
+# Doc Kitty's own skills, installed from src/skills/ (see AGENTS.md).
+.claude/skills/doc-kitty-*/
+.agents/skills/doc-kitty-*/
+
 # Sidebar child cap build suite and measurement (#341): fixture sites.
 example/.dk-test-sidebar-cap-*/
 .kittify/.migration-backup/
