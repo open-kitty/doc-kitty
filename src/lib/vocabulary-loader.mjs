@@ -31,6 +31,7 @@ import {
   normalizeSectionPdf,
   parseCharter,
   parseVocabulary,
+  parseVocabularyAdd,
   parseVocabularyAxis,
 } from './vocabulary-core.mjs';
 import { resolveAdrIdRule } from './adr-id.mjs';
@@ -320,7 +321,14 @@ function readVocabularyData(docsRoot) {
 }
 
 /**
- * Serializable projection of one vocabulary axis (`{ aliases, forbidden }`),
+ * The plain-data definition of one vocabulary axis. `add` is present only when
+ * the source adds terms (ADR-0102), so an axis without it keeps its old shape.
+ *
+ * @typedef {{ aliases: Record<string, string>, forbidden: string[], add?: string[] }} VocabularyAxisProjection
+ */
+
+/**
+ * Serializable projection of one vocabulary axis (`{ aliases, forbidden, add? }`),
  * normalized through the pure {@link parseVocabularyAxis}. `forbidden` is a
  * code-unit-sorted array so the projection is deterministic (order-independent).
  * The raw config was already validated by the winning source's parse, so this
@@ -329,13 +337,15 @@ function readVocabularyData(docsRoot) {
  * @param {unknown} rawAxis
  * @param {string} axisName
  * @param {string} source
- * @returns {{ aliases: Record<string, string>, forbidden: string[] }}
+ * @returns {VocabularyAxisProjection}
  */
 function projectAxis(rawAxis, axisName, source) {
   const axis = parseVocabularyAxis(rawAxis, axisName, source);
+  const add = parseVocabularyAdd(rawAxis, axis, axisName, source);
   return {
     aliases: { ...axis.aliases },
     forbidden: [...axis.forbidden].sort(compareCodeUnit),
+    ...(add.length > 0 && { add }),
   };
 }
 
@@ -353,13 +363,15 @@ function projectAxis(rawAxis, axisName, source) {
  * @typedef {object} ResolvedGovernance
  * @property {(term: string | undefined) => VocabularyResolution} resolveType
  * @property {(term: string | undefined) => VocabularyResolution} resolveKind
+ * @property {string[]} knownTypes Canonical ∪ `types.add` from the winning source (ADR-0102).
+ * @property {string[]} knownKinds Canonical ∪ `kinds.add` from the winning source (ADR-0102).
  * @property {(term: string | undefined) => string} resolveStatus
  * @property {string[]} legalStatuses Canonical ∪ charter-added (deterministic).
  * @property {Record<string, unknown> | import('./vocabulary-loader.mjs').SectionRegistry | null} sections
  *   Charter's raw `sections` mapping when declared, else the legacy
  *   {@link loadSectionRegistry} result (order-sorted array), else `null`.
  * @property {RequiredFieldsPolicy} requiredFields
- * @property {{ types: { aliases: Record<string, string>, forbidden: string[] }, kinds: { aliases: Record<string, string>, forbidden: string[] } }} vocabulary
+ * @property {{ types: VocabularyAxisProjection, kinds: VocabularyAxisProjection }} vocabulary
  *   Serializable `type`/`kind` axis definitions from the winning source.
  * @property {{ types: AxisProvenance, kinds: AxisProvenance, statuses: AxisProvenance, sections: AxisProvenance, requiredFields: AxisProvenance }} sources
  *   Per-axis provenance — which source won each axis.
@@ -425,10 +437,8 @@ export function resolveGovernance(docsRoot, { emitDeprecation = true } = {}) {
   const legacyHasTypes = legacyVocabData != null && legacyVocabData.types != null;
   const legacyHasKinds = legacyVocabData != null && legacyVocabData.kinds != null;
 
-  const resolveType =
-    declared.types && charterResolved ? charterResolved.resolveType : legacyVocab.resolveType;
-  const resolveKind =
-    declared.kinds && charterResolved ? charterResolved.resolveKind : legacyVocab.resolveKind;
+  const typesWinner = declared.types && charterResolved ? charterResolved : legacyVocab;
+  const kindsWinner = declared.kinds && charterResolved ? charterResolved : legacyVocab;
 
   /** @type {AxisProvenance} */
   const typesSource = declared.types ? 'charter' : legacyHasTypes ? 'legacy' : 'default';
@@ -464,8 +474,10 @@ export function resolveGovernance(docsRoot, { emitDeprecation = true } = {}) {
   const sectionsSource = declared.sections ? 'charter' : legacySectionsPresent ? 'legacy' : 'default';
 
   return {
-    resolveType,
-    resolveKind,
+    resolveType: typesWinner.resolveType,
+    resolveKind: kindsWinner.resolveKind,
+    knownTypes: [...typesWinner.knownTypes],
+    knownKinds: [...kindsWinner.knownKinds],
     resolveStatus: statuses.resolveStatus,
     legalStatuses: [...statuses.legalStatuses],
     sections,

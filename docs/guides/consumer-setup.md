@@ -1083,12 +1083,15 @@ The governable dimensions:
 
 - **Vocabulary — `type` / `kind`** (*overridable*). Alias, forbid, or pass
   through terms over the canonical sets. A forbidden authored `type` hard-fails
-  the gate; an unknown-but-not-forbidden value warns.
+  the gate; an unknown-but-not-forbidden value warns. List your own terms under
+  `add`, and they no longer warn. A `type` you declare on a section needs no
+  `add` for the pages in that section
+  ([ADR-0102](../adr/0102-charter-adds-types-and-kinds.md)).
 
   ```yaml
   vocabulary:
     types: { forbidden: [ Feature ], aliases: { Feature: Capability } }
-    kinds: { aliases: {}, forbidden: [] }
+    kinds: { aliases: {}, forbidden: [], add: [ Card ] }
   ```
 
 - **Sections / information architecture — `sections`** (*overridable*). The section

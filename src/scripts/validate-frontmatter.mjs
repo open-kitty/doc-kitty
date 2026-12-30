@@ -458,6 +458,12 @@ function requireAttributeFields(data, label, listFields, problems) {
   }
 }
 
+/** The advisory for an open-vocabulary term nobody declared; the wording only changes when a charter adds terms. */
+function unknownTermMessage(field, term, known, canonical) {
+  const set = known.length > canonical.length ? 'known' : 'canonical';
+  return `\`${field}: ${term}\` is not in the ${set} set (${known.join(', ')})`;
+}
+
 /**
  * Validate one file's parsed frontmatter.
  *
@@ -487,6 +493,9 @@ function requireAttributeFields(data, label, listFields, problems) {
  * missing member is a hard problem, and the `title` floor is always required.
  * `options.whenStatus` is the charter's `required_fields.when_status` (ADR-0088):
  * a page with a named status that lacks a listed field is a hard problem.
+ * `options.knownTypes` / `options.knownKinds` are the canonical terms plus those
+ * the charter adds (ADR-0102), and `options.sectionTypes` maps a section id to
+ * the types its registry entry declares. A `type` or `kind` outside them WARNS.
  * `options.producerScopes` narrows the producer registry's ownership scopes
  * (see {@link isGeneratedPage}).
  * Both default to the shipped canonical behavior, so `validate(relPath, data)`
@@ -521,6 +530,12 @@ export function validate(
     //   • `whenStatus` — per-status required fields (ADR-0088,
     //     `required_fields.when_status`). Absent by default: no extra rule.
     whenStatus,
+    //   • `knownTypes` / `knownKinds` — canonical ∪ `vocabulary.*.add` (ADR-0102).
+    //   • `sectionTypes` — section id → the types its registry entry declares;
+    //     they count as known for the pages in that section.
+    knownTypes = DOC_TYPES,
+    knownKinds = KINDS,
+    sectionTypes: declaredSectionTypes = {},
     // Resolved ownership scopes per producer id (#330), narrowing the registry's
     // defaults: a caller that knows `gherkin.section` passes it here.
     producerScopes,
@@ -668,9 +683,13 @@ export function validate(
       // An authored value present: canonical-set + mismatch-vs-derived advisories,
       // computed on the RESOLVED values so the override is honored on both sides.
       const effAuthored = resolved.effective;
-      if (effAuthored !== undefined && !DOC_TYPES.includes(effAuthored)) {
+      if (
+        effAuthored !== undefined &&
+        !knownTypes.includes(effAuthored) &&
+        !declaredSectionTypes[section]?.includes(effAuthored)
+      ) {
         // Open vocabulary: an unknown `type` degrades to an advisory warning.
-        warnings.push(`\`type: ${effAuthored}\` is not in the canonical set (${DOC_TYPES.join(', ')})`);
+        warnings.push(unknownTermMessage('type', effAuthored, knownTypes, DOC_TYPES));
       } else if (derived != null) {
         const effDerived = vocab.resolveType(derived).effective;
         if (effAuthored !== effDerived) {
@@ -684,8 +703,8 @@ export function validate(
 
   // `kind` is required (enforced by `requiredFields` above); an unknown value is a
   // non-fatal, observably-printed warning (open vocabulary, ADR-0009).
-  if (typeof data.kind === 'string' && data.kind.length > 0 && !KINDS.includes(data.kind)) {
-    warnings.push(`\`kind: ${data.kind}\` is not in the canonical set (${KINDS.join(', ')})`);
+  if (typeof data.kind === 'string' && data.kind.length > 0 && !knownKinds.includes(data.kind)) {
+    warnings.push(unknownTermMessage('kind', data.kind, knownKinds, KINDS));
   }
   // ADR-0097: both are allowed; say where the hero goes, so it is no surprise.
   if (data.title_backdrop !== undefined && data.hero_image !== undefined) {
@@ -903,7 +922,10 @@ export function run(argv) {
     const vocab = { resolveType: governance.resolveType, resolveKind: governance.resolveKind };
 
     // FR-027: a section's icon, from whichever registry governs this root.
-    for (const { id, icon } of resolveSectionRegistryEntries(root) ?? []) {
+    // ADR-0102: the same entries declare types for the pages in their section.
+    const declaredSectionTypes = {};
+    for (const { id, icon, type, subtypes = [] } of resolveSectionRegistryEntries(root) ?? []) {
+      declaredSectionTypes[id] = [...(type === undefined ? [] : [type]), ...subtypes.map((rule) => rule.type)];
       if (icon !== undefined && !resolveIcon(icon)) {
         console.error(`✖ ${root}: ${unknownIconMessage(`section "${id}"`, icon)}`);
         failures++;
@@ -950,6 +972,9 @@ export function run(argv) {
         legalStatuses,
         requiredFields,
         whenStatus,
+        knownTypes: governance.knownTypes,
+        knownKinds: governance.knownKinds,
+        sectionTypes: declaredSectionTypes,
       });
       if (problems.length) {
         failures++;
