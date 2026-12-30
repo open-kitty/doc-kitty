@@ -23,9 +23,9 @@ import { copyWhenStatus, resolveGovernance } from './vocabulary-loader.mjs';
  * `JSON.stringify` and can be written to disk / printed for verification.
  *
  * @typedef {object} EffectiveCharter
- * @property {{ aliases: Record<string, string>, forbidden: string[] }} types The
+ * @property {import('./vocabulary-loader.mjs').VocabularyAxisProjection} types The
  *   effective `type` axis definition (winning source).
- * @property {{ aliases: Record<string, string>, forbidden: string[] }} kinds The
+ * @property {import('./vocabulary-loader.mjs').VocabularyAxisProjection} kinds The
  *   effective `kind` axis definition (winning source).
  * @property {string[]} statuses The legal `doc_status` set (canonical ∪ added).
  * @property {Record<string, unknown> | import('./vocabulary-loader.mjs').SectionRegistry | null} sections
@@ -52,10 +52,12 @@ export function computeEffectiveCharter(docsRoot) {
     types: {
       aliases: { ...governance.vocabulary.types.aliases },
       forbidden: [...governance.vocabulary.types.forbidden],
+      ...(governance.vocabulary.types.add && { add: [...governance.vocabulary.types.add] }),
     },
     kinds: {
       aliases: { ...governance.vocabulary.kinds.aliases },
       forbidden: [...governance.vocabulary.kinds.forbidden],
+      ...(governance.vocabulary.kinds.add && { add: [...governance.vocabulary.kinds.add] }),
     },
     statuses: [...governance.legalStatuses],
     sections: governance.sections,

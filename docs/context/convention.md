@@ -2,7 +2,7 @@
 title: DocKitty
 description: The documentation convention DocKitty implements — base convention, Kitty twists, and enhancements.
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Context
 kind: Reference
 tags: [convention, spec, metadata, okf]
@@ -54,6 +54,7 @@ optional). An absent or empty charter resolves to the canonical defaults below.
 | Dimension | Charter axis | Stance | Rule |
 |---|---|---|---|
 | `type` / `kind` vocabulary | `vocabulary.types`, `vocabulary.kinds` | **consumer-overridable** | Alias, forbid, or pass through terms over the canonical sets ([ADR-0031](../adr/0031-vocabulary-override.md)). A forbidden authored `type` hard-fails; an unknown-but-not-forbidden value warns. |
+| Own `type` / `kind` terms | `vocabulary.types.add`, `vocabulary.kinds.add` | **consumer-overridable, extend-only** | You may *add* terms, which then no longer warn. A `type` declared on a registered section is known for the pages in that section without being added. Adding a term that is canonical, forbidden or aliased on the same axis fails closed ([ADR-0102](../adr/0102-charter-adds-types-and-kinds.md)). |
 | Sections / IA | `sections` | **consumer-overridable** | Order, labels, entries, `index_basename`, and sub-path `subtypes` — the authored section registry (twist 6 below; [ADR-0004](../adr/0004-amend-common-docs-as-extensible-variation.md)). |
 | `doc_status` set | `statuses.add` | **consumer-overridable, extend-only** | You may *add* statuses; the canonical set (`draft`, `active`, `deprecated`, `superseded`, `durable`) is reserved. Removing/forbidding/aliasing-away a canonical status fails closed. |
 | ADR id | `adr.id` | **consumer-overridable** | How an ADR's id is read from its file name: a `preset` (`nnnn`, the default `NNNN-` prefix, or `date-seq` for `YYYY-MM-DD-N`) or a `pattern` with a named `id` group. Ids order by date, then sequence, then id ([ADR-0069](../adr/0069-configurable-adr-id-and-frontmatter-status.md)). The pattern runs against the lowercased file name and is case-insensitive: a pattern written in upper case (`ADR-`) still matches, and the id always shows lowercased (`adr-12`), so it agrees with the URL. The `i` flag applies to the whole pattern, so a negated class such as `[^A-Z]` excludes every letter, upper and lower case. A malformed axis fails closed. |

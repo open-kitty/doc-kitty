@@ -614,6 +614,8 @@ export function expectedDocType(
  * @typedef {object} VocabularyResolver
  * @property {(term: string | undefined) => VocabularyResolution} resolveType
  * @property {(term: string | undefined) => VocabularyResolution} resolveKind
+ * @property {string[]} knownTypes Canonical ∪ `types.add` (ADR-0102).
+ * @property {string[]} knownKinds Canonical ∪ `kinds.add` (ADR-0102).
  */
 
 /**
@@ -697,6 +699,65 @@ export function parseVocabularyAxis(raw, axisName, source) {
 }
 
 /**
+ * Parse the `add` list of a `types`/`kinds` axis (ADR-0102): the site's own
+ * terms, on top of the canonical ones. It says a term is KNOWN and nothing else:
+ * an unlisted term still passes through and only warns. Fails closed where the
+ * author contradicts themselves: a term that is canonical already, or that the
+ * same axis forbids or aliases away.
+ *
+ * @param {unknown} raw The axis mapping, already shape-checked by
+ *   {@link parseVocabularyAxis} (or `undefined`).
+ * @param {VocabularyAxis} axis The same mapping, parsed.
+ * @param {string} axisName
+ * @param {string} source
+ * @returns {string[]} The added terms, deduplicated and code-unit sorted.
+ */
+export function parseVocabularyAdd(raw, axis, axisName, source) {
+  const add = /** @type {Record<string, unknown> | null | undefined} */ (raw)?.add;
+  if (add == null) return [];
+  const key = `${source}: vocabulary "${axisName}.add"`;
+  if (!Array.isArray(add)) throw new Error(`${key} must be a list of terms`);
+  const canonical = /** @type {readonly string[]} */ (axisName === 'types' ? DOC_TYPES : KINDS);
+  /** @type {Set<string>} */
+  const terms = new Set();
+  for (const term of add) {
+    if (typeof term !== 'string' || term === '') {
+      throw new Error(`${key} entries must be non-empty strings`);
+    }
+    if (canonical.includes(term)) {
+      throw new Error(`${key} lists "${term}", which is already canonical: remove it from the list`);
+    }
+    if (axis.forbidden.has(term)) {
+      throw new Error(`${key} lists "${term}", which "${axisName}.forbidden" bans: keep one of the two`);
+    }
+    if (Object.hasOwn(axis.aliases, term)) {
+      throw new Error(`${key} lists "${term}", which "${axisName}.aliases" rewrites: keep one of the two`);
+    }
+    terms.add(term);
+  }
+  return [...terms].sort(compareCodeUnit);
+}
+
+/**
+ * Parse both open axes into resolvers plus the known terms — the one path for a
+ * charter's `vocabulary` and a legacy `vocabulary.yaml`.
+ *
+ * @param {{ types?: unknown; kinds?: unknown } | null | undefined} data
+ * @param {string} source
+ * @returns {VocabularyResolver}
+ */
+function resolveVocabularyAxes(data, source) {
+  const typeAxis = parseVocabularyAxis(data?.types, 'types', source);
+  const kindAxis = parseVocabularyAxis(data?.kinds, 'kinds', source);
+  return {
+    resolveType: makeAxisResolver(typeAxis),
+    resolveKind: makeAxisResolver(kindAxis),
+    knownTypes: [...DOC_TYPES, ...parseVocabularyAdd(data?.types, typeAxis, 'types', source)],
+    knownKinds: [...KINDS, ...parseVocabularyAdd(data?.kinds, kindAxis, 'kinds', source)],
+  };
+}
+
+/**
  * Parse a `vocabulary.yaml` body (the raw file text) into a
  * {@link VocabularyResolver}.
  *
@@ -719,12 +780,7 @@ export function parseVocabulary(raw, source = 'vocabulary.yaml') {
   if (data != null && (typeof data !== 'object' || Array.isArray(data))) {
     throw new Error(`${source}: vocabulary must be a YAML mapping with optional "types"/"kinds"`);
   }
-  const typeAxis = parseVocabularyAxis(data?.types, 'types', source);
-  const kindAxis = parseVocabularyAxis(data?.kinds, 'kinds', source);
-  return {
-    resolveType: makeAxisResolver(typeAxis),
-    resolveKind: makeAxisResolver(kindAxis),
-  };
+  return resolveVocabularyAxes(data, source);
 }
 
 /**
@@ -1090,6 +1146,8 @@ function parseOptionalFieldList(raw, source) {
  * @typedef {object} ResolvedCharter
  * @property {(term: string | undefined) => VocabularyResolution} resolveType
  * @property {(term: string | undefined) => VocabularyResolution} resolveKind
+ * @property {string[]} knownTypes Canonical ∪ `vocabulary.types.add` (ADR-0102).
+ * @property {string[]} knownKinds Canonical ∪ `vocabulary.kinds.add` (ADR-0102).
  * @property {(term: string | undefined) => string} resolveStatus
  * @property {string[]} legalStatuses
  * @property {Record<string, unknown> | null} sections Parsed section-registry
@@ -1138,8 +1196,6 @@ export function parseCharter(raw, source = 'charter.yaml') {
   const vocabulary = /** @type {{ types?: unknown; kinds?: unknown } | undefined} */ (
     rawVocabulary ?? undefined
   );
-  const typeAxis = parseVocabularyAxis(vocabulary?.types, 'types', source);
-  const kindAxis = parseVocabularyAxis(vocabulary?.kinds, 'kinds', source);
   const { legalStatuses, resolveStatus } = parseStatusesAxis(data?.statuses, source);
   const requiredFields = parseRequiredFields(data?.required_fields, source, legalStatuses);
   const rawSections = data?.sections;
@@ -1148,8 +1204,7 @@ export function parseCharter(raw, source = 'charter.yaml') {
       ? /** @type {Record<string, unknown>} */ (rawSections)
       : null;
   return {
-    resolveType: makeAxisResolver(typeAxis),
-    resolveKind: makeAxisResolver(kindAxis),
+    ...resolveVocabularyAxes(vocabulary, source),
     resolveStatus,
     legalStatuses,
     sections,
