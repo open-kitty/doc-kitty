@@ -35,6 +35,7 @@ import { absolute, docsRoot, MCP_INSTALL_URL, mcpLaunchUsage, pagedHubListing, r
 import { listingRange, toListingRecord } from './agent-index.js';
 import type { HubListingPage } from '../child-cap.js';
 import { collectDocEntries } from '../docs-index.js';
+import { servedSurfaces } from '../served-surfaces.js';
 import { isScenarioIndexed } from './scenario-index-filter.js';
 import { DK_OPENAPI_ENV } from '../internal-env.mjs';
 import { openApiLlmsLines } from '../openapi/llms.js';
@@ -167,6 +168,9 @@ export function llmsTxtRoute(options: LlmsTxtRouteOptions): APIRoute {
     ) {
       lines.push(`Scenario index: ${absolute(site, '/api/scenarios.json')}`, '');
     }
+
+    // #595: the site's own machine routes, one line each. None without the option.
+    for (const { label, path: route } of servedSurfaces()?.extra ?? []) lines.push(`${label}: ${absolute(site, route)}`, '');
 
     // The paged hub listing (#342), by hub: empty without a paged hub.
     const hubData = new Map(readHubData());

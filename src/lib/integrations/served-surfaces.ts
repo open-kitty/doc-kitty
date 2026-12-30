@@ -1,6 +1,7 @@
 /** The always-on served-surface detection (FR-002). Imports nothing from `config.ts`. */
 import type { AstroIntegration } from 'astro';
 import { DK_SERVED_SURFACES_ENV, setInternalEnv } from '../internal-env.mjs';
+import type { ExtraSurface } from '../extra-surfaces.js';
 import { detectServedSurfaces } from '../served-surfaces.js';
 
 /**
@@ -15,13 +16,19 @@ import { detectServedSurfaces } from '../served-surfaces.js';
  *
  * @param openapi whether the `openapi` option is set (WP02): the renderer's
  *   injected routes are invisible to route detection, so the option says it.
+ * @param extraSurfaces the site's own surfaces (#595). Astro resolves routes after every
+ *   integration's setup, so a route of an integration after the preset counts too.
  */
-export function servedSurfacesIntegration(openapi = false, pdf: readonly string[] = []): AstroIntegration {
+export function servedSurfacesIntegration(
+  openapi = false,
+  pdf: readonly string[] = [],
+  extraSurfaces: readonly ExtraSurface[] = [],
+): AstroIntegration {
   let patterns: string[] | undefined;
   let siteConfigured = false;
   const publish = () => {
     if (patterns)
-      setInternalEnv(DK_SERVED_SURFACES_ENV, JSON.stringify(detectServedSurfaces(patterns, siteConfigured, openapi, pdf)));
+      setInternalEnv(DK_SERVED_SURFACES_ENV, JSON.stringify(detectServedSurfaces(patterns, siteConfigured, openapi, pdf, extraSurfaces)));
   };
   return {
     name: 'doc-kitty:served-surfaces',

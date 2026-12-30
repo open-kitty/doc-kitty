@@ -3,10 +3,11 @@
  * the site's resolved routes with no declaration. Only the standard paths in
  * {@link SURFACE_ROUTES} are recognised, so a route at another path stays undetected.
  */
+import type { ExtraSurface } from './extra-surfaces.js';
 import { DK_SERVED_SURFACES_ENV } from './internal-env.mjs';
 
 /** Each route-detected surface and the route pattern that serves it. */
-const SURFACE_ROUTES = {
+export const SURFACE_ROUTES = {
   llms: '/llms.txt',
   agentIndex: '/api/index.json',
   agentPages: '/api/pages/[...slug].json',
@@ -37,6 +38,8 @@ export type ServedSurfaces = Record<keyof typeof SURFACE_ROUTES, boolean> & {
    * built then, so no PDF is printed.
    */
   pdf: string[];
+  /** The site's own surfaces (`extraSurfaces`, #595) whose route exists, in config order. Absent when there are none. */
+  extra?: ExtraSurface[];
 };
 
 /**
@@ -44,18 +47,28 @@ export type ServedSurfaces = Record<keyof typeof SURFACE_ROUTES, boolean> & {
  * @param siteConfigured whether `config.site` is set
  * @param openapi whether the `openapi` option is set (route detection cannot
  *   see the renderer's injected routes, so the option says it)
+ * @param extraSurfaces the site's own surfaces; only those with a route are kept
  */
 export function detectServedSurfaces(
   patterns: string[],
   siteConfigured: boolean,
   openapi = false,
   pdf: readonly string[] = [],
+  extraSurfaces: readonly ExtraSurface[] = [],
 ): ServedSurfaces {
   const routes = new Set(patterns);
   const detected = Object.fromEntries(
     Object.entries(SURFACE_ROUTES).map(([surface, pattern]) => [surface, routes.has(pattern)]),
   ) as Record<keyof typeof SURFACE_ROUTES, boolean>;
-  return { ...detected, sitemap: siteConfigured, okf: true, openapi, pdf: siteConfigured ? [...pdf] : [] };
+  const extra = extraSurfaces.filter(({ path }) => routes.has(path));
+  return {
+    ...detected,
+    sitemap: siteConfigured,
+    okf: true,
+    openapi,
+    pdf: siteConfigured ? [...pdf] : [],
+    ...(extra.length > 0 ? { extra } : {}),
+  };
 }
 
 let cached: { raw: string; surfaces: ServedSurfaces } | undefined;

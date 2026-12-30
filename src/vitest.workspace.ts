@@ -81,6 +81,7 @@ const BUILD_SUITES = [
   // A listed file that does not exist yet is simply not run: these are globs.
   'tests/chrome-baseline.test.ts',
   'tests/served-surfaces-build.test.ts',
+  'tests/extra-surfaces-build.test.ts',
   'tests/hub-block-order-build.test.ts',
   'tests/metadata-blocks-build.test.ts',
   'tests/sidebar-renderer-parity.test.ts',

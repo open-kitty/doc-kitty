@@ -68,6 +68,7 @@ import { contentGraphIntegration } from './integrations/content-graph.js';
 import { tomAnnexIntegration } from './integrations/tom-annex.js';
 import { subprocessorsIntegration } from './integrations/subprocessors.js';
 import { pageAtomIntegration } from './integrations/page-atom.js';
+import { resolveExtraSurfaces, type ExtraSurface } from './extra-surfaces.js';
 import { servedSurfacesIntegration } from './integrations/served-surfaces.js';
 import { sidebarIconsIntegration } from './integrations/sidebar-icons.js';
 import { assertBoolean, validateChromeOptions, type ChromeOptionsInput, type ChromeSidebarInput } from './chrome-options.js';
@@ -519,6 +520,15 @@ export interface DocKittyOptions {
    * "This page as data"; `{ label }` renames it.
    */
   footer?: ChromeOptionsInput['footer'];
+  /**
+   * The site's own machine routes (#595), such as `{ id: 'products', path:
+   * '/api/products.json', label: 'Products', mediaType: 'application/json' }`. The site
+   * serves the route; this lists it in `/api/index.json` (`_links.extra`), `/llms.txt`
+   * and the footer's machine-readable group. An entry whose route does not exist is
+   * left out. An `id` or `path` of a DocKitty surface, or a path with a parameter,
+   * is a config error.
+   */
+  extraSurfaces?: readonly ExtraSurface[];
   /** The per-page formats. `atom` is the per-page Atom entry, default `true`. */
   pageFormats?: ChromeOptionsInput['pageFormats'];
   /**
@@ -793,6 +803,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     legacyHtmlRedirects,
     metadataBlocks,
     footer,
+    extraSurfaces: extraSurfacesInput,
     pageFormats,
     repository,
     printControl,
@@ -815,6 +826,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
   // runs, and published for the carriers and routes, which must not import this
   // module. `chromeOptions()` is the one reader, and it owns the defaults.
   assertBoolean(tocRail, 'tocRail');
+  const extraSurfaces = resolveExtraSurfaces(extraSurfacesInput);
   const directivePlugins = resolveDirectivePlugins(markdown);
   publishDirectivePlugins(directivePlugins);
   const chromeInput = validateChromeOptions({ sidebar: sidebarChromeInput, metadataBlocks, footer, pageFormats, repository, printControl, feedback });
@@ -1265,7 +1277,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     // openapi flag rides along: the renderer's injected routes are invisible to the
     // route walk, so the option says it. Registers no remark/rehype plugin, so no
     // plugin-order pin moves.
-    servedSurfacesIntegration(Boolean(openapiOpts), pdfDocumentNames(resolvedPdf)),
+    servedSurfacesIntegration(Boolean(openapiOpts), pdfDocumentNames(resolvedPdf), extraSurfaces),
     // Guarded slide-split remark transform (ADR-0012): a global markdown plugin
     // that only acts on `kind: Presentation` pages and no-ops everywhere else.
     deckSplitIntegration,
