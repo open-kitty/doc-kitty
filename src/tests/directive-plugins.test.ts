@@ -74,6 +74,19 @@ describe('claiming a directive', () => {
     expect(claimed.children![0]).toMatchObject({ data: { hName: 'aside' } });
   });
 
+  it('sees a class Markua does not know on `{blurb, class: …}`, and unclaimed it is still a generic callout', () => {
+    const blurb = '{blurb, class: focus}\nLook.\n{/blurb}\n';
+    const focus = () => (tree: Node) => {
+      for (const node of tree.children!) {
+        if ((node as { attributes?: { class?: string } }).attributes?.class === 'focus') node.data = { hName: 'section' };
+      }
+    };
+    expect(run(blurb, { markua: true, directivePlugins: [focus] }).children![0].data).toEqual({ hName: 'section' });
+    expect(run(blurb, { markua: true }).children![0]).toMatchObject({
+      data: { hName: 'aside', hProperties: { className: ['dk-callout', 'dk-callout--generic'] } },
+    });
+  });
+
   it('runs on a site without Markua too', () => {
     const [claimed, unclaimed] = run(markdown, { directivePlugins }).children!;
     expect(claimed.data).toEqual({ hName: 'section' });

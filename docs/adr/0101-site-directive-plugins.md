@@ -60,7 +60,10 @@ That was the largest reason for a downstream variation to fork.
    reach it over a `Symbol.for` channel on `globalThis`: ADR-0057's environment
    handoff carries text, not functions. A plugin gets the same file as in the build:
    the page's path, and its frontmatter as written.
-5. **`remark-directive` keeps one owner** (ADR-0030). The option only adds a reason
+5. **A blurb keeps a class Markua does not know.** `{blurb, class: focus}` still
+   becomes a `generic` block, but now with `class: focus` in its attributes. Before,
+   the normalise pass dropped the class, so no plugin could tell such blurbs apart.
+6. **`remark-directive` keeps one owner** (ADR-0030). The option only adds a reason
    to register it.
 
 ## Consequences
