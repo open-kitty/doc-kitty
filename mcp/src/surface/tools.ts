@@ -30,6 +30,7 @@
  */
 import { fromJsonSchema } from '@modelcontextprotocol/server';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
+import type { ResolvedRelatedRecord } from '@open-kitty/doc-toolkit/contract';
 import type { LaunchConfiguration } from '../cli.js';
 import type { CorpusSnapshot, SnapshotPage } from '../corpus/snapshot.js';
 import { isDocKittyMcpError, PageNotFoundError, PagesLinksGatedError } from '../errors.js';
@@ -52,7 +53,7 @@ interface SiteCapabilities {
  * so an agent can tell an active page from a superseded one. Drafts never
  * reach this server: the agent surfaces drop them (policy open as #476).
  */
-interface PageStanding {
+export interface PageStanding {
   doc_status: string;
   kind: string;
 }
@@ -146,7 +147,8 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
       title: 'Get one page',
       description:
         'One page record ({ id, title, description, doc_status, kind, links, uri, markdown }) byte-projected ' +
-        'from the published per-page artifact and its index record. Unknown ids are PAGE_NOT_FOUND; when the ' +
+        'from the published per-page artifact and its index record. Each links.related entry carries the ' +
+        'doc_status and kind of the page it points at. Unknown ids are PAGE_NOT_FOUND; when the ' +
         'corpus gates per-page artifacts off the call is PAGES_LINKS_GATED, never synthesized content.',
       inputSchema: fromJsonSchema<{ id: string }>({
         type: 'object',
@@ -176,7 +178,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
           title: page.title,
           description: page.description,
           ...standingOf(page),
-          links: page.links,
+          links: linksWithStanding(page),
           uri: pageUri(slug(), page.id),
           markdown: page.markdown,
         });
@@ -238,8 +240,31 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
 }
 
 /** The standing fields every page-describing tool result carries. */
-function standingOf(page: SnapshotPage): PageStanding {
+export function standingOf(page: SnapshotPage): PageStanding {
   return { doc_status: page.docStatus, kind: page.kind };
+}
+
+/**
+ * The page's published links, with each related link carrying the standing of
+ * the page it points at (#554). The index record holds that standing in its
+ * own `related[]`, which the toolkit writes in the same order as
+ * `_links.related`. Where the two do not line up, or a record has no
+ * standing, the link stays as published: nothing is guessed.
+ */
+function linksWithStanding(page: SnapshotPage): SnapshotPage['links'] {
+  const links = page.links.related;
+  const records: ReadonlyArray<Partial<ResolvedRelatedRecord> | null> = page.record.related;
+  if (records.length !== links.length) return page.links;
+  return {
+    ...page.links,
+    related: links.map((link, i) => {
+      const record = records[i];
+      if (record?.title !== link.title) return link;
+      const { doc_status, kind } = record;
+      if (typeof doc_status !== 'string' || typeof kind !== 'string') return link;
+      return { ...link, doc_status, kind };
+    }),
+  };
 }
 
 /** get_site_info's capability flags, announced the same way in every mode (degrade loudly). */

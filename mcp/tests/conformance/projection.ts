@@ -297,6 +297,20 @@ function expectedSummaryRecord(record: Json, artifact: Json, id: string, slug: s
   };
 }
 
+/** The record's links, each related one with the standing its `related[]` twin publishes (#554). */
+function relatedWithStanding(record: Json): Json {
+  const links = record._links as Json;
+  const standing = record.related as Json[];
+  return {
+    ...links,
+    related: (links.related as Json[]).map((link, i) => ({
+      ...link,
+      doc_status: standing[i]!.doc_status,
+      kind: standing[i]!.kind,
+    })),
+  };
+}
+
 /** Expected get_page payload for one id. */
 export function expectedPage(corpus: ProjectedCorpus, view: LaunchView, id: string): Json {
   const slug = expectedSiteSlug(corpus, view);
@@ -309,7 +323,7 @@ export function expectedPage(corpus: ProjectedCorpus, view: LaunchView, id: stri
     description: page.record.description,
     doc_status: page.record.doc_status,
     kind: page.record.kind,
-    links: page.record._links,
+    links: relatedWithStanding(page.record),
     uri: pageUriFor(slug, page.id),
     markdown: page.artifact.markdown,
   };
