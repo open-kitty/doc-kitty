@@ -90,6 +90,15 @@ describe('the frontmatter gate', () => {
     expect(charter.findings.join('\n')).toContain('`type: Guide` is forbidden by the vocabulary override');
   });
 
+  it('warns, and does not crash, in a folder named like an object member', () => {
+    const pages = { 'constructor/a.md': page({ type: 'Saga' }), 'constructor/b.md': page({}) };
+    const charter = gate(docsTree({ '_meta/charter.yaml': IN_CHARTER, ...pages }));
+    const legacy = gate(docsTree({ '_meta/sections.yaml': IN_LEGACY, ...pages }));
+    expect(charter).toEqual(legacy);
+    expect(charter.status).toBe(0);
+    expect(charter.findings).toEqual([expect.stringContaining('constructor/a.md: `type: Saga` is not in the canonical set')]);
+  });
+
   it('lets the charter win when both files register sections', () => {
     const { findings } = gate(
       docsTree({
