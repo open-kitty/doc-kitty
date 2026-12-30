@@ -16,13 +16,14 @@
  * build gate when a `## [x.y.z]` release of CHANGELOG.md is missing from it.
  *
  * With `fragmentsDir` (ADR-0072), the pending entries are the fragment files
- * under `docs/changelog/unreleased/`: they are shown as `## [Unreleased]`, a bad fragment
+ * under `docs/changelog/unreleased/`: they are shown as `## [Unreleased]`, after the
+ * release announcement when `ANNOUNCEMENT.md` exists there (#591); a bad fragment
  * fails the build, and in `astro dev` adding or editing one re-renders the page.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Loader, LoaderContext } from 'astro/loaders';
-import { readFragments, withUnreleased } from '@open-kitty/doc-toolkit/scripts/changelog.mjs';
+import { readAnnouncement, readFragments, withUnreleased } from '@open-kitty/doc-toolkit/scripts/changelog.mjs';
 
 export const CHANGELOG_MARKER = '<!-- dk:repo-changelog -->';
 
@@ -188,7 +189,7 @@ async function renderChangelog(
 ): Promise<{ raw: string; body: string; rendered: Awaited<ReturnType<LoaderContext['renderMarkdown']>> }> {
   const file = readFileSync(options.changelogPath, 'utf8');
   // A bad fragment throws here, naming the file, and so fails the build.
-  const raw = options.fragmentsDir ? withUnreleased(file, readFragments(options.fragmentsDir)) : file;
+  const raw = options.fragmentsDir ? withUnreleased(file, readFragments(options.fragmentsDir), readAnnouncement(options.fragmentsDir)) : file;
   const body = changelogBody(raw, options.repoBlobBase, options.repoRawBase);
   // The release history is the toolkit's own text, not this site's domain prose,
   // so it is not auto-linked to the site's glossary (`glossary_autolink: false`,

@@ -2,7 +2,7 @@
 title: Releasing the toolkit to GitHub Packages
 description: How a maintainer releases @open-kitty/doc-toolkit and @open-kitty/doc-kitty-mcp to GitHub Packages and as GitHub Release assets by pushing a version tag.
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Operations
 kind: How-To
 authors:
@@ -199,11 +199,15 @@ here, and drop the hedge from the README and the consumer setup guide.
    set the `version:` line of the `@open-kitty/doc-kitty-mcp@file:doc-kitty-mcp.tgz`
    entry in `tests/consumption/fixtures/mcp-consumer/pnpm-lock.yaml` to the new
    version (its integrity is re-pinned by the test at run time).
-3. **Write the release into the CHANGELOG.** Run
+3. **Write the release into the CHANGELOG.** First write or re-read the
+   announcement, `docs/changelog/unreleased/ANNOUNCEMENT.md`: the short text that
+   opens both this version's CHANGELOG section and the GitHub Release. Its format
+   is in the README linked below. Without it the next command refuses; pass
+   `--no-announcement` for a release that needs none. Then run
    `pnpm changelog:release <version>`. It writes every fragment under
-   `docs/changelog/unreleased/` into a `## [<version>] — <date>` section, moves the compare
-   links and deletes the released fragments (`--date YYYY-MM-DD` overrides
-   today's date). Review the diff and commit it. The workflow fails if the
+   `docs/changelog/unreleased/` into a `## [<version>] — <date>` section, below the
+   announcement, moves the compare links and deletes the released files
+   (`--date YYYY-MM-DD` overrides today's date). Review the diff and commit it. The workflow fails if the
    heading is missing. Between releases, each PR adds a fragment and never edits
    `[Unreleased]` (see [`docs/changelog/unreleased/README.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/changelog/unreleased/README.md)
    and [ADR-0072](../adr/0072-parallel-landing-without-shared-files.md)).
@@ -236,7 +240,7 @@ here, and drop the hedge from the README and the consumer setup guide.
    `npm view @open-kitty/doc-kitty-mcp@<version>` against the GitHub
    Packages registry), and the GitHub release the run's `github-release` job
    created for the tag: titled "DocKitty <version>", with the CHANGELOG
-   section as its notes, marked latest only when it is the newest stable
+   section, announcement first, as its notes, marked latest only when it is the newest stable
    version. The job runs only after a successful publish; a rehearsal prints
    what it would create (the "GitHub Release plan" step, which also runs
    before a tag's publish) and creates nothing. Check that the release lists

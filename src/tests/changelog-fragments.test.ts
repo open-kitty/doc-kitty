@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   parseFragment,
+  readAnnouncement,
   readFragments,
   renderUnreleased,
   withUnreleased,
@@ -21,6 +22,7 @@ import {
   applyRelease,
   UNRELEASED_NOTE,
 } from '../scripts/changelog.mjs';
+import { extractNotes } from '../../.github/scripts/github-release.mjs';
 import { releaseVersions, unparsableHeadings, unprobeableBodies } from '../scripts/assert-changelog-page.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/changelog.mjs', import.meta.url));
@@ -303,6 +305,24 @@ describe('changelogProblems — the per-PR gate on CHANGELOG.md', () => {
   });
 });
 
+describe('readAnnouncement — the text a release opens with (#591)', () => {
+  it('is null without the file, and is never read as a fragment', () => {
+    expect(readAnnouncement(tree({}).dir)).toBeNull();
+    const { dir } = tree({ 'ANNOUNCEMENT.md': '\uFEFF**Upgrade.**\r\n\r\n- One.\r\n' });
+    expect(readAnnouncement(dir)).toBe('**Upgrade.**\n\n- One.');
+    expect(readFragments(dir)).toEqual([]);
+  });
+
+  it.each([
+    ['an empty text', ' \n', /empty/],
+    ['a heading', 'Text.\n\n### New', /heading/],
+    ['a link definition, which ends the release notes', 'See [x].\n\n[x]: https://example.org', /end the version/],
+    ['a "## " line in a code fence, which ends the section', '```md\n## [1.0.0]\n```', /end the version/],
+  ])('refuses %s', (_label, text, message) => {
+    expect(() => readAnnouncement(tree({ 'ANNOUNCEMENT.md': text }).dir)).toThrow(message);
+  });
+});
+
 describe('the CLI', () => {
   it('--check passes good fragments and a clean CHANGELOG', () => {
     const { root } = tree({ '7-x.md': frag('Added', '- x') });
@@ -336,15 +356,40 @@ describe('the CLI', () => {
       'README.md': '# Fragments\n',
       '7-x.md': frag('Added', '- **New (#7).**'),
     });
-    const r = cli(['--release', '0.6.0', '--date', '2026-11-02'], root);
+    const r = cli(['--release', '0.6.0', '--date', '2026-11-02', '--no-announcement'], root);
     expect(r.code).toBe(0);
     expect(readFileSync(changelog, 'utf8')).toContain('## [0.6.0] — 2026-11-02\n\n### Added\n\n- **New (#7).**');
     expect(readdirSync(dir)).toEqual(['README.md']);
   });
 
+  it('--release opens the version, and so the GitHub Release notes, with the announcement', () => {
+    const { root, dir, changelog } = tree({
+      'ANNOUNCEMENT.md': '**Upgrade now.** Nothing else changes.\n',
+      '7-x.md': frag('Added', '- **New (#7).**'),
+    });
+    expect(cli(['--preview'], root).out).toContain('## [Unreleased]\n\n**Upgrade now.** Nothing else changes.\n\n### Added');
+    expect(cli(['--release', '0.6.0', '--date', '2026-11-02'], root).code).toBe(0);
+    const released = readFileSync(changelog, 'utf8');
+    expect(extractNotes(released, '0.6.0')).toBe('**Upgrade now.** Nothing else changes.\n\n### Added\n\n- **New (#7).**');
+    expect(unprobeableBodies(released)).toEqual([]);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it.each([
+    ['without an announcement', {}, [], /ANNOUNCEMENT\.md is missing/],
+    ['with --no-announcement next to one', { 'ANNOUNCEMENT.md': 'Text.' }, ['--no-announcement'], /exists/],
+  ])('--release refuses %s and changes nothing', (_label, extra, flags, message) => {
+    const { root, dir, changelog } = tree({ '7-x.md': frag('Added', '- x'), ...extra });
+    const r = cli(['--release', '0.6.0', '--date', '2026-11-02', ...flags], root);
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(message);
+    expect(readFileSync(changelog, 'utf8')).toBe(CHANGELOG);
+    expect(existsSync(path.join(dir, '7-x.md'))).toBe(true);
+  });
+
   it('--release changes nothing when it refuses', () => {
     const { root, dir, changelog } = tree({ '7-x.md': frag('Added', '- x') });
-    expect(cli(['--release', '0.5.0', '--date', '2026-11-02'], root).code).toBe(1);
+    expect(cli(['--release', '0.5.0', '--date', '2026-11-02', '--no-announcement'], root).code).toBe(1);
     expect(readFileSync(changelog, 'utf8')).toBe(CHANGELOG);
     expect(existsSync(path.join(dir, '7-x.md'))).toBe(true);
   });
