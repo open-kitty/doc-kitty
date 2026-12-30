@@ -17,7 +17,7 @@ related:
 
 ## Status
 
-Accepted when the maintainer merges the pull request for
+Accepted (2026-12-30), by the maintainer's merge of the pull request for
 [#278](https://github.com/open-kitty/doc-kitty/issues/278). It extends the
 `vocabulary` axis of [ADR-0042](0042-native-documentation-charter.md) and the
 override rules of [ADR-0031](0031-vocabulary-override.md).

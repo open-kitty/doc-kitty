@@ -138,6 +138,12 @@ describe('the frontmatter gate', () => {
     expect(lines[0]).toContain('rules/b.md');
   });
 
+  it('warns, and does not crash, in a folder named like an object member', () => {
+    const { status, out } = gate(docsTree({ 'constructor/a.md': page({ type: 'Decision' }) }));
+    expect(out).toContain('`type: Decision` is not in the canonical set');
+    expect(status).toBe(0);
+  });
+
   it('says an added type is in the wrong section, like a canonical one', () => {
     const docs = docsTree({
       '_meta/charter.yaml': 'vocabulary:\n  types:\n    add: [Decision, Rule]\n',

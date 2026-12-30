@@ -686,7 +686,7 @@ export function validate(
       if (
         effAuthored !== undefined &&
         !knownTypes.includes(effAuthored) &&
-        !declaredSectionTypes[section]?.includes(effAuthored)
+        !(Object.hasOwn(declaredSectionTypes, section) && declaredSectionTypes[section].includes(effAuthored))
       ) {
         // Open vocabulary: an unknown `type` degrades to an advisory warning.
         warnings.push(unknownTermMessage('type', effAuthored, knownTypes, DOC_TYPES));
