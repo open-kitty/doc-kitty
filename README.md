@@ -52,7 +52,7 @@ first-class — it drives navigation, the RSS feed, and the agent-API. See
 Install it from its **GitHub Release**, with no token and no `.npmrc`:
 
 ```sh
-pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.11.0/open-kitty-doc-toolkit-0.11.0.tgz astro @astrojs/starlight @astrojs/sitemap
+pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.12.0/open-kitty-doc-toolkit-0.12.0.tgz astro @astrojs/starlight @astrojs/sitemap
 ```
 
 Each release attaches the toolkit and MCP server tarballs, with a `SHA256SUMS`

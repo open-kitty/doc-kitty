@@ -936,8 +936,8 @@ packages:
     engines: {node: '>= 12'}
 
   '@open-kitty/doc-toolkit@file:toolkit.tgz':
-    resolution: {integrity: sha512-T+HJUJVociHonnaVl0oK6uAWqxF/APci8LKG3CkkIvATbHBCldO2fBTuIWP8AbX1qX5QqTYeHAsy5YEWPRwzRw==, tarball: file:toolkit.tgz}
-    version: 0.11.0
+    resolution: {integrity: sha512-ogcr5UUeFjsSD5z6s7rmhuVB8RMJS0Kr6PPM/pXyWgdNFRNDJdWpvmvRXiHPsZGjxxn4x8sTlV8Si/1N8yYr3A==, tarball: file:toolkit.tgz}
+    version: 0.12.0
     engines: {node: '>=22.22.0'}
     hasBin: true
     peerDependencies:
