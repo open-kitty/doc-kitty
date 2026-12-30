@@ -28,6 +28,10 @@ declare module 'virtual:doc-kitty/manifest' {
   export const themeSocialImage: import('astro').ImageMetadata | undefined;
   /** The theme's or site's `assets.titleBackdrop` (ADR-0097), statically imported; otherwise `undefined`. */
   export const themeTitleBackdrop: import('astro').ImageMetadata | undefined;
+  /** The theme's `assets.logo` (#581), imported only when the theme fills `dk:site-footer`; otherwise `undefined`. */
+  export const themeLogo: import('astro').ImageMetadata | undefined;
+  /** The theme's `assets.preloadFonts` (#581) at their built URLs. */
+  export const themeFontPreloads: ReadonlyArray<{ href: string; type: string }>;
   /** The Sidebar carrier's body on a site that opted in (ADR-0075); otherwise `undefined`. */
   export const CustomSidebarBody: import('./lib/manifest.js').LayoutComponent | undefined;
   /** The print layer on a site that turned it on (ADR-0081); otherwise `undefined`. */

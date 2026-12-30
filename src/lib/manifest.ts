@@ -122,6 +122,15 @@ function usesCustomSidebar(state: BuildState): boolean {
   return chromeOptions().sidebar.titleIsIndex || state.iconsAuthored;
 }
 
+const FONT_TYPES: Readonly<Record<string, string>> = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' };
+
+/** The MIME type a font preload needs: a browser skips a preload of a type it cannot use. */
+function fontType(path: string): string {
+  const type = FONT_TYPES[path.split('.').pop()?.toLowerCase() ?? ''];
+  if (!type) throw new Error(`[dk-config] assets.preloadFonts: "${path}" is not a ${Object.keys(FONT_TYPES).join(', ')} file`);
+  return type;
+}
+
 /** Render an object literal body from prepared `key: value,` lines. */
 function objectLiteral(entries: string[]): string {
   return entries.length === 0 ? '{}' : `{\n${entries.join('\n')}\n}`;
@@ -195,6 +204,13 @@ export function generateManifestSource(
   // and only when set, so a site without one bundles no art.
   const titleBackdropPath = resolved.assets.titleBackdrop;
   const titleBackdropIdent = titleBackdropPath ? identFor(titleBackdropPath, 'backdrop') : null;
+  // #581: the logo goes to a theme's own footer, so it is imported only with one.
+  const logoPath = resolved.slots['dk:site-footer'] ? resolved.assets.logo : undefined;
+  const logoIdent = logoPath ? identFor(logoPath, 'logo') : null;
+  // #581: `?url` gives the same hashed URL the theme's `@font-face` rule gets.
+  const fontPreloads = [...new Set(resolved.assets.preloadFonts ?? [])].map(
+    (path) => `  { href: ${identFor(`${path}?url`, 'font')}, type: ${JSON.stringify(fontType(path))} },`,
+  );
   const customSidebarIdent = customSidebar ? identFor(CUSTOM_SIDEBAR_BODY_PATH, 'sidebar') : null;
   const printLayerIdent = printLayer ? identFor(PRINT_LAYER_PATH, 'print') : null;
   const pageCommentsIdent = pageComments ? identFor(PAGE_COMMENTS_PATH, 'comments') : null;
@@ -216,6 +232,10 @@ export function generateManifestSource(
     `export const themeSocialImage = ${socialImageIdent ?? 'undefined'};`,
     '',
     `export const themeTitleBackdrop = ${titleBackdropIdent ?? 'undefined'};`,
+    '',
+    `export const themeLogo = ${logoIdent ?? 'undefined'};`,
+    '',
+    `export const themeFontPreloads = ${fontPreloads.length === 0 ? '[]' : `[\n${fontPreloads.join('\n')}\n]`};`,
     '',
     `export const CustomSidebarBody = ${customSidebarIdent ?? 'undefined'};`,
     '',

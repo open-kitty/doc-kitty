@@ -2,7 +2,7 @@
 title: Loader and schema
 description: How the toolkit reads repo-root docs/, rewrites README-as-index to a section slug, and validates frontmatter.
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Reference
 tags: [loader, schema, astro]
@@ -56,6 +56,8 @@ frontmatter schema. This page expands the loader and schema the
     falls back to the frozen section-type map (issue #24 — see below).
   - Optional families: `authors`, `related`, `tags`, `sources`, and the Kitty
     `agent` block.
+  - A site adds its own fields with `docKittyDocsSchema({ extend })`. Redefining a
+    convention field throws, because the toolkit's own surfaces read it.
   - The bundle-root exemption: `docs/README.md` carries `okf_version`, not
     `type`.
 - **`type`-to-section derivation (WIRED)** — a page's expected `type` comes from the

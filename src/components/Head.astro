@@ -16,7 +16,7 @@
  */
 import Default from '@astrojs/starlight/components/Head.astro';
 import type { Props as StarlightRoute } from '@astrojs/starlight/props';
-import { slotComponents, themeSocialImage } from 'virtual:doc-kitty/manifest';
+import { slotComponents, themeFontPreloads, themeSocialImage } from 'virtual:doc-kitty/manifest';
 import HeadShare from './slots/HeadShare.astro';
 import { isDraftEntry } from '../lib/metadata.js';
 import { currentPageLinks } from '../lib/page-formats-route.js';
@@ -56,12 +56,15 @@ const isDraft = isDraftEntry(entry as unknown as { id: string; data: { doc_statu
 // The site's feeds and this page's formats (page-chrome FR-019, FR-021), from the same
 // helpers as the footer. They render outside the `dk:head` branch below.
 const { head: alternates } = await currentPageLinks(entry);
+
+// A font small enough for Vite to inline is already in the stylesheet: no preload.
+const fontPreloads = themeFontPreloads.filter(({ href }) => !href.startsWith('data:'));
 ---
 
 <Default {...route} />
 {/* Proof-of-carrier marker (greppable in dist HTML), always emitted. */}
 <meta name="dk-chrome" content="doc-kitty-carriers" />
-{isDraft && <meta name="robots" content="noindex" />}
+{/* On one line with the next tag: a line break would add a space to every page. */}{fontPreloads.map(({ href, type }) => <link rel="preload" as="font" type={type} href={href} crossorigin />)}{isDraft && <meta name="robots" content="noindex" />}
 {alternates.map(({ type, title, href }) => <link rel="alternate" type={type} title={title} href={href} />)}
 {/*
   dk:head slot: a theme override wins; otherwise the doc-kitty default — the

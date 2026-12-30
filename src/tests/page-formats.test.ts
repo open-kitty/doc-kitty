@@ -181,6 +181,8 @@ describe('sourceLink', () => {
     ['a bare dot siteDir', { provider: 'github', repo: 'o/r', branch: 'main', siteDir: '.' }, 'https://github.com/o/r/blob/main/docs/guides/a.md'],
     ['a ./ siteDir', { provider: 'github', repo: 'o/r', branch: 'main', siteDir: './' }, 'https://github.com/o/r/blob/main/docs/guides/a.md'],
     ['a branch with a slash', { provider: 'github', repo: 'o/r', branch: 'release/1.0', siteDir: 'example' }, 'https://github.com/o/r/blob/release/1.0/example/docs/guides/a.md'],
+    ['a self-hosted template', { sourceUrlTemplate: 'https://git.example.com/{repo}/src/branch/{branch}/{path}', repo: 'o/r', branch: 'main', siteDir: 'site' }, 'https://git.example.com/o/r/src/branch/main/site/docs/guides/a.md'],
+    ['a template with the branch in the query', { sourceUrlTemplate: 'https://bb.example.com/projects/P/repos/r/browse/{path}?at={branch}', repo: 'P/r', branch: 'a&b' }, 'https://bb.example.com/projects/P/repos/r/browse/docs/guides/a.md?at=a%26b'],
   ] as const)('%s', (_name, repository, url) => {
     expect(sourceLink(entry, repository)).toBe(url);
   });

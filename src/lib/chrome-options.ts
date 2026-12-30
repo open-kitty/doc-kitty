@@ -11,9 +11,21 @@ import { validateFeedbackOptions, type FeedbackInput } from './comments-options.
 
 const REPOSITORY_PROVIDERS = ['github', 'gitlab', 'bitbucket'] as const;
 
-/** Where a site's sources are hosted. Hosted services only. */
-export interface RepositorySettings {
-  provider: (typeof REPOSITORY_PROVIDERS)[number];
+/** Where a site's sources are hosted: one of the hosted services, or a URL template for any other server. */
+export type RepositorySettings = RepositoryLocation &
+  (
+    | { provider: (typeof REPOSITORY_PROVIDERS)[number]; sourceUrlTemplate?: undefined }
+    | {
+        provider?: undefined;
+        /**
+         * A page's source URL on a self-hosted server (#579), with `{path}` for the
+         * file and, where the server needs them, `{repo}` and `{branch}`.
+         */
+        sourceUrlTemplate: string;
+      }
+  );
+
+interface RepositoryLocation {
   /** `owner/name`. */
   repo: string;
   branch: string;
@@ -100,12 +112,27 @@ function assertObject(value: unknown, key: string, keys: readonly string[]): ass
   if (extra !== undefined) throw new Error(`[dk-config] unknown key "${extra}" under ${key}; expected ${keys.join(', ')}`);
 }
 
-function assertBoolean(value: unknown, key: string): void {
+export function assertBoolean(value: unknown, key: string): void {
   if (value !== undefined && typeof value !== 'boolean') throw new Error(`[dk-config] ${key} must be a boolean`);
 }
 
 function assertNonEmpty(value: unknown, key: string): void {
   if (typeof value !== 'string' || value.trim() === '') throw new Error(`[dk-config] ${key} must be a non-empty string`);
+}
+
+/** The placeholders a source URL template may use. `{path}` is required: without it every page links to one URL. */
+const SOURCE_URL_PLACEHOLDERS = ['{repo}', '{branch}', '{path}'];
+
+function assertSourceUrlTemplate(value: unknown): void {
+  const key = 'repository.sourceUrlTemplate';
+  assertNonEmpty(value, key);
+  const template = value as string;
+  if (!/^https?:\/\/[^/{}\s]+\//.test(template)) throw new Error(`[dk-config] ${key} must be an http(s) URL with a literal host`);
+  const unknown = template.match(/\{[^}]*\}?/g)?.find((name) => !SOURCE_URL_PLACEHOLDERS.includes(name));
+  if (unknown !== undefined) {
+    throw new Error(`[dk-config] ${key} has an unknown placeholder "${unknown}"; expected ${SOURCE_URL_PLACEHOLDERS.join(', ')}`);
+  }
+  if (!template.includes('{path}')) throw new Error(`[dk-config] ${key} must contain {path}`);
 }
 
 /**
@@ -140,8 +167,13 @@ export function validateChromeOptions(input: ChromeOptionsInput): ChromeOptionsI
     assertBoolean(pageFormats.atom, 'pageFormats.atom');
   }
   if (repository !== undefined) {
-    assertObject(repository, 'repository', ['provider', 'repo', 'branch', 'siteDir']);
-    if (!(REPOSITORY_PROVIDERS as readonly unknown[]).includes(repository.provider)) {
+    assertObject(repository, 'repository', ['provider', 'repo', 'branch', 'siteDir', 'sourceUrlTemplate']);
+    if (repository.sourceUrlTemplate !== undefined) {
+      if (repository.provider !== undefined) {
+        throw new Error('[dk-config] repository.provider and repository.sourceUrlTemplate cannot be set together');
+      }
+      assertSourceUrlTemplate(repository.sourceUrlTemplate);
+    } else if (!(REPOSITORY_PROVIDERS as readonly unknown[]).includes(repository.provider)) {
       throw new Error(`[dk-config] repository.provider must be one of ${REPOSITORY_PROVIDERS.join(', ')}`);
     }
     assertNonEmpty(repository.repo, 'repository.repo');

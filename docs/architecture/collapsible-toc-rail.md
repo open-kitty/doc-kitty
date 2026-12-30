@@ -2,7 +2,7 @@
 title: Collapsible TOC rail
 description: The desktop-only collapsible on-this-page TOC rail — what it does, why it is a client augmentation rather than a PageSidebar override, and the Starlight internals it depends on.
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Explanation
 authors:
@@ -27,8 +27,16 @@ related:
 
 The **collapsible TOC rail** lets a desktop reader hide Starlight's
 on-this-page ("right sidebar") outline and reclaim its width for the article,
-then restore it. It is toolkit chrome — always present on TOC-bearing pages, not
-an opt-in `DocKittyOptions` flag.
+then restore it. It is toolkit chrome: on by default on every page with an outline.
+
+## Turning it off
+
+A site or plugin that brings its own outline sets `tocRail: false` in
+`defineDocKittyIntegrations`. The toggle's script and the script that restores a
+collapsed rail before first paint are then left out, so a preference stored
+earlier can't hide the outline. Starlight's own outline stays. The rail's
+stylesheet still loads: without the toggle, all it changes is the height of the
+outline's links and the outline's scrollbar.
 
 ## What it does
 
