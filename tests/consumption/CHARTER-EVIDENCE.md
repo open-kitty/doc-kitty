@@ -82,7 +82,7 @@ its two `lib/` deps) by `assertShippedGateParity()`.
 
 ## Charter-aware wiring — completed in this branch
 
-Two seams that WP05's clean-room proof first flagged as follow-ups were wired later
+Three seams that WP05's clean-room proof first flagged as follow-ups were wired later
 in the same branch and are now shipped end-to-end:
 
 1. **Sections axis → build routes (#98, `4bd826c`).** Every build-output route —
@@ -100,11 +100,10 @@ in the same branch and are now shipped end-to-end:
    `_meta/vocabulary.yaml` mirror is required. (A charter-only regression guard for
    this path lives in the charter test suite.)
 
-**Remaining boundary (future mission).** The gate's *section-default* `type`/`subtype`
-derivation still reads the legacy `_meta/sections.yaml` (`loadSectionTypes`/
-`loadSectionSubtypes`), not `resolveGovernance().sections`. This is advisory
-(warn-not-fail), and doc-kitty's own charter omits the `sections` axis, so it does not
-affect the shipped build; a charter-only *malformed* `sections.entries` still fails
-closed at the Astro build (`normalizeSectionEntries`), just not at the gate. Wiring the
-gate's section derivation onto the charter without duplicating the entry normalizer
-(which would regress the single-source parity twin) is left to a future mission.
+3. **Sections axis → the gate's type derivation (#603).** The gate derives a page's
+   section-default `type` and `subtype` from the registry that governs the site
+   (`resolveSectionRegistryEntries`), the charter's `sections` included.
+
+**Remaining boundary.** The gate reads section entries leniently and skips a
+malformed one. A malformed `sections.entries` still fails closed at the Astro build
+(`normalizeSectionEntries`), not at the gate.

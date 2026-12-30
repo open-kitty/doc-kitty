@@ -19,7 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { stringify } from 'yaml';
 import { expectedDocType } from './vocabulary-core.mjs';
-import { loadSectionRegistry, resolveGovernance, sectionSubtypes, sectionTypes } from './vocabulary-loader.mjs';
+import { resolveGovernance, resolveSectionRegistryEntries, sectionSubtypes, sectionTypes } from './vocabulary-loader.mjs';
 import { scaffoldMeta } from '../scripts/scaffold-meta.mjs';
 
 /**
@@ -89,8 +89,8 @@ export function templateBody(record) {
 /**
  * The `type` a page at `relPath` is expected to carry on this site, derived the
  * way the frontmatter gate derives it: from the site's section registry
- * (`<docsRoot>/_meta/sections.yaml`) when there is one, else from the frozen
- * section map; then through the site's vocabulary override (the charter's
+ * (the charter's `sections`, else `_meta/sections.yaml`) when there is one, else
+ * from the frozen section map; then through the site's vocabulary override (the charter's
  * `types` axis, else `_meta/vocabulary.yaml`), as the gate resolves it (#450).
  * An aliased type comes back as its replacement. `fallback` stands in when the
  * path derives no type, and is resolved the same way.
@@ -107,7 +107,7 @@ export function templateBody(record) {
 export function siteDocType(relPath, docsRoot, fallback) {
   let registry = null;
   try {
-    registry = loadSectionRegistry(docsRoot);
+    registry = resolveSectionRegistryEntries(docsRoot);
   } catch {
     registry = null;
   }

@@ -57,7 +57,7 @@ import { PRODUCER_REGISTRY } from '../lib/producers.mjs';
 // Single source of truth (#49 IC-02): the canonical vocabulary sets, the
 // section→type derivation, the vocabulary resolver, and the index-basename
 // detection all live in the fs-free `vocabulary-core.mjs`; the filesystem
-// readers (`loadVocabulary`, `loadSectionRegistry` + the lenient `sectionTypes`/
+// readers (`loadVocabulary`, `resolveSectionRegistryEntries` + the lenient `sectionTypes`/
 // `sectionSubtypes`) live in `vocabulary-loader.mjs`. This gate imports them and
 // keeps NO hand-mirrored twin — the ~700-line duplicate this file used to carry
 // is gone; its logic is imported, byte-for-byte, from the one core.
@@ -87,7 +87,6 @@ import {
 } from '../lib/vocabulary-core.mjs';
 import {
   loadVocabulary,
-  loadSectionRegistry,
   sectionTypes,
   sectionSubtypes,
   resolveGovernance,
@@ -314,9 +313,10 @@ function walk(dir) {
 // (DISCIPLINED_REFACTORING) — the deleted copies were byte-identical.
 
 /**
- * Read `<docsRoot>/_meta/sections.yaml` and return its `id → type` map, or
- * `null` when no registry is present (graceful fallback). Delegates to the shared
- * LENIENT filesystem reader `loadSectionRegistry` (`vocabulary-loader.mjs`), which
+ * The `id → type` map of the section registry that governs `docsRoot` (the
+ * charter's `sections`, else `_meta/sections.yaml`, as in the build; #603), or
+ * `null` when there is none (graceful fallback). Delegates to the shared LENIENT
+ * reader `resolveSectionRegistryEntries` (`vocabulary-loader.mjs`), which
  * reproduces this gate's original skip-malformed / null-on-non-array posture, then
  * projects it with `sectionTypes`. The `try/catch → null` preserves the gate's
  * prior graceful fallback on an unreadable/unparseable registry (the strict,
@@ -327,7 +327,7 @@ function walk(dir) {
 export function loadSectionTypes(docsRoot) {
   let registry;
   try {
-    registry = loadSectionRegistry(docsRoot);
+    registry = resolveSectionRegistryEntries(docsRoot);
   } catch {
     return null; // unreadable/unparseable registry → graceful fallback (as before)
   }
@@ -335,14 +335,14 @@ export function loadSectionTypes(docsRoot) {
 }
 
 /**
- * Read `<docsRoot>/_meta/sections.yaml` and return its `id → subtypes[]` map, or
- * `null` when no registry is present. The subtypes twin of {@link loadSectionTypes}
+ * The governing registry's `id → subtypes[]` map, or `null` when no registry is
+ * present. The subtypes twin of {@link loadSectionTypes}
  * (E-02, FR-005, D-03), delegating to the same shared lenient reader.
  */
 export function loadSectionSubtypes(docsRoot) {
   let registry;
   try {
-    registry = loadSectionRegistry(docsRoot);
+    registry = resolveSectionRegistryEntries(docsRoot);
   } catch {
     return null;
   }

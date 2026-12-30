@@ -577,9 +577,10 @@ export function expectedDocType(
   const parts = relPath.split('/');
   const section = parts[0] ?? '';
   const file = parts[parts.length - 1] ?? '';
-  const sectionDefault = typesBySection[section] ?? null;
+  // `hasOwn`: a folder may be named like an object member, such as `constructor`.
+  const sectionDefault = (Object.hasOwn(typesBySection, section) && typesBySection[section]) || null;
 
-  const registryRules = subtypesBySection?.[section];
+  const registryRules = subtypesBySection && Object.hasOwn(subtypesBySection, section) ? subtypesBySection[section] : undefined;
   if (registryRules && parts.length > 1) {
     const rule = registryRules.find((r) => r.match === parts[1]);
     if (rule) return rule.type;
