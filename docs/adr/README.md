@@ -84,7 +84,7 @@ kind: Hub
 | [0070](./0070-excluded-folders.md) | ADR-0070: A site can leave whole docs folders out of the build | Accepted | 2026-10-31 |
 | [0071](./0071-legacy-html-redirects-as-flat-stubs.md) | ADR-0071: Legacy .html URLs redirect through flat stub files | Accepted | 2026-11-01 |
 | [0072](./0072-parallel-landing-without-shared-files.md) | ADR-0072: Land PRs in parallel without shared hand-edited files | Accepted | 2026-11-01 |
-| [0073](./0073-generic-mcp-server-over-published-artifacts.md) | ADR-0073: One generic MCP server over published artifacts | Accepted | 2026-11-21 |
+| [0073](./0073-generic-mcp-server-over-published-artifacts.md) | ADR-0073: One generic MCP server over published artifacts | Accepted | 2026-12-30 |
 | [0074](./0074-plantuml-external-include-opt-in.md) | ADR-0074: Let operators opt PlantUML into external includes | Accepted | 2026-11-03 |
 | [0075](./0075-sidebar-carrier-renders-own-sublist-on-opt-in.md) | ADR-0075: The Sidebar carrier renders its own sublist on opt-in | Accepted | 2026-11-06 |
 | [0076](./0076-carrier-places-hub-blocks-after-layout.md) | ADR-0076: Place a hub's metadata blocks after its layout | Accepted | 2026-11-05 |
@@ -112,6 +112,8 @@ kind: Hub
 | [0098](./0098-table-scroll-regions-and-stacked-rows.md) | ADR-0098: Every table scrolls in a labelled region; marked ones stack on a narrow column | Accepted | 2026-12-28 |
 | [0099](./0099-index-page-okf-link-names-its-readme-body.md) | ADR-0099: An index page's OKF link names its README body when it has one | Accepted | 2026-12-28 |
 | [0100](./0100-one-listing-policy.md) | ADR-0100: One listing policy decides which published pages are listed | Accepted | 2026-12-30 |
+| [0101](./0101-site-directive-plugins.md) | ADR-0101: A site's own directive plugins run at a fixed, public position | Accepted | 2026-12-30 |
+| [0102](./0102-charter-adds-types-and-kinds.md) | ADR-0102: A charter can add page types and kinds | Accepted | 2026-12-30 |
 
 New ADRs copy
 [`template.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/adr/template.md)
