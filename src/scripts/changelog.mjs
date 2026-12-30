@@ -5,7 +5,7 @@
  * Usage:
  *   node src/scripts/changelog.mjs --check                      (pnpm validate:changelog)
  *   node src/scripts/changelog.mjs --preview                    (pnpm changelog:preview)
- *   node src/scripts/changelog.mjs --release <x.y.z> [--date YYYY-MM-DD]
+ *   node src/scripts/changelog.mjs --release <x.y.z> [--date YYYY-MM-DD] [--no-announcement]
  *   Options: --changelog <path> (default CHANGELOG.md), --dir <path> (default docs/changelog/unreleased)
  *
  * A PR records its change as ONE new file under `docs/changelog/unreleased/` instead of
@@ -18,7 +18,12 @@
  *
  *   - **What a reader sees (#123).** Before, … Now, …
  *
- * `--check` validates every fragment and fails when CHANGELOG.md carries an
+ * One more file there, `ANNOUNCEMENT.md`, is the short text the next release
+ * opens with (#591): plain Markdown, no frontmatter. It goes directly under the
+ * version heading, so the GitHub Release, which copies that section, opens with
+ * it too. `--release` refuses without it unless `--no-announcement` is given.
+ *
+ * `--check` validates every fragment and the announcement, and fails when CHANGELOG.md carries an
  * entry under `[Unreleased]` (it may hold only the note). `--preview` prints
  * CHANGELOG.md with the fragments shown as `[Unreleased]`, as the example site
  * renders it. `--release` writes them into `## [x.y.z] — date`, moves the
@@ -35,6 +40,8 @@ import { compareCodeUnit } from '../lib/vocabulary-core.mjs';
 
 export const DEFAULT_CHANGELOG = 'CHANGELOG.md';
 export const DEFAULT_DIR = 'docs/changelog/unreleased';
+/** The release announcement's file name in the fragments folder. */
+export const ANNOUNCEMENT = 'ANNOUNCEMENT.md';
 
 /** The only content `## [Unreleased]` may hold in the committed CHANGELOG.md. */
 export const UNRELEASED_NOTE =
@@ -134,10 +141,32 @@ function bodyProblem(body) {
   return null;
 }
 
-/** Every fragment in `dir` (README.md skipped): numbered ones by number, then the rest by name. */
+/**
+ * The announcement of the next release, or null when `dir` has none. Throws on
+ * a text that would break CHANGELOG.md or be cut short in the GitHub Release.
+ * @returns {string | null}
+ */
+export function readAnnouncement(dir) {
+  const file = path.join(dir, ANNOUNCEMENT);
+  if (!existsSync(file)) return null;
+  const text = readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim();
+  if (text === '') throw new Error(`${ANNOUNCEMENT}: the announcement is empty; write it or delete the file`);
+  const problem = bodyProblem(text);
+  if (problem) throw new Error(`${ANNOUNCEMENT}: ${problem.replace('the entry', 'the announcement')}`);
+  // The readers of CHANGELOG.md end a version at these lines, also inside a code fence.
+  const cut = /^(?:## | {0,3}\[[^\]]+\]:\s).*$/m.exec(text);
+  if (cut) {
+    throw new Error(
+      `${ANNOUNCEMENT}: ${JSON.stringify(cut[0].trim())} would end the version's section early (no "## " line, no "[x]: url" definition)`,
+    );
+  }
+  return text;
+}
+
+/** Every fragment in `dir` (README.md and the announcement skipped): numbered ones by number, then the rest by name. */
 export function readFragments(dir) {
   if (!existsSync(dir)) return [];
-  const names = readdirSync(dir).filter((n) => n !== 'README.md' && !n.startsWith('.'));
+  const names = readdirSync(dir).filter((n) => n !== 'README.md' && n !== ANNOUNCEMENT && !n.startsWith('.'));
   const fragments = [];
   const errors = [];
   for (const name of names) {
@@ -212,17 +241,29 @@ export function changelogProblems(changelog) {
   return [];
 }
 
-/** CHANGELOG.md with the fragments shown as `[Unreleased]` (what the site renders). */
-export function withUnreleased(changelog, fragments) {
+/**
+ * CHANGELOG.md with the announcement and the fragments shown as `[Unreleased]` (what the site renders).
+ * @param {string} changelog
+ * @param {{ section: string, body: string }[]} fragments
+ * @param {string | null} [announcement]
+ * @returns {string}
+ */
+export function withUnreleased(changelog, fragments, announcement = null) {
   const span = unreleasedSpan(changelog);
   if (!span) return changelog;
-  const rendered = renderUnreleased(fragments);
+  const rendered = [announcement, renderUnreleased(fragments)].filter(Boolean).join('\n\n');
   const middle = rendered === '' ? '\n\n' : `\n\n${rendered}\n\n`;
   return changelog.slice(0, span.start) + middle + changelog.slice(span.end);
 }
 
-/** CHANGELOG.md after releasing `version`: a new section and moved compare links. */
-export function releaseChangelog(changelog, fragments, { version, date }) {
+/**
+ * CHANGELOG.md after releasing `version`: a new section and moved compare links.
+ * @param {string} changelog
+ * @param {{ section: string, body: string }[]} fragments
+ * @param {{ version: string, date: string, announcement?: string | null }} release
+ * @returns {string}
+ */
+export function releaseChangelog(changelog, fragments, { version, date, announcement = null }) {
   if (!VERSION_RE.test(version)) throw new Error(`"${version}" is not a version (x.y.z or x.y.z-pre, no "v")`);
   const parsed = new Date(`${date}T00:00:00Z`);
   if (!DATE_RE.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
@@ -247,7 +288,8 @@ export function releaseChangelog(changelog, fragments, { version, date }) {
   const links = inEol(`[Unreleased]: ${base}/compare/v${version}...HEAD\n[${version}]: ${base}/compare/${previous}...v${version}`);
   const withLinks = changelog.slice(0, link.index) + links + changelog.slice(link.index + line.length);
   const span = unreleasedSpan(withLinks);
-  const section = `## [${version}] — ${date}\n\n${renderUnreleased(fragments)}\n\n`;
+  const body = [announcement, renderUnreleased(fragments)].filter(Boolean).join('\n\n');
+  const section = `## [${version}] — ${date}\n\n${body}\n\n`;
   return withLinks.slice(0, span.start) + inEol(`\n\n${UNRELEASED_NOTE}\n\n${section}`) + withLinks.slice(span.end);
 }
 
@@ -291,7 +333,7 @@ export function applyRelease({ changelogPath, dir, fragments, released }, fsOps 
 }
 
 function parseArgs(argv) {
-  const opts = { mode: null, changelog: DEFAULT_CHANGELOG, dir: DEFAULT_DIR, version: null, date: null };
+  const opts = { mode: null, changelog: DEFAULT_CHANGELOG, dir: DEFAULT_DIR, version: null, date: null, noAnnouncement: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const mode = { '--check': 'check', '--preview': 'preview', '--release': 'release' }[arg];
@@ -299,7 +341,8 @@ function parseArgs(argv) {
       if (opts.mode && opts.mode !== mode) throw new Error('give only one of --check, --preview, --release');
       opts.mode = mode;
       if (mode === 'release') opts.version = argv[++i] ?? '';
-    } else if (arg === '--date') opts.date = argv[++i] ?? '';
+    } else if (arg === '--no-announcement') opts.noAnnouncement = true;
+    else if (arg === '--date') opts.date = argv[++i] ?? '';
     else if (arg === '--changelog') opts.changelog = argv[++i] ?? '';
     else if (arg === '--dir') opts.dir = argv[++i] ?? '';
     else throw new Error(`unknown argument ${JSON.stringify(arg)}`);
@@ -308,7 +351,7 @@ function parseArgs(argv) {
 }
 
 const USAGE =
-  'Usage: changelog.mjs --check | --preview | --release <x.y.z> [--date YYYY-MM-DD] [--changelog <path>] [--dir <path>]';
+  'Usage: changelog.mjs --check | --preview | --release <x.y.z> [--date YYYY-MM-DD] [--no-announcement] [--changelog <path>] [--dir <path>]';
 
 export function run(argv) {
   let opts;
@@ -328,8 +371,10 @@ export function run(argv) {
   }
   const changelog = readFileSync(opts.changelog, 'utf8');
   let fragments;
+  let announcement;
   try {
     fragments = readFragments(opts.dir);
+    announcement = readAnnouncement(opts.dir);
   } catch (err) {
     console.error(`changelog: FAILED — bad fragments in ${opts.dir}/:`);
     for (const line of String(err instanceof Error ? err.message : err).split('\n')) console.error(`  ✖ ${line}`);
@@ -342,29 +387,38 @@ export function run(argv) {
       for (const p of problems) console.error(`  ✖ ${p}`);
       return 1;
     }
-    console.log(`changelog: OK — ${fragments.length} fragment(s) in ${opts.dir}/, [Unreleased] holds only the note.`);
+    console.log(`changelog: OK — ${fragments.length} fragment(s) in ${opts.dir}/, ${announcement ? 'an announcement' : 'no announcement yet'}, [Unreleased] holds only the note.`);
     return 0;
   }
   if (opts.mode === 'preview') {
-    process.stdout.write(withUnreleased(changelog, fragments));
+    process.stdout.write(withUnreleased(changelog, fragments, announcement));
     return 0;
+  }
+  if (opts.noAnnouncement === (announcement !== null)) {
+    console.error(
+      announcement === null
+        ? `changelog: release refused — ${opts.dir}/${ANNOUNCEMENT} is missing. Write the text the release opens with, or pass --no-announcement.`
+        : `changelog: release refused — --no-announcement was given, but ${opts.dir}/${ANNOUNCEMENT} exists. Drop one of them.`,
+    );
+    return 1;
   }
   const date = opts.date ?? new Date().toISOString().slice(0, 10);
   let released;
   try {
-    released = releaseChangelog(changelog, fragments, { version: opts.version, date });
+    released = releaseChangelog(changelog, fragments, { version: opts.version, date, announcement });
   } catch (err) {
     console.error(`changelog: release refused — ${err instanceof Error ? err.message : err}`);
     return 1;
   }
+  const consumed = announcement === null ? fragments : [...fragments, { name: ANNOUNCEMENT }];
   try {
-    applyRelease({ changelogPath: opts.changelog, dir: opts.dir, fragments, released });
+    applyRelease({ changelogPath: opts.changelog, dir: opts.dir, fragments: consumed, released });
   } catch (err) {
     console.error(`changelog: release failed — ${err instanceof Error ? err.message : err}`);
     return 1;
   }
   console.log(
-    `changelog: released ${opts.version} (${date}) from ${fragments.length} fragment(s); deleted them from ${opts.dir}/.`,
+    `changelog: released ${opts.version} (${date}) from ${fragments.length} fragment(s)${announcement ? ' and the announcement' : ''}; deleted them from ${opts.dir}/.`,
   );
   return 0;
 }

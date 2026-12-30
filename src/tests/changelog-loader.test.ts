@@ -124,6 +124,12 @@ describe('withRepoChangelog (#192)', () => {
     expect(html).toContain('## [0.1.0]\n\n- one');
   });
 
+  it('opens [Unreleased] with the release announcement (#591)', async () => {
+    const t = setup(WITH_NOTE, { 'ANNOUNCEMENT.md': '**Upgrade now.**\n', '7-x.md': frag('Added', '- **New (#7).**') });
+    await t.loader.load(t.context);
+    expect(t.entries.get('changelog/releases')?.rendered?.html).toContain('## [Unreleased]\n\n**Upgrade now.**\n\n### Added');
+  });
+
   it('fails the build on a bad fragment, naming it', async () => {
     const t = setup(WITH_NOTE, { '7-x.md': frag('Nope', '- x') });
     await expect(t.loader.load(t.context)).rejects.toThrow(/7-x\.md/);

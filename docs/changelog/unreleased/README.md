@@ -35,12 +35,37 @@ section: Added
   fragments with one number by name). Fragments without a number follow, by
   name. Merge order never matters.
 
-`pnpm validate:changelog` checks every fragment (CI runs it), and
+`pnpm validate:changelog` checks every fragment and the announcement (CI runs it), and
 `pnpm changelog:preview` prints `CHANGELOG.md` with the fragments in place. The
 example site shows them as `[Unreleased]` on its release-history page.
 
+## The release announcement
+
+`ANNOUNCEMENT.md` in this folder is the short text the next release opens with.
+It goes directly under the version heading in `CHANGELOG.md`, above the entries,
+and the GitHub Release copies that section, so both open with the same message.
+
+Write it for a developer who maintains a site built with the toolkit and has to
+decide whether to upgrade:
+
+1. A bold bottom line: what they get, and whether they must act.
+2. What to do, with the command. Link the migration guide when there is one.
+3. A few bullets on what they can now do. The entries below it carry the detail.
+
+- The file is plain Markdown without frontmatter, and without headings, `## `
+  lines in a code block, or `[x]: url` definitions: they would end the
+  version's section early.
+- Link files as the entries do, relative to the repository root (`docs/…`).
+  GitHub points such links on the release page at that release's tag.
+- State only what the entries support. An agent may draft it, for example with
+  the `comms-cleo` profile. A maintainer approves it by merging the PR. CI
+  checks the format and never writes the text.
+- Write it when you prepare the release, not in each feature PR. An entry added
+  after it can change what it should say, so read it again before you tag.
+
 ## At release time
 
-`pnpm changelog:release <x.y.z>` writes the fragments into a
+`pnpm changelog:release <x.y.z>` writes the announcement and the fragments into a
 `## [x.y.z] — <date>` section, moves the compare links and deletes the released
-fragments. See [Releasing](../../operations/releasing.md).
+files. Without an announcement it refuses, unless you pass `--no-announcement`,
+for example for a small patch. See [Releasing](../../operations/releasing.md).
