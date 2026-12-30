@@ -94,7 +94,7 @@ const QUOTE_PAIRS: ReadonlyArray<readonly [open: string, close: string]> = [
  * straight and typographic quote pairs (#81) so a SmartyPants-curled delimiter is
  * still treated as a delimiter, not part of the value.
  */
-function stripQuotes(value: string): string {
+export function stripQuotes(value: string): string {
   if (value.length >= 2) {
     for (const [open, close] of QUOTE_PAIRS) {
       if (value.startsWith(open) && value.endsWith(close)) {

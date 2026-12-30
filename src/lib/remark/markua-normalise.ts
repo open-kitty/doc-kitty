@@ -354,7 +354,7 @@ function renderBlocks(
       const container: ContainerDirective = {
         type: 'containerDirective',
         name: block.directiveName,
-        attributes: {},
+        attributes: block.authoredClass === undefined ? {} : { class: block.authoredClass },
         children: renderBlocks(block.children, opaque, processor),
       };
       out.push(container);

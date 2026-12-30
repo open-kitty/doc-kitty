@@ -10,6 +10,7 @@ import markuaCallouts from '../remark/markua-callouts.js';
 import markuaFigure from '../rehype/markua-figure.js';
 import markuaTocDemote from '../rehype/markua-toc-demote.js';
 import { guardDeck } from '../markua/deck-guard.js';
+import type { DirectivePlugin } from '../directive-plugins.js';
 
 /**
  * The opt-in Markua seam, registered ONLY when `defineDocKittyIntegrations({
@@ -34,8 +35,12 @@ import { guardDeck } from '../markua/deck-guard.js';
  * the re-derive-parity guard (`glossary-substrate-parity.test.ts`, S-04) is the
  * authority — it reds if a build remark stage is not mirrored or consciously
  * excluded, so prose and gate cannot drift.
+ *
+ * `directivePlugins` are the adopter's own (ADR-0101), placed right before
+ * `markuaCallouts`, which then leaves the blocks they claimed alone. With none, the
+ * registered list is exactly the one above.
  */
-export function markuaIntegration(): AstroIntegration {
+export function markuaIntegration(directivePlugins: readonly DirectivePlugin[] = []): AstroIntegration {
   return {
     name: 'doc-kitty:markua',
     hooks: {
@@ -65,7 +70,9 @@ export function markuaIntegration(): AstroIntegration {
               markuaNormalise,
               guardDeck(markuaFootnotes),
               markuaAttributes,
-              markuaCallouts,
+              ...(directivePlugins.length > 0
+                ? [...directivePlugins, [markuaCallouts, { keepClaimed: true }] as [typeof markuaCallouts, { keepClaimed: boolean }]]
+                : [markuaCallouts]),
             ],
             // Rehype (user stage, before `rehypeImages`/`rehypeHeadingIds`).
             // `markuaFigure` is also registered BARE (D4/C-COMPOSE-05): it wraps

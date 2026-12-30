@@ -52,7 +52,7 @@
  * from is {@link REDERIVE_REMARK_PLUGINS} below — this factory consumes the SAME
  * array, so the two cannot silently disagree.
  */
-import { unified } from 'unified';
+import { unified, type PluggableList, type Plugin } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkSmartypants from 'remark-smartypants';
@@ -61,6 +61,7 @@ import markuaNormalise from '../remark/markua-normalise.js';
 import markuaFootnotes from '../remark/markua-footnotes.js';
 import markuaAttributes from '../remark/markua-attributes.js';
 import markuaCallouts from '../remark/markua-callouts.js';
+import type { DirectivePlugin } from '../directive-plugins.js';
 
 /** When a mirrored plugin is attached: always, or only under `opts.directive`. */
 type RemarkPluginWhen = 'always' | 'directive' | 'markua';
@@ -106,6 +107,10 @@ export interface PageProcessorOptions {
    * the directive pass, which they run on: Markua compiles to `containerDirective`
    * nodes. Off → the processor is byte-identical to the pre-Markua one (#113). */
   markua?: boolean;
+  /** The adopter's directive plugins (ADR-0101), replayed at the build's position:
+   * right before `markuaCallouts`, or last when the site has no Markua. Implies the
+   * directive pass. */
+  directivePlugins?: readonly DirectivePlugin[];
   /* mdx?: boolean — reserved; deferred with remark-mdx (issue #16 reduced scope). */
 }
 
@@ -122,11 +127,17 @@ export function createPageProcessor(opts: PageProcessorOptions = {}) {
   // this factory and the parity guard share one authority (issue #35 / D-1).
   // Applied as one PluggableList after the base parser — same runtime pipeline as
   // the former `.use(gfm).use(smartypants)[.use(directive)]` chain.
-  const plugins = REDERIVE_REMARK_PLUGINS.filter(
+  const custom = opts.directivePlugins ?? [];
+  const directive = opts.directive || opts.markua || custom.length > 0;
+  const plugins: PluggableList = REDERIVE_REMARK_PLUGINS.filter(
     ({ when }) =>
       when === 'always' ||
-      (when === 'directive' && (opts.directive || opts.markua)) ||
+      (when === 'directive' && directive) ||
       (when === 'markua' && opts.markua),
   ).map(({ plugin }) => plugin);
+  if (custom.length > 0) {
+    if (opts.markua) plugins.splice(plugins.indexOf(markuaCallouts as unknown as Plugin), 1, ...custom, [markuaCallouts, { keepClaimed: true }]);
+    else plugins.push(...custom);
+  }
   return unified().use(remarkParse).use(plugins);
 }

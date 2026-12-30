@@ -45,6 +45,7 @@
  */
 import process from 'node:process';
 import { getCollection } from 'astro:content';
+import type { Processor } from 'unified';
 import type { Props as StarlightRoute } from '@astrojs/starlight/props';
 import { buildDocsIndex, collectDocEntries } from '../../lib/docs-index.js';
 
@@ -64,6 +65,7 @@ import {
 import { DK_MARKUA_ENV } from '../../lib/internal-env.mjs';
 import { loadGlossary } from '../../lib/glossary/load.js';
 import { createPageProcessor } from '../../lib/glossary/page-processor.js';
+import { publishedDirectivePlugins, replayPage } from '../../lib/directive-plugins.js';
 import { DEFAULT_IGNORE_LIST } from '../../lib/glossary/ignore-list.js';
 import { glossaryTermUrl } from '../../lib/glossary/resolve.js';
 import type { SharedTermIndex, GlossaryLinkUsed } from '../../lib/glossary/types.js';
@@ -100,6 +102,7 @@ function linksForBody(
   index: SharedTermIndex,
   ignoreList: ReadonlySet<string>,
   autolink: boolean,
+  filePath: string | undefined,
 ): GlossaryLinkUsed[] {
   // Build the shared re-derive processor (issue #16) and run BOTH phases —
   // `runSync(parse(...))` (issue #20) — so the tree matches the build substrate:
@@ -113,8 +116,10 @@ function linksForBody(
   // remark-directive has no transformer, so `runSync` leaves the `textDirective`
   // node intact for the `glossary-term` pass below.
   // Markua sites replay the four Markua passes too (#113), else `A>` etc. stay literal text.
-  const p = createPageProcessor({ directive: true, markua: process.env[DK_MARKUA_ENV] === 'on' });
-  const tree = p.runSync(p.parse(body)) as unknown as MdRoot;
+  // The site's own directive plugins (ADR-0101) are replayed for the same reason.
+  const directivePlugins = publishedDirectivePlugins();
+  const p = createPageProcessor({ directive: true, markua: process.env[DK_MARKUA_ENV] === 'on', directivePlugins });
+  const tree = replayPage(p as unknown as Processor, body, filePath, directivePlugins) as unknown as MdRoot;
 
   // WP05: turn every resolvable `:term` directive into the shared glossary link
   // node. A no-op message sink stands in for the vfile (warnings are the build
@@ -201,7 +206,9 @@ if (
   loaded.present &&
   loaded.index.bySurface.size > 0 &&
   data.kind !== 'Presentation' &&
-  typeof route.entry.body === 'string'
+  typeof route.entry.body === 'string' &&
+  // An empty body uses no term. Starlight's own 404 entry is one, and has no source file.
+  route.entry.body.trim() !== ''
 ) {
   const autolink = data.glossary_autolink !== false;
   const pageContext =
@@ -212,6 +219,7 @@ if (
     loaded.index,
     DEFAULT_IGNORE_LIST, // out-of-map (WP08): thread shared ignore-list so re-derive matches the pipeline (WP07 handoff)
     autolink,
+    route.entry.filePath,
   );
 }
 

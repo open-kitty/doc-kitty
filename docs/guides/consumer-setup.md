@@ -2,7 +2,7 @@
 title: Consumer setup — build a docsite from the published toolkit
 description: The install → configure → theme → build path for a net-new adopter, using only the published @open-kitty/doc-toolkit surface.
 doc_status: active
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Guide
 kind: How-To
 tags: [adoption, setup, consumer, theming, release]
@@ -2260,6 +2260,57 @@ option does nothing on a `kind: Presentation` page, because a deck does not load
 the aside styles. With the option off, which is the default, every blockquote
 renders as before. See
 [ADR-0068](../adr/0068-github-alerts-as-starlight-asides.md).
+
+## Optional: Your own directives
+
+A site can add its own block, such as `:::recipe`, with a remark plugin. The plugin
+claims a block by setting `data.hName`, the HTML element to render:
+
+```js
+// recipes.mjs
+export default function recipes() {
+  const visit = (node) => {
+    if (node.type === 'containerDirective' && node.name === 'recipe') {
+      node.data = { hName: 'section', hProperties: { className: ['recipe'], id: node.attributes?.id } };
+    }
+    node.children?.forEach(visit);
+  };
+  return visit;
+}
+```
+
+```js
+import recipes from './recipes.mjs';
+
+defineDocKittyIntegrations({
+  // …
+  markdown: { directivePlugins: [recipes] }, // or [[recipes, { an: 'option' }]]
+});
+```
+
+It works with Markua on or off. A block no plugin claims renders as it did before.
+
+With Markua on, a blurb can carry a class of your own: `{blurb, class: focus}`. It
+reaches your plugin as a block named `generic` with `node.attributes.class` set to
+`focus`. Markua's own classes, such as `warning`, set the block's name instead. The
+names `note`, `caution` and `danger` are not passed on.
+
+These rules apply:
+
+- **Some names are taken**, even when your plugin claims them. Starlight turns the
+  blocks `note`, `tip`, `caution` and `danger` into asides. The toolkit handles `:term`
+  on a site with a glossary, and `::gherkin` with the `gherkin` option on.
+- **Keep the plugin synchronous, with the same result each time.** On a site with a
+  glossary it runs a second time for each page, to list the terms the page uses.
+- **After you change a plugin, build with `astro build --force`.** For `astro dev`,
+  restart it with `--force`. Astro keeps rendered pages and does not notice a change in
+  a plugin's code.
+- **Style the element yourself**, in a theme or a stylesheet of your own.
+
+The plugins run after `remark-directive` and Markua's normalise, footnotes and
+attributes passes, and before Markua's callouts, the glossary and Starlight's
+asides. You can rely on that order: changing it is a breaking change. See
+[ADR-0101](../adr/0101-site-directive-plugins.md).
 
 ## Optional: OpenAPI reference pages
 

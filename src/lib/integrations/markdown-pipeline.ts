@@ -131,12 +131,13 @@ export function baseAbsoluteLinksIntegration(
  * MUST be registered EXACTLY ONCE — a double registration (glossary + markua both
  * adding it) or a silent non-registration is the ownership bug the squad flagged.
  * So it is hoisted OUT of `glossaryIntegration` into this dedicated owner, added
- * to the array gated on `(glossaryActive || markuaActive)` and PREPENDED before
+ * to the array gated on `(glossaryActive || markuaActive)`, or a site's own
+ * `markdown.directivePlugins` (ADR-0101), and PREPENDED before
  * both the markua and glossary integrations. Because `updateConfig` APPENDS to
  * `markdown.remarkPlugins`, prepending this owner keeps the combined order leading
  * with `remarkDirective` — ahead of both Markua's `normalise → attributes →
  * callouts` and the glossary's `term → autolink`, identical to the pre-hoist
- * glossary order. With BOTH features off this integration is omitted entirely, so
+ * glossary order. With ALL of them off this integration is omitted entirely, so
  * the array stays byte-identical (FR-011/NFR-001).
  */
 export const directiveIntegration: AstroIntegration = {

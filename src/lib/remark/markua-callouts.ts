@@ -247,8 +247,12 @@ function mapDirective(node: ContainerDirective, forceTheme: boolean): void {
  * Presentation` page always emits the self-contained `dk-callout` hast, never the
  * native `starlight-aside` (which `DeckLayout.astro` has no CSS for). Off a deck
  * `forceTheme` is `false`, so behaviour is byte-identical to before T002.
+ *
+ * `keepClaimed` (ADR-0101) is set only on a site with `markdown.directivePlugins`: a
+ * directive that already has `data.hName` belongs to one of them and is left as it is.
+ * Directives inside it are still mapped.
  */
-export default function markuaCallouts() {
+export default function markuaCallouts({ keepClaimed = false }: { keepClaimed?: boolean } = {}) {
   return function transformer(tree: MdastLike, file?: MarkuaCalloutsVFile): void {
     const forceTheme = isPresentationFile(file);
     const walk = (node: MdastLike): void => {
@@ -258,7 +262,9 @@ export default function markuaCallouts() {
       // nested callout's body is emitted before its container's children move.
       for (const child of children) walk(child);
       for (const child of children) {
-        if (isContainerDirective(child)) mapDirective(child, forceTheme);
+        if (!isContainerDirective(child)) continue;
+        if (keepClaimed && (child.data as HastData | undefined)?.hName !== undefined) continue;
+        mapDirective(child, forceTheme);
       }
     };
     walk(tree);
