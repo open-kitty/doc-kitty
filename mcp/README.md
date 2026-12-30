@@ -42,7 +42,7 @@ it from source with `pnpm pack --filter @open-kitty/doc-kitty-mcp` and install
 the tarball. Then launch `doc-kitty-mcp --site <url>` or `--dir <path>`. The launch
 line is exactly the one the toolkit emits into `_links.mcp.usage` and
 `llms.txt` when a site opts in with `links.mcp`; both surfaces name the
-package and point at the guide's build-from-source section.
+package and link the guide's install from the GitHub Release.
 
 ## What you get
 

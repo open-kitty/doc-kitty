@@ -3,9 +3,9 @@
  * the machine index carries `_links.mcp` and llms.txt gains its one-line
  * mention; the default (`mcp` unset or false) emits neither, byte-compatibly.
  *
- * #307/#408: both surfaces name `@open-kitty/doc-kitty-mcp` on GitHub Packages
- * and keep the build-from-source link (a stable anchor), never an `npm:` URL
- * form: the registry needs a token, so the link stays the no-token path.
+ * #555: both surfaces name `@open-kitty/doc-kitty-mcp` and link the install
+ * from the GitHub Release, the route that needs no token. Never an `npm:` URL
+ * form (#307): the registry needs a token.
  * Route-level unit tests with a mocked collection — the example site itself
  * ships with the knob OFF.
  */
@@ -21,7 +21,7 @@ vi.mock('astro:content', () => ({
 
 const { agentIndexRoute } = await import('../lib/routes/agent-index.js');
 const { llmsTxtRoute } = await import('../lib/routes/llms-txt.js');
-const { MCP_BUILD_FROM_SOURCE_URL } = await import('../lib/routes/shared.js');
+const { MCP_INSTALL_URL } = await import('../lib/routes/shared.js');
 
 const SITE = new URL('https://docs.example/');
 
@@ -45,8 +45,8 @@ async function getLlmsTxt(links?: { mcp?: boolean }) {
 
 // Pinned independently of the exported constant so a change to it is a
 // deliberate, visible test edit (deployed sites bake this URL in).
-const BUILD_FROM_SOURCE =
-  'https://github.com/open-kitty/doc-kitty/blob/main/docs/guides/mcp-server-quickstart.md#build-from-source';
+const INSTALL_FROM_RELEASE =
+  'https://github.com/open-kitty/doc-kitty/blob/main/docs/guides/mcp-server-quickstart.md#install-from-the-github-release';
 
 describe('links.mcp (FR-009)', () => {
   it('is off by default: no _links.mcp and no llms.txt mention', async () => {
@@ -65,12 +65,12 @@ describe('links.mcp (FR-009)', () => {
     expect(llms).not.toContain('doc-kitty-mcp');
   });
 
-  it('points at the build-from-source instructions, never an uninstallable npm name (#307)', async () => {
+  it('points at the token-free release install, never an npm name (#307, #555)', async () => {
     vi.stubEnv('BASE_URL', '/docs');
     const index = await getIndex({ mcp: true });
     expect(index._links.mcp).toEqual({
-      href: BUILD_FROM_SOURCE,
-      title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: see href)',
+      href: INSTALL_FROM_RELEASE,
+      title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp, installs from the GitHub Release without a token: see href)',
       usage: 'doc-kitty-mcp --site https://docs.example/docs',
     });
 
@@ -78,7 +78,7 @@ describe('links.mcp (FR-009)', () => {
     expect(llms).not.toContain('npm:');
     const mcpLines = llms.split('\n').filter((line) => line.startsWith('MCP server'));
     expect(mcpLines).toEqual([
-      'MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: ' + BUILD_FROM_SOURCE + '): ' +
+      'MCP server (@open-kitty/doc-kitty-mcp, installs from the GitHub Release without a token: ' + INSTALL_FROM_RELEASE + '): ' +
         'once installed, doc-kitty-mcp --site https://docs.example/docs serves the machine index ' +
         '(https://docs.example/docs/api/index.json) to MCP clients',
     ]);
@@ -91,7 +91,9 @@ describe('links.mcp (FR-009)', () => {
       fileURLToPath(new URL('../../docs/guides/mcp-server-quickstart.md', import.meta.url)),
       'utf8',
     );
-    expect(MCP_BUILD_FROM_SOURCE_URL).toBe(BUILD_FROM_SOURCE);
+    expect(MCP_INSTALL_URL).toBe(INSTALL_FROM_RELEASE);
+    expect(quickstart.split('\n')).toContain('## Install from the GitHub Release');
+    // Sites built with 0.11.0 and earlier link this one (#408): keep it.
     expect(quickstart.split('\n')).toContain('## Build from source');
   });
 });

@@ -2,7 +2,7 @@
 title: "ADR-0073: One generic MCP server over published artifacts"
 description: One runtime-configured MCP server consumes any DocKitty site's published artifacts over stdio; per-consumer codegen is rejected with a recorded re-trigger.
 doc_status: active
-updated: 2026-11-21T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: ADR
 kind: ADR
 authors:
@@ -26,6 +26,25 @@ Decision 9's pointer `href` is amended by the
 ([#408](https://github.com/spec-kitty/doc-kitty/issues/408)), `href` points at
 the [build-from-source steps](../guides/mcp-server-quickstart.md#build-from-source)
 and is the link a reader follows; the `npm:` identifier is no longer emitted.
+Since [#555](https://github.com/open-kitty/doc-kitty/issues/555) (30 December
+2026), `href` points at the
+[install from the GitHub Release](../guides/mcp-server-quickstart.md#install-from-the-github-release),
+which needs no token.
+
+The consequence about protocol revisions is amended by
+[#556](https://github.com/open-kitty/doc-kitty/issues/556) (30 December 2026).
+It says a client on a revision older than 2025-11-25 gets
+`UNSUPPORTED_CLIENT_REVISION`. That was never the behaviour. Since
+[#549](https://github.com/open-kitty/doc-kitty/pull/549) the server speaks both
+protocol eras:
+
+- A 2026-07-28 client opens with `server/discover` and is served on that
+  revision.
+- A 2025-era client opens with `initialize`. It gets the revision it asked for
+  when the SDK supports it, otherwise 2025-11-25, and is never refused.
+- Only a client that claims a 2026-era revision the server cannot serve is
+  refused. The error lists the supported revisions, and stderr reports
+  `UNSUPPORTED_CLIENT_REVISION`.
 
 ## Context
 

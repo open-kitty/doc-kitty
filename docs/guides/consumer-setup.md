@@ -551,7 +551,7 @@ npx -y --package=https://github.com/open-kitty/doc-kitty/releases/download/v0.11
 It is also on GitHub Packages (`npm i -g @open-kitty/doc-kitty-mcp@0.11.0`), which
 needs a token with `read:packages`, set up as in
 [Authenticate to GitHub Packages](#1-authenticate-to-github-packages). The advertised pointer names the package
-and links the build-from-source steps, which need no token; see
+and links the install from the GitHub Release; see
 [Let your own site advertise the wiring](./mcp-server-quickstart.md#let-your-own-site-advertise-the-wiring).
 
 On the page route, `agentPageRoute({ links: { index: false } })` drops the `up`

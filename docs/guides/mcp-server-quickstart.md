@@ -2,7 +2,7 @@
 title: MCP server quickstart
 description: Point any MCP client at a published DocKitty site, or at a local build, with the generic doc-kitty-mcp server, so your agent can read your docs.
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Guide
 kind: How-To
 tags: [mcp, agents, interoperability]
@@ -105,7 +105,7 @@ Standalone smoke: launch with `--site` or `--dir` and drive it with
 ```bash
 cd my-docs-repo
 npx astro build            # or the repo's own build
-doc-kitty-mcp --dir ./dist # the bin you built from source above
+doc-kitty-mcp --dir ./dist # the bin you installed above
 ```
 
 Links embedded in answers resolve against your local build, not the
@@ -116,22 +116,22 @@ build-time baked origin (override with `--link-base <uri>`).
 Pass `links: { mcp: true }` to `agentIndexRoute` (and to `llmsTxtRoute` for
 the human-facing line). It is opt-in and defaults to off.
 
-Both surfaces name the package, `@open-kitty/doc-kitty-mcp` on GitHub
-Packages, and link [Build from source](#build-from-source), which needs no
-registry token:
+Both surfaces name the package, `@open-kitty/doc-kitty-mcp`, and link
+[Install from the GitHub Release](#install-from-the-github-release), which needs
+no token:
 
 - `/api/index.json` carries `_links.mcp` with `href` set to this page's
-  build-from-source section, a `title` that names the package on GitHub
-  Packages, and `usage` set to the launch line for your site
+  GitHub Release section, a `title` that names the package, and `usage` set to the launch line for your site
   (`doc-kitty-mcp --site <your site URL>`), which works once the server is
   installed.
-- `llms.txt` gains one line: `MCP server (@open-kitty/doc-kitty-mcp on GitHub
-  Packages, or build it from source: <link>): once installed, doc-kitty-mcp
+- `llms.txt` gains one line: `MCP server (@open-kitty/doc-kitty-mcp, installs from
+  the GitHub Release without a token: <link>): once installed, doc-kitty-mcp
   --site <your site URL> serves the machine index (...) to MCP clients`.
 
 With `mcp` unset or `false`, neither surface mentions the server. Sites built
-with a toolkit before 0.9.0 still say "not published yet"; rebuilding with
-0.9.0 or later updates the pointer.
+with toolkit 0.11.0 or earlier still link [Build from source](#build-from-source),
+and before 0.9.0 also say "not published yet"; rebuilding with a later release
+updates the pointer.
 
 ## What you get
 

@@ -19,7 +19,7 @@ import {
   absolute,
   buildIdForBuild,
   docsRoot,
-  MCP_BUILD_FROM_SOURCE_URL,
+  MCP_INSTALL_URL,
   mcpLaunchUsage,
   openApiStampConfig,
   pagedHubListing,
@@ -71,9 +71,9 @@ export interface AgentIndexLinks {
    * OFF: it advertises the Doc-Kitty MCP server, so it is opt-in until a
    * site deliberately wires the server into its agent story. When true, the
    * index carries `_links.mcp` — `{ href, title, usage }`, where `href`
-   * points at the build-from-source instructions while the package is
-   * unpublished (#307; publishing is #408), `title` says so, and `usage` is
-   * the launch command with this site's base URL substituted — and
+   * points at the install from the GitHub Release, which needs no token
+   * (#555), `title` names the package, and `usage` is the launch command
+   * with this site's base URL substituted — and
    * `llms.txt` shows the matching one-liner when the site also passes
    * `links: { mcp: true }` to `llmsTxtRoute`.
    */
@@ -286,15 +286,14 @@ function indexLinks(site: URL | undefined, indexPath: string, declared: Declared
     // ADR-0086: served only when the site has a sub-processor catalog.
     ...(declared.subprocessors ? { subprocessors: { href: absolute(site, '/api/subprocessors.json') } } : {}),
     ...(declared.subprocessorFeed ? { subprocessorFeed: { href: absolute(site, '/subprocessors.xml') } } : {}),
-    // FR-009: the opt-in MCP wiring pointer. #408: `title` names the package
-    // GitHub Packages serves; `href` keeps the build-from-source steps (an
-    // anchor earlier sites baked in), which need no registry token. `usage` is
-    // the launch line of the installed bin.
+    // FR-009: the opt-in MCP wiring pointer. `title` names the package, `href`
+    // is the install that needs no token (#555), and `usage` is the launch line
+    // of the installed bin.
     ...(declared.mcp
       ? {
           mcp: {
-            href: MCP_BUILD_FROM_SOURCE_URL,
-            title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: see href)',
+            href: MCP_INSTALL_URL,
+            title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp, installs from the GitHub Release without a token: see href)',
             usage: mcpLaunchUsage(site),
           },
         }
