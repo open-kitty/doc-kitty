@@ -1,0 +1,5 @@
+---
+const { logo } = Astro.props;
+---
+
+<p class="acme-footer">{logo && <img src={logo.src} width={logo.width} height={logo.height} alt="Acme" />}</p>

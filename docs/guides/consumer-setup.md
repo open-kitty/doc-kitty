@@ -2795,6 +2795,36 @@ The release after 0.2.0 is 0.3.0. These are the changes you may notice:
   sources pruning its pages must set `gherkin.allowEmpty: true`, or pass
   `--allow-empty`, for the build that should delete them.
 
+## Extension points
+
+These are the supported ways to change a site from outside the toolkit. A theme
+package and a few plugins on an unmodified toolkit are enough for a variation of your
+own. A change that breaks one of these is a breaking change, and the changelog says so.
+
+| To change | Use | Details |
+|---|---|---|
+| Colours, type, spacing | A theme's `tokens` (`--dk-*`) and `customCss` | [Section 6](#6-a-consumer-theme--refine---dk--never---sl-) |
+| Logo, favicon, fonts | A theme's `assets` | [A theme in its own package](../architecture/theming.md#a-theme-in-its-own-package) |
+| Header, footer, `<head>`, page hero, metadata band | A theme's `slots`: `dk:site-header`, `dk:site-footer`, `dk:head`, `dk:page-hero`, `dk:metadata-band` | [The slot surface](../architecture/theming.md#the-slot-surface) |
+| The layout of pages of one `kind` | A theme's `layouts` | [The per-kind layouts](../architecture/theming.md#the-per-kind-layouts) |
+| Blocks in Markdown, such as `:::recipe` | `markdown.directivePlugins` | [Your own directives](#optional-your-own-directives) |
+| Frontmatter fields | `docKittyDocsSchema({ extend })` | [Section 4](#4-srccontentconfigts--register-the-collections) |
+| Sections, types, kinds, statuses, checks | The charter, `docs/_meta/charter.yaml` | [Section 8](#8-govern-your-docs--the-documentation-charter) |
+| Machine routes in the agent index, `llms.txt` and footer | `extraSurfaces` | [List your own machine routes](#list-your-own-machine-routes) |
+| Starlight's own options and plugins | `starlight` | [Section 3](#3-astroconfigmjs--wire-the-integrations) |
+
+The other options in this guide, the entry points in the table below and the
+`dockitty-*` commands are supported in the same way.
+
+**Anything else can change without notice.** That includes the toolkit's HTML and
+its `.dk-*` class names where no guide names them, files you can import but no guide
+mentions, the `DK_*` names listed as [internal](#internal-environment-names), and the
+order of the integrations. If you need something that is not in the list, open an issue.
+
+A test builds a site this way on every toolkit change: a theme and a directive plugin
+in a package of their own, on the packed toolkit, with public exports only. The build
+must fail when an export the site needs is removed.
+
 ## What you referenced
 
 Every entry point above is part of the toolkit's published surface:
