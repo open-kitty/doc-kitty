@@ -44,6 +44,12 @@ import {
 } from './integrations/gherkin.js';
 import { glossaryIntegration } from './integrations/glossary.js';
 import { markuaIntegration } from './integrations/markua.js';
+import {
+  directivePluginsIntegration,
+  publishDirectivePlugins,
+  resolveDirectivePlugins,
+  type DocKittyMarkdownOptions,
+} from './directive-plugins.js';
 import { githubAlertsIntegration } from './integrations/github-alerts.js';
 import { diagramsIntegration } from './integrations/diagrams.js';
 import { schematicIntegration } from './integrations/schematic.js';
@@ -352,6 +358,20 @@ export interface DocKittyOptions {
    * on for the example.
    */
   markua?: boolean;
+  /**
+   * DocKitty's own Markdown options (#577, ADR-0101). `directivePlugins` are remark
+   * plugins for a site's own `:::block`, `::block` or `:block` directives. Each entry is
+   * a plugin function or `[plugin, options]`. Absent or `[]` changes nothing.
+   *
+   * They run after `remark-directive` and Markua's normalise, footnotes and attributes
+   * passes, and before Markua's callouts, the glossary and Starlight's asides. That
+   * order is public contract, with Markua on or off.
+   *
+   * A plugin claims a directive by setting `data.hName` on it; an unclaimed one renders
+   * as it does without the option. Plugins must be synchronous and give the same result
+   * each time: a site with a glossary runs them again per page to list the terms used.
+   */
+  markdown?: DocKittyMarkdownOptions;
   /**
    * Opt-in GitHub alert blockquotes (#250, ADR-0068). **Default off**, so a site
    * that leaves it unset renders byte-identically. Set `true` to render a
@@ -761,6 +781,7 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     diagrams = false,
     plantumlAllowExternal,
     markua = false,
+    markdown,
     githubAlerts = false,
     tomAnnex = false,
     tocRail = true,
@@ -794,6 +815,8 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
   // runs, and published for the carriers and routes, which must not import this
   // module. `chromeOptions()` is the one reader, and it owns the defaults.
   assertBoolean(tocRail, 'tocRail');
+  const directivePlugins = resolveDirectivePlugins(markdown);
+  publishDirectivePlugins(directivePlugins);
   const chromeInput = validateChromeOptions({ sidebar: sidebarChromeInput, metadataBlocks, footer, pageFormats, repository, printControl, feedback });
   setInternalEnv(DK_CHROME_OPTIONS_ENV, JSON.stringify(chromeInput));
 
@@ -1137,23 +1160,26 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
     // the spread below is then byte-identical to the pre-M5 array (zero cost).
     ...(diagrams ? [diagramsIntegration] : []),
     // SINGLE `remark-directive` owner (ADR-0030 D-07): registered EXACTLY ONCE,
-    // gated on (glossary OR markua), and PREPENDED before BOTH the markua and
+    // gated on (glossary OR markua OR directive plugins), and PREPENDED before BOTH the markua and
     // glossary integrations. `updateConfig` APPENDS to `markdown.remarkPlugins`,
     // so prepending this owner makes `remarkDirective` lead the combined order —
     // ahead of Markua's `normalise → attributes → callouts` AND the glossary's
     // `term → autolink` (identical to the pre-hoist glossary order). A double
     // registration or a silent non-registration is the exact ownership bug the
     // squad flagged; the `glossary-active / markua-inactive` counting assertion
-    // (markua-attributes.test.ts) locks it. Omitted when both features are off →
+    // (markua-attributes.test.ts) locks it. Omitted when all are off →
     // byte-identical array (FR-011/NFR-001).
-    ...(glossaryActive || markuaActive ? [directiveIntegration] : []),
+    ...(glossaryActive || markuaActive || directivePlugins.length > 0 ? [directiveIntegration] : []),
     // Opt-in Markua seam (ADR-0030; FR-005/006/007/011): PREPENDED before
     // Starlight when `markua: true`, mirroring the diagrams shape, so its remark
     // plugins run BEFORE Starlight's `remarkAsides` — WP04's mapped-directive
     // asides must already be present when `remarkAsides` visits (the native-aside
     // consumption ordering; WP10's `T>`→`starlight-aside--tip` assertion fails
     // loudly on a reorder). Omitted entirely when off — byte-identical (NFR-001).
-    ...(markuaActive ? [markuaIntegration()] : []),
+    // The site's own directive plugins (ADR-0101) sit inside it, before the callouts,
+    // or take its place in the order when Markua is off.
+    ...(markuaActive ? [markuaIntegration(directivePlugins)] : []),
+    ...(!markuaActive && directivePlugins.length > 0 ? [directivePluginsIntegration(directivePlugins)] : []),
     // Presence-gated glossary seam (M4, ADR-0025/0026/0027/0028): PREPENDED before
     // Starlight when `.contextive/definitions.yaml` exists, mirroring the diagrams
     // shape. Omitted entirely when absent — the spread contributes NOTHING, so a

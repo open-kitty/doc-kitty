@@ -2,7 +2,7 @@
 title: Markua subset
 description: "The curated, opt-in Markua subset doc-kitty renders: the five constructs, the callout mapping, the build-time pipeline, and — explicitly — what is out of scope."
 doc_status: active
-updated: 2026-10-19T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Architecture
 kind: Explanation
 authors:
@@ -152,6 +152,11 @@ Doc-kitty's markua plugins are **prepended before `starlight()`** in
 `config.ts`, the same ordering the `diagrams` and glossary integrations already
 rely on — this is what lets Starlight's `remarkAsides` see the constructed
 directives at all.
+
+A site's own directive plugins (`markdown.directivePlugins`) run between the
+attribute-list plugin and callout mapping. Callout mapping then skips a block one
+of them claimed. That position is public contract
+([ADR-0101](../adr/0101-site-directive-plugins.md)).
 
 ## Explicit anchor ids
 

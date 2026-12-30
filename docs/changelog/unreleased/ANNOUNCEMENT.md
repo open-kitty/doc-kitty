@@ -10,6 +10,7 @@ In rare builds, Pagefind 1.5.2 could leave a search file empty or cut off, even 
 Nothing else needs changing. The new features do nothing until you use them:
 
 - [Add your own frontmatter fields](docs/guides/consumer-setup.md#4-srccontentconfigts--register-the-collections) without rebuilding the schema.
+- [Add your own `:::block`](docs/guides/consumer-setup.md#optional-your-own-directives) with a plugin, without forking the toolkit.
 - [Show source links](docs/guides/consumer-setup.md#page-formats-and-the-source-link) for any git server.
 - [Turn off the collapsible outline](docs/architecture/collapsible-toc-rail.md#turning-it-off), for example when a plugin brings its own.
 - [Use the logo in a custom footer, preload fonts and set heading sizes](docs/architecture/theming.md#a-theme-in-its-own-package) from a theme package.
