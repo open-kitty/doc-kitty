@@ -47,7 +47,7 @@ If you just want the commands, this covers
 toolkit from its **GitHub Release**: no account, token or `.npmrc` needed.
 
 ```sh
-pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.11.0/open-kitty-doc-toolkit-0.11.0.tgz astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
+pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.12.0/open-kitty-doc-toolkit-0.12.0.tgz astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
 ```
 
 Each release attaches the toolkit and MCP server tarballs and a `SHA256SUMS`
@@ -77,7 +77,7 @@ works: your account needs no access to `open-kitty/doc-kitty`. It takes **two**
 
 ```sh
 export GITHUB_TOKEN=<your read:packages token>
-pnpm add @open-kitty/doc-toolkit@0.11.0 astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
+pnpm add @open-kitty/doc-toolkit@0.12.0 astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
 ```
 
 Getting `401 Unauthorized` from `pnpm add`? The usual causes: the `_authToken`
@@ -203,9 +203,9 @@ fixture does. Pin the version you want to track:
 
 ```sh
 # from the GitHub Release, no token
-pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.11.0/open-kitty-doc-toolkit-0.11.0.tgz astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
+pnpm add https://github.com/open-kitty/doc-kitty/releases/download/v0.12.0/open-kitty-doc-toolkit-0.12.0.tgz astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
 # or from GitHub Packages, with step 1's token
-pnpm add @open-kitty/doc-toolkit@0.11.0 astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
+pnpm add @open-kitty/doc-toolkit@0.12.0 astro@^7.4.13 @astrojs/starlight@^0.42.6 @astrojs/markdown-remark@^7.3.3 @astrojs/sitemap
 ```
 
 Either way your `package.json` names `@open-kitty/doc-toolkit`, so imports are
@@ -543,12 +543,12 @@ alone. `mcp: true` advertises the generic MCP server,
 Install it from the GitHub Release, with no token:
 
 ```sh
-npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v0.11.0/open-kitty-doc-kitty-mcp-0.11.0.tgz
+npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v0.12.0/open-kitty-doc-kitty-mcp-0.12.0.tgz
 # or run it without installing:
-npx -y --package=https://github.com/open-kitty/doc-kitty/releases/download/v0.11.0/open-kitty-doc-kitty-mcp-0.11.0.tgz doc-kitty-mcp --site <url>
+npx -y --package=https://github.com/open-kitty/doc-kitty/releases/download/v0.12.0/open-kitty-doc-kitty-mcp-0.12.0.tgz doc-kitty-mcp --site <url>
 ```
 
-It is also on GitHub Packages (`npm i -g @open-kitty/doc-kitty-mcp@0.11.0`), which
+It is also on GitHub Packages (`npm i -g @open-kitty/doc-kitty-mcp@0.12.0`), which
 needs a token with `read:packages`, set up as in
 [Authenticate to GitHub Packages](#1-authenticate-to-github-packages). The advertised pointer names the package
 and links the install from the GitHub Release; see

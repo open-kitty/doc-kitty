@@ -2,7 +2,7 @@
 title: Roadmap
 description: "Phased plan for doc-kitty: the tracker's outcome milestones, the epics under them, and each feature's MoSCoW priority and status."
 doc_status: active
-updated: 2026-12-28T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Plan
 kind: Planning
 authors:
@@ -18,7 +18,7 @@ This plan splits the work into an MVP and an extended scope, and prioritizes eac
 feature with MoSCoW. The per-feature detail lives in [features](./features/README.md); the
 reasoning behind the shape lives in the [decision records](../adr/README.md).
 
-**Status (2026-12-28): the toolkit is at `0.11.0`.** The
+**Status (2026-12-30): the toolkit is at `0.12.0`.** The
 MVP and the whole first Should tier shipped by September 2026 (`0.1.0`).
 November and December added OpenAPI pages, print and PDF output, a pack
 reader, large-hub sidebars and listings, the MCP server package, and the
@@ -28,8 +28,10 @@ command paths kept inside the project (#558), release tarballs with
 `SHA256SUMS` (#552) and the move to the EUPL-1.2 licence (#542). `0.11.0`
 adds an optional title backdrop (#562, ADR-0097), labelled table scroll
 regions with opt-in stacked rows (#564, ADR-0098) and visible footer group
-headings (#563), and fixes hero and share images for any `docsDir` (#561). See
-[Where we are now](#where-we-are-now-2026-12-28).
+headings (#563), and fixes hero and share images for any `docsDir` (#561).
+`0.12.0` adds supported ways to extend a site from outside the toolkit
+(#577, #578, #595, #596) and moves to Pagefind 1.6.0 (#588). See
+[Where we are now](#where-we-are-now-2026-12-30).
 
 **Source of truth.** The [tracker](https://github.com/open-kitty/doc-kitty/issues)
 holds the work: its milestones, epics and priorities, as re-triaged on
@@ -209,9 +211,9 @@ still flags as *unproven* is the reuse ceiling: the toolkit is exercised at
 a contract, not a fleet), and there is **no versioned, install-provable release**.
 Those two are what the productization step closed.
 
-## Where we are now (2026-12-28)
+## Where we are now (2026-12-30)
 
-The toolkit is at **`0.11.0`** (2026-12-28). Since `0.1.0` in September it has
+The toolkit is at **`0.12.0`** (2026-12-30). Since `0.1.0` in September it has
 had a release every week or two: OpenAPI pages (`0.6.0`, `0.7.0`), print and
 PDF output, the pack reader, the sidebar child cap and the Kitty Variation
 staged as doctrine (`0.8.0`), paged hub listings (`0.8.1`), the move to the
@@ -219,9 +221,20 @@ staged as doctrine (`0.8.0`), paged hub listings (`0.8.1`), the move to the
 skills in the package (`0.8.4`), the published MCP server and the sub-processor
 catalog (`0.9.0`), themes in their own package (`0.9.1`), and page comments,
 the full-width frame default, confined command paths and the EUPL-1.2 licence
-(`0.10.0`), and the title backdrop, table scroll regions and footer headings
-(`0.11.0`). The
+(`0.10.0`), the title backdrop, table scroll regions and footer headings
+(`0.11.0`), and the extension points for sites and theme packages (`0.12.0`). The
 [changelog](../changelog/releases.md) has every entry.
+
+**`0.12.0` shipped** ways to extend a site without forking the toolkit: its own
+directives (#577, [ADR-0101](../adr/0101-site-directive-plugins.md)),
+frontmatter fields (#578), page types and kinds
+(#278, [ADR-0102](../adr/0102-charter-adds-types-and-kinds.md)) and machine
+routes (#595), and more for a theme in its own package (#581). The consumer
+guide lists the
+[supported extension points](../guides/consumer-setup.md#extension-points)
+(#596). Source links work for self-hosted git servers (#579), and Pagefind
+1.6.0 ends the rare builds with an empty search file (#588). Nothing in it is
+marked breaking.
 
 **`0.11.0` shipped** Operation Open Door (#569): an optional title backdrop
 (#562, [ADR-0097](../adr/0097-optional-title-backdrop.md)), tables in labelled

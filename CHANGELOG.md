@@ -9,6 +9,134 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 <!-- Unreleased entries live in docs/changelog/unreleased/ as one file per change and are written here at release time. Do not add entries here. -->
 
+## [0.12.0] — 2026-12-30
+
+**This release fixes a rare search problem and gives you more supported ways to extend your site. For the search fix, you need to update Pagefind in your own lockfile.**
+
+In rare builds, Pagefind 1.5.2 could leave a search file empty or cut off, even though the build succeeded. Pagefind 1.6.0 fixes this. Run the command for your package manager:
+
+- pnpm: `pnpm update --depth Infinity pagefind`
+- npm: `npm update pagefind`
+
+**Exception:** stay on Pagefind 1.5.2 if you build on an x64 Linux machine whose processor lacks BMI2. Version 1.6.0 crashes there.
+
+Two groups may see new messages:
+
+- **Your `_meta/charter.yaml` has `sections`:** run `dockitty-validate-frontmatter`. It now checks each page's `type` against those sections. A mismatch is a warning. A page without a `type` fails if its section's type is forbidden. Correct the `type` of the page or the section.
+- **Your theme fills a slot that nothing renders:** the build now names it. Remove that component, or use [a rendered slot](docs/architecture/theming.md#the-slot-surface).
+
+Everyone else needs to change nothing more. You can now:
+
+- Add your own [frontmatter fields](docs/guides/consumer-setup.md#4-srccontentconfigts--register-the-collections), [`:::block`](docs/guides/consumer-setup.md#optional-your-own-directives), and [page types and kinds](docs/guides/consumer-setup.md#8-govern-your-docs--the-documentation-charter).
+- Link pages to their source on [any git server](docs/guides/consumer-setup.md#page-formats-and-the-source-link), and list [your own JSON routes](docs/guides/consumer-setup.md#list-your-own-machine-routes) for agents.
+- Do more [from a theme package](docs/architecture/theming.md#a-theme-in-its-own-package), and [turn off the collapsible outline](docs/architecture/collapsible-toc-rail.md#turning-it-off).
+- Check which [extension points](docs/guides/consumer-setup.md#extension-points) are supported.
+
+If your site advertises the MCP server, rebuild it to link the [install that needs no token](docs/guides/mcp-server-quickstart.md#install-from-the-github-release).
+
+### Added
+
+- **A charter can declare its own page types and kinds (#278).** Before, the
+  frontmatter gate warned on every page whose `type` or `kind` was not a canonical
+  one, and a site could not tell it that the term was meant. Now
+  `vocabulary.types.add` and `vocabulary.kinds.add` list a site's own terms. A
+  `type` that a registered section declares is also accepted for the pages in that
+  section, so an existing site can see fewer warnings. See
+  [ADR-0102](docs/adr/0102-charter-adds-types-and-kinds.md).
+
+- **The MCP server says whether a related page or a listed resource is current
+  (#554).** Before, `get_page` named related pages by title and address only, and
+  a resource listing said nothing about a page's state, so an agent had to open a
+  page to learn that it was superseded. Now each `links.related` entry carries
+  `doc_status` and `kind`, and so does each listed page, under `_meta`. See
+  [Page standing](mcp/README.md#page-standing).
+
+- **A site can add its own `:::block` (#577).** Before, a site could not add a
+  directive from outside the toolkit: with Markua on, an unknown block always became
+  a generic callout. Now `markdown: { directivePlugins: [myPlugin] }` runs your
+  remark plugins at a fixed position, with Markua on or off, and the glossary sees
+  what they produce. A plugin can also claim a Markua blurb by a class of your own,
+  such as `{blurb, class: focus}`. See
+  [Consumer setup](docs/guides/consumer-setup.md#optional-your-own-directives) and
+  [ADR-0101](docs/adr/0101-site-directive-plugins.md).
+
+- **A site can add its own frontmatter fields (#578).** Before,
+  `docKittyDocsSchema()` took no arguments, and a site with an extra field had to
+  rebuild the schema from `docKittyFields`. Now
+  `docKittyDocsSchema({ extend: { team: z.string().optional() } })` adds it.
+  Redefining one of the convention's fields stops the build and names it. See
+  [Consumer setup](docs/guides/consumer-setup.md).
+
+- **Source links work for self-hosted git servers (#579).** Before, a page's
+  source link worked only for github.com, gitlab.com and bitbucket.org. Now
+  `repository.sourceUrlTemplate`, set instead of `provider`, builds the link for any
+  server from `{repo}`, `{branch}` and `{path}`. A template that could not work
+  fails at config time. See [Consumer setup](docs/guides/consumer-setup.md).
+
+- **A site can turn off the collapsible outline rail (#580).** Before, its toggle and
+  pre-paint scripts were on every site, also next to a plugin's own outline. Now
+  `tocRail: false` leaves both out. The default is unchanged. See
+  [Collapsible TOC rail](docs/architecture/collapsible-toc-rail.md#turning-it-off).
+
+- **A theme in its own package gets the logo in its footer, font preloading and
+  heading sizes (#581).** Before, a `dk:site-footer` component did not receive the
+  theme's logo, a theme could not preload its own font files, and headings
+  followed the general type scale. Now the footer component has a `logo` prop,
+  `assets.preloadFonts` preloads the listed files at their built URLs, and
+  `--dk-text-h1` to `--dk-text-h5` size the headings. Themes that use none of these
+  are unchanged. See
+  [Theming and chrome](docs/architecture/theming.md#a-theme-in-its-own-package).
+
+- **A site can list its own machine routes (#595).** Name a JSON route in the new
+  `extraSurfaces` option, and `/api/index.json` (in `_links.extra`), `/llms.txt` and
+  the footer link it, each with the site's base path. A route that does not exist is
+  left out. A name or address that belongs to a DocKitty surface stops the build. See
+  [Consumer setup](docs/guides/consumer-setup.md#list-your-own-machine-routes).
+
+- **The consumer guide lists the supported extension points (#596).** One table names
+  what a site or a theme package can rely on, from tokens and slots to directive
+  plugins, and says that anything else can change without notice. A new test builds a
+  site with a theme and a plugin in a package of their own on the packed toolkit, so
+  an upgrade that breaks them is noticed. See
+  [Consumer setup](docs/guides/consumer-setup.md#extension-points).
+
+### Changed
+
+- **The MCP pointer links the install that needs no token (#555).** On a site
+  with `links: { mcp: true }`, `llms.txt` and `_links.mcp` in `/api/index.json`
+  tell an agent where to get the MCP server. Before, they named GitHub Packages,
+  which needs a token, and linked the steps to build the server from source. Now
+  they link the install from the GitHub Release. Rebuild your site to update the
+  pointer; links in sites that are already built keep working. See the
+  [MCP server quickstart](docs/guides/mcp-server-quickstart.md#install-from-the-github-release).
+
+- **The build warns when a theme fills a slot that nothing renders (#597).** A theme
+  could fill a slot such as `dk:toc` or `dk:pagination`: the name was accepted, and
+  the component silently never appeared. Now the warning names each such slot. Only
+  `dk:head`, `dk:site-header`, `dk:site-footer`, `dk:page-hero` and
+  `dk:metadata-band` are rendered. DocKitty draws `dk:audience`, `dk:related` and
+  `dk:external-references` itself, and a theme styles them with CSS. See
+  [The slot surface](docs/architecture/theming.md#the-slot-surface).
+
+### Fixed
+
+- **Search files are no longer left empty by a successful build (#588).** Before,
+  Pagefind 1.5.2 could, in rare builds, leave a file in `dist/pagefind/` empty or cut
+  off, which can break search on the deployed site. Now the toolkit is built and
+  tested with Pagefind 1.6.0, which fixes this. **Your own lockfile decides which
+  version your site uses**, so update it with `pnpm update --depth Infinity pagefind`
+  or `npm update pagefind`. Stay on 1.5.2 if you build on an x64 Linux machine whose
+  processor lacks BMI2: 1.6.0 crashes there.
+
+- **The frontmatter check uses the sections your charter declares (#603).** Before,
+  it ignored `sections` in `_meta/charter.yaml`. It compared a page's `type` with
+  `_meta/sections.yaml` or, without that file, with the built-in types of standard
+  folders such as `guides`, and did not check other sections. Now it uses the
+  charter's sections first, as the build does. Such a site can see different
+  warnings (`but path suggests`), and a page without a `type` now fails when its
+  section's type is forbidden. Page templates take their type from the charter's
+  sections too. Sites that use `_meta/sections.yaml` see no change.
+
 ## [0.11.0] — 2026-12-28
 
 ### 💥 Breaking
@@ -2608,7 +2736,8 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/open-kitty/doc-kitty/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/open-kitty/doc-kitty/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/open-kitty/doc-kitty/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/open-kitty/doc-kitty/compare/v0.9.0...v0.9.1
