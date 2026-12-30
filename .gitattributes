@@ -1,5 +1,3 @@
-kitty-specs/**/status.events.jsonl merge=spec-kitty-event-log
-kitty-specs/**/decisions.events.jsonl merge=spec-kitty-event-log
 kitty-specs/**/meta.json merge=spec-kitty-meta
 kitty-specs/**/traces/*.md merge=spec-kitty-traces
 kitty-specs/**/acceptance-matrix.json merge=spec-kitty-acceptance-matrix
@@ -36,3 +34,4 @@ example/docs/context/incident-handling.md text eol=lf
 # contract.lock.json (#330), and the pack fixtures hold CRLF on purpose.
 src/lib/packs/contract/** -text
 src/tests/fixtures/packs/** -text
+kitty-specs/**/mission-events.jsonl merge=spec-kitty-mission-events
