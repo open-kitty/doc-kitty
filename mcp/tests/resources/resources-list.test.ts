@@ -43,6 +43,7 @@ describe('resources/list in listed mode (example corpus, default threshold)', ()
           name: page.title,
           description: page.description,
           mimeType: 'application/json',
+          _meta: { doc_status: page.docStatus, kind: page.kind },
         });
       }
 

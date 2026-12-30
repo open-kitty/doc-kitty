@@ -66,6 +66,7 @@ import type {
 import type { LaunchConfiguration } from '../cli.js';
 import type { CorpusSnapshot, Section, SnapshotPage } from '../corpus/snapshot.js';
 import { PageNotFoundError, PagesLinksGatedError } from '../errors.js';
+import { standingOf } from './tools.js';
 import { corpusSiteSlug, pageUri, sectionUri } from './uris.js';
 
 /** Page artifacts and section metadata documents are both JSON text. */
@@ -163,13 +164,21 @@ function isPagesFamilyUri(uri: string): boolean {
   return /^docs:\/\/[^/]+\/pages(\/|$)/.test(uri);
 }
 
-/** resources/list entry for one page: name/description from the published record. */
-function pageResource(slug: string, page: SnapshotPage): { uri: string; name: string; description: string; mimeType: string } {
+/**
+ * resources/list entry for one page: name/description from the published
+ * record, and the page's standing in `_meta` (#554). `_meta` is where MCP lets
+ * a server put its own fields; `annotations` has a fixed set of its own.
+ */
+function pageResource(
+  slug: string,
+  page: SnapshotPage,
+): { uri: string; name: string; description: string; mimeType: string; _meta: { doc_status: string; kind: string } } {
   return {
     uri: pageUri(slug, page.id),
     name: page.title,
     description: page.description,
     mimeType: RESOURCE_MIME_TYPE,
+    _meta: { ...standingOf(page) },
   };
 }
 

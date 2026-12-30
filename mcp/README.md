@@ -64,15 +64,24 @@ non-draft state:
 | `kind` | How to read the page, for example `How-To`, `Reference` or `ADR`. |
 
 `list_pages` and `search_pages` put both fields on each record, and `get_page`
-on the page. The values are the page's index record in `api/index.json`,
-verbatim: the same record the web pages, the per-page `api/` artifacts and the
-OKF export read. Resources are not tools: a `resources/list` entry carries only
-the page's URI, title and description, and a `resources/read` returns the
-per-page artifact verbatim, which itself carries `doc_status` and `kind`. Both vocabularies are open, and a site can extend them, so
-treat an unknown value as data rather than an error. Drafts are never served
-to MCP clients, whatever `DK_PUBLISH_DRAFTS` is set to: the agent surfaces the
-server reads, such as `api/index.json`, drop draft pages, so no tool result
-carries `doc_status: draft`. The draft policy for agent surfaces is open as #476.
+on the page. `get_page` also puts them on each `links.related` entry, for the
+page that link points at. The values are the page's index record in
+`api/index.json`, verbatim: the same record the web pages, the per-page `api/`
+artifacts and the OKF export read. A related link has neither field when the
+site's index does not say.
+
+A `resources/list` entry for a page carries both fields under `_meta`, the place
+MCP leaves for a server's own fields. Many clients show only the name and the
+description, so an agent may not see `_meta`: the tools are the surer way to
+read standing. A `resources/read` returns the per-page artifact verbatim, which
+itself carries `doc_status` and `kind`.
+
+Both vocabularies are open, and a site can extend them, so treat an unknown
+value as data rather than an error. Draft pages are never served to MCP clients,
+whatever `DK_PUBLISH_DRAFTS` is set to: the agent surfaces the server reads, such
+as `api/index.json`, drop draft pages, so no page is returned with
+`doc_status: draft`. A related link can say `draft`, when a page names a draft
+as related: the server does not have that page. The draft policy for agent surfaces is open as #476.
 
 Every answer byte-derives from the site's published artifacts. The server
 refuses loudly (at launch, exit code 2) on an unknown contract major, an

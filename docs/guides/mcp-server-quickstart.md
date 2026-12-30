@@ -140,7 +140,8 @@ updates the pointer.
   `list_scenarios`.
 - Each page's standing: `list_pages`, `search_pages` and `get_page` carry its
   `doc_status` (for example `active` or `superseded`) and its `kind`, so your
-  agent can tell an active page from a superseded one. Drafts are never served
+  agent can tell an active page from a superseded one. `get_page` gives them
+  for each related link too, and a listed resource carries them in `_meta`. Drafts are never served
   to MCP clients: the agent surfaces drop them, whatever the build's draft
   setting (the policy is open as #476).
 - Resources at `docs://<site>/pages/<id>` when the corpus is at or below the

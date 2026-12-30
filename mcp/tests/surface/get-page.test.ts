@@ -40,7 +40,14 @@ describe('get_page', () => {
       // Independently re-read the two published artifacts (no vitest snapshots).
       const dir = fixture('example');
       const index = JSON.parse(readFileSync(`${dir}/api/index.json`, 'utf8')) as {
-        pages: Array<Record<string, unknown> & { _links: Record<string, unknown>; title: string; description: string }>;
+        pages: Array<
+          Record<string, unknown> & {
+            _links: Record<string, unknown> & { related: object[] };
+            related: Array<{ doc_status: string; kind: string }>;
+            title: string;
+            description: string;
+          }
+        >;
       };
       const artifact = JSON.parse(readFileSync(`${dir}/api/pages/guides/getting-started.json`, 'utf8')) as {
         markdown: string;
@@ -50,7 +57,15 @@ describe('get_page', () => {
       expect(page.id).toBe('guides/getting-started');
       expect(page.title).toBe(record.title);
       expect(page.description).toBe(record.description);
-      expect(page.links).toEqual(record._links);
+      // The published links, each related one with its target's standing (#554).
+      expect(page.links).toEqual({
+        ...record._links,
+        related: record._links.related.map((link, i) => ({
+          ...link,
+          doc_status: record.related[i]!.doc_status,
+          kind: record.related[i]!.kind,
+        })),
+      });
       expect(page.doc_status).toBe(record.doc_status);
       expect(page.kind).toBe(record.kind);
       expect(page.markdown).toBe(artifact.markdown);
