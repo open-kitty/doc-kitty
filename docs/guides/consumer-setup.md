@@ -2289,12 +2289,16 @@ defineDocKittyIntegrations({
 ```
 
 It works with Markua on or off. A block no plugin claims renders as it did before.
-Three rules apply:
+These rules apply:
 
-- **Do not name a block `note`, `tip`, `caution` or `danger`.** Starlight turns those
-  into asides, even when your plugin claimed them.
+- **Some names are taken**, even when your plugin claims them. Starlight turns the
+  blocks `note`, `tip`, `caution` and `danger` into asides. The toolkit handles `:term`
+  on a site with a glossary, and `::gherkin` with the `gherkin` option on.
 - **Keep the plugin synchronous, with the same result each time.** On a site with a
   glossary it runs a second time for each page, to list the terms the page uses.
+- **After you change a plugin, build with `astro build --force`.** For `astro dev`,
+  restart it with `--force`. Astro keeps rendered pages and does not notice a change in
+  a plugin's code.
 - **Style the element yourself**, in a theme or a stylesheet of your own.
 
 The plugins run after `remark-directive` and Markua's normalise, footnotes and

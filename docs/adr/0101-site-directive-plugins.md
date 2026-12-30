@@ -37,7 +37,8 @@ That was the largest reason for a downstream variation to fork.
 
 1. **A site registers its plugins in one option**,
    `markdown: { directivePlugins: [plugin, [plugin, options]] }`. A module name is
-   refused, because the glossary must be able to run the same function.
+   refused, because the glossary must be able to run the same function. So is a plugin
+   listed twice, which unified would run once with the options merged.
 2. **The position is public contract.** Changing it is a breaking change.
 
    | Order | Pass | When |
@@ -57,7 +58,8 @@ That was the largest reason for a downstream variation to fork.
 4. **The glossary's used-terms list replays the plugins.** That list is computed when
    a page renders, in a second module instance, from the page's source. The plugins
    reach it over a `Symbol.for` channel on `globalThis`: ADR-0057's environment
-   handoff carries text, not functions.
+   handoff carries text, not functions. A plugin gets the same file as in the build:
+   the page's path, and its frontmatter as written.
 5. **`remark-directive` keeps one owner** (ADR-0030). The option only adds a reason
    to register it.
 
@@ -76,9 +78,13 @@ That was the largest reason for a downstream variation to fork.
 
 ### Risks
 
-- **Starlight's four names.** `note`, `tip`, `caution` and `danger` are taken by
-  Starlight's asides, which run last and do not look at `data.hName`. A site must
-  give its block another name.
+- **Names that are taken.** Starlight's asides run last and do not look at
+  `data.hName`, so they take the blocks `note`, `tip`, `caution` and `danger`. The
+  toolkit's `:term` (with a glossary) and `::gherkin` (with that option) ignore a claim
+  too. A site must choose another name.
+- **Stale pages after a plugin changes.** Astro's content cache does not cover a
+  plugin's code. Until a build with `--force`, a page can show the old result while the
+  used-terms list shows the new one. The guide says so.
 
 ## Alternatives considered
 

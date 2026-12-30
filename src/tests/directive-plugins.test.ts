@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import remarkDirective from 'remark-directive';
 import { createPageProcessor } from '../lib/glossary/page-processor.js';
-import { publishedDirectivePlugins, type DirectivePlugin } from '../lib/directive-plugins.js';
+import { publishedDirectivePlugins, replayPage, type DirectivePlugin } from '../lib/directive-plugins.js';
 import markuaAttributes from '../lib/remark/markua-attributes.js';
 import markuaCallouts from '../lib/remark/markua-callouts.js';
 import { enumerateDocKittyRemarkStack } from './helpers/remark-stack.js';
@@ -81,10 +81,19 @@ describe('claiming a directive', () => {
   });
 });
 
+it('an asynchronous plugin fails the replay with an error that names the option and the page', () => {
+  const later = () => async () => {};
+  const p = createPageProcessor({ directivePlugins: [later] });
+  expect(() => replayPage(p as never, 'Text.', 'docs/guides/a.md', [later])).toThrow(
+    /markdown\.directivePlugins plugin failed on docs\/guides\/a\.md.*must be synchronous/,
+  );
+});
+
 describe('validation', () => {
   it.each([
     [{ directivePlugins: ['remark-recipe'] }, /directivePlugins\[0\].*a module name is not accepted/],
     [{ directivePlugins: recipe }, /must be an array/],
+    [{ directivePlugins: [recipe, [recipe, {}]] }, /directivePlugins\[1\] is listed twice/],
     [{ directivePlugin: [recipe] }, /unknown key "directivePlugin" under markdown/],
     [{ headingLinks: true }, /starlight\.markdown/],
     [null, /markdown must be an object/],

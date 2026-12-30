@@ -12,8 +12,11 @@
  * travel on a `Symbol.for` channel on `globalThis`, as the shaping warnings do
  * (`build-state.ts`).
  */
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseFrontmatter } from '@astrojs/markdown-remark';
 import type { AstroIntegration } from 'astro';
-import type { Plugin } from 'unified';
+import type { Plugin, Processor } from 'unified';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- a plugin's options and tree are its author's types. */
 /** A remark plugin, or `[plugin, options]`. A module name is not accepted. */
@@ -43,6 +46,7 @@ export function resolveDirectivePlugins(markdown: DocKittyMarkdownOptions | unde
   const plugins: unknown = markdown.directivePlugins;
   if (plugins === undefined) return [];
   if (!Array.isArray(plugins)) throw new Error(`[dk-config] ${OPTION} must be an array of remark plugins.`);
+  const seen = new Set<unknown>();
   plugins.forEach((entry: unknown, i) => {
     const plugin: unknown = Array.isArray(entry) ? entry[0] : entry;
     if (typeof plugin !== 'function' || (Array.isArray(entry) && entry.length > 2)) {
@@ -50,6 +54,9 @@ export function resolveDirectivePlugins(markdown: DocKittyMarkdownOptions | unde
         `[dk-config] ${OPTION}[${i}] must be a remark plugin function or [plugin, options]. Import the plugin; a module name is not accepted.`,
       );
     }
+    // unified would run it once, with the two entries' options merged.
+    if (seen.has(plugin)) throw new Error(`[dk-config] ${OPTION}[${i}] is listed twice. List a plugin once, with all its options.`);
+    seen.add(plugin);
   });
   return [...(plugins as DirectivePlugin[])];
 }
@@ -65,6 +72,26 @@ export function publishDirectivePlugins(plugins: readonly DirectivePlugin[]): vo
 /** The plugins the current config registered, in either module graph. */
 export function publishedDirectivePlugins(): readonly DirectivePlugin[] {
   return (globalThis as unknown as Channel)[CHANNEL] ?? [];
+}
+
+/**
+ * Parse and transform a page's body as the build did, for the glossary's used-terms list.
+ * With site plugins, the file they get carries what the build gave them: the page's path
+ * and its frontmatter as written, not the schema's output, which drops undeclared fields.
+ */
+export function replayPage(processor: Processor, body: string, filePath: string | undefined, plugins: readonly DirectivePlugin[]) {
+  const tree = processor.parse(body);
+  if (plugins.length === 0) return processor.runSync(tree);
+  const abs = filePath === undefined ? undefined : path.resolve(filePath);
+  const frontmatter = abs !== undefined && existsSync(abs) ? parseFrontmatter(readFileSync(abs, 'utf8')).frontmatter : {};
+  try {
+    return processor.runSync(tree, { ...(abs === undefined ? {} : { path: abs }), value: body, data: { astro: { frontmatter } } });
+  } catch (cause) {
+    throw new Error(
+      `[dk-config] a ${OPTION} plugin failed on ${filePath ?? 'a page'} while the glossary terms it uses were listed: ${cause instanceof Error ? cause.message : String(cause)}. Plugins must be synchronous and give the same result each time.`,
+      { cause },
+    );
+  }
 }
 
 /** Registers the plugins on a site without Markua, right after the directive owner. */

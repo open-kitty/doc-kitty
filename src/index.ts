@@ -3,6 +3,7 @@
 // Config preset
 export { defineDocKittyIntegrations } from './lib/config.js';
 export type { DocKittyOptions } from './lib/config.js';
+export type { DirectivePlugin, DocKittyMarkdownOptions } from './lib/directive-plugins.js';
 
 // Schema + README-as-index loader
 export {

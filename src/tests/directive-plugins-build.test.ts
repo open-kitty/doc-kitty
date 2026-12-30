@@ -9,17 +9,19 @@ import { buildChromeFixture, REPO_ROOT } from './fixtures/chrome/harness.mjs';
 
 const BUILD_TIMEOUT = 240_000;
 
-// Reads its page's frontmatter without a guard, and adds a glossary term the page's
-// source has only as an attribute. So the used-terms list can name that term only if
-// the re-derive ran this plugin, with the page's file.
+// Reads its page's frontmatter without a guard, a field the schema does not declare
+// included, and adds a glossary term the page's source has only as an attribute. So the
+// used-terms list can name that term only if the re-derive ran this plugin, and gave it
+// the page's frontmatter as written.
 const PLUGIN = `
 export default function recipes({ prefix }) {
   return (tree, file) => {
-    const kind = file.data.astro.frontmatter.kind;
+    const { kind, cuisine } = file.data.astro.frontmatter;
+    const label = kind.toLowerCase() + '-' + cuisine?.toLowerCase();
     for (const node of tree.children) {
       if (node.type !== 'containerDirective' || node.name !== 'recipe') continue;
-      node.data = { hName: 'section', hProperties: { className: [prefix + 'recipe'], 'data-kind': kind } };
-      node.children.push({ type: 'paragraph', children: [{ type: 'text', value: 'Needs ' + node.attributes.needs + '.' }] });
+      node.data = { hName: 'section', hProperties: { className: [prefix + 'recipe'], 'data-label': label } };
+      if (cuisine) node.children.push({ type: 'paragraph', children: [{ type: 'text', value: 'Needs ' + node.attributes.needs + '.' }] });
     }
   };
 }
@@ -30,6 +32,7 @@ description: A page with a site-defined block.
 doc_status: active
 updated: 2026-12-30T00:00:00Z
 kind: Guide
+cuisine: Thai
 ---
 
 :::recipe{needs="cargo"}
@@ -53,7 +56,7 @@ function buildPage(request: Parameters<typeof buildChromeFixture>[0]): string {
   const build = buildChromeFixture(request);
   expect(build.status, build.output).toBe(0);
   const html = readFileSync(path.join(build.dist, 'guides/recipe/index.html'), 'utf8');
-  expect(html).toMatch(/<section class="acme-recipe" data-kind="Guide">\s*<p>Mix and wait\.<\/p>/);
+  expect(html).toMatch(/<section class="acme-recipe" data-label="guide-thai">\s*<p>Mix and wait\.<\/p>/);
   expect(html).toMatch(/<aside[^>]*class="starlight-aside starlight-aside--tip"/);
   return html;
 }
