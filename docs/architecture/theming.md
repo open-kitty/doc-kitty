@@ -474,6 +474,11 @@ export const myBrand: DocKittyTheme = {
   pipeline, so any package the consumer has installed resolves. `favicon` is
   resolved at config time, from the toolkit's own package first and then from
   the consumer's project root, so a favicon in the brand package resolves too.
+- **Extending a toolkit theme.** Ship the theme's entry as a `.ts` file when it
+  `extends` a theme from `@open-kitty/doc-toolkit/themes/…`. A `.mjs` entry that
+  imports one stops the build with "Stripping types is currently unsupported", because
+  the toolkit ships TypeScript and Node loads the `.mjs` itself. The site can also add
+  the base: `theme: { ...myBrand, extends: specKittyTheme }`.
 - **The footer.** A `dk:site-footer` component receives the theme's `assets.logo`
   as its `logo` prop: the imported image, with `src`, `width` and `height`. It is
   `undefined` when no layer sets a logo.
