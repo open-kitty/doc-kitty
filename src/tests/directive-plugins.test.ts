@@ -74,8 +74,8 @@ describe('claiming a directive', () => {
     expect(claimed.children![0]).toMatchObject({ data: { hName: 'aside' } });
   });
 
-  it('sees a class Markua does not know on `{blurb, class: …}`, and unclaimed it is still a generic callout', () => {
-    const blurb = '{blurb, class: focus}\nLook.\n{/blurb}\n';
+  it.each(['focus', '"focus"'])('sees a class Markua does not know on `{blurb, class: %s}`, and unclaimed it is still a generic callout', (value) => {
+    const blurb = `{blurb, class: ${value}}\nLook.\n{/blurb}\n`;
     const focus = () => (tree: Node) => {
       for (const node of tree.children!) {
         if ((node as { attributes?: { class?: string } }).attributes?.class === 'focus') node.data = { hName: 'section' };

@@ -28,6 +28,7 @@
  * attribute-list paragraph (e.g. `{#id}` / `{class: …}`) as the container's
  * immediate predecessor for WP08 to fold on the same tree.
  */
+import { stripQuotes } from './markua-attributes.internal.js';
 
 /** The Markua line-prefix letters this normaliser recognises. */
 export const RECOGNISED_LETTERS = ['A', 'B', 'C', 'D', 'E', 'I', 'Q', 'T', 'W', 'X'] as const;
@@ -114,7 +115,7 @@ export interface WrapperOpen {
   markuaClass: string;
   /** Emitted `containerDirective` name (per `callout-mapping.md`). */
   directiveName: string;
-  /** The class as written, only when Markua does not know it (see {@link unknownClass}). */
+  /** The class as written, without quotes, only when Markua does not know it (see {@link unknownClass}). */
   authoredClass?: string;
 }
 
@@ -159,11 +160,13 @@ export function stripPrefix(line: string): string {
 /**
  * A `{blurb, class: …}` value Markua does not know. The block still becomes `generic`,
  * but the class stays on it for a site's own directive plugin (ADR-0101). A directive
- * name such as `caution` is left out: the callouts pass would act on it.
+ * name such as `caution` is left out: the callouts pass would act on it. Quotes around
+ * the value are dropped, as in an attribute list.
  */
 function unknownClass(rawClass: string | undefined): string | undefined {
-  if (!rawClass || rawClass in CLASS_TO_DIRECTIVE || Object.values(CLASS_TO_DIRECTIVE).includes(rawClass)) return undefined;
-  return rawClass;
+  const name = stripQuotes(rawClass ?? '').trim();
+  if (!name || name in CLASS_TO_DIRECTIVE || Object.values(CLASS_TO_DIRECTIVE).includes(name)) return undefined;
+  return name;
 }
 
 /** Resolve a trimmed wrapper-open line to its type / class / directive name. */

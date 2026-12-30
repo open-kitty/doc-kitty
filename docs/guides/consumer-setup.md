@@ -2292,7 +2292,8 @@ It works with Markua on or off. A block no plugin claims renders as it did befor
 
 With Markua on, a blurb can carry a class of your own: `{blurb, class: focus}`. It
 reaches your plugin as a block named `generic` with `node.attributes.class` set to
-`focus`. Markua's own classes, such as `warning`, set the block's name instead.
+`focus`. Markua's own classes, such as `warning`, set the block's name instead. The
+names `note`, `caution` and `danger` are not passed on.
 
 These rules apply:
 
