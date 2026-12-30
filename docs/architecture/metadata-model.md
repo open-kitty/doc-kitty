@@ -2,7 +2,7 @@
 title: Metadata model
 description: "The frontmatter contract every page carries, and how the toolkit reads it."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Architecture
 kind: Reference
 authors:
@@ -361,11 +361,10 @@ Three fields in `/api/*.json` come from the build, not from page frontmatter:
   (`_meta/sections.yaml`) in registry order, as `{ id, label, order, purpose? }`;
   a site without a registry emits `[]`.
 - `_links.mcp` on the index is opt-in (`links: { mcp: true }`) and points agents at
-  the generic MCP server. Its `title` names `@open-kitty/doc-kitty-mcp` on
-  GitHub Packages (published from 0.9.0), and its `href` is the
-  build-from-source section of the
-  [MCP server quickstart](../guides/mcp-server-quickstart.md#build-from-source),
-  which needs no registry token.
+  the generic MCP server. Its `title` names `@open-kitty/doc-kitty-mcp`, and its
+  `href` is the install from the GitHub Release in the
+  [MCP server quickstart](../guides/mcp-server-quickstart.md#install-from-the-github-release),
+  which needs no token.
 
 The shapes are published as types in `@open-kitty/doc-toolkit/contract`; see
 [ADR-0073](../adr/0073-generic-mcp-server-over-published-artifacts.md).

@@ -31,7 +31,7 @@ import {
   feedsSurface,
 } from '../sections.js';
 import { DESCRIPTION_MAX } from '../schema.js';
-import { absolute, docsRoot, MCP_BUILD_FROM_SOURCE_URL, mcpLaunchUsage, pagedHubListing, readHubData } from './shared.js';
+import { absolute, docsRoot, MCP_INSTALL_URL, mcpLaunchUsage, pagedHubListing, readHubData } from './shared.js';
 import { listingRange, toListingRecord } from './agent-index.js';
 import type { HubListingPage } from '../child-cap.js';
 import { collectDocEntries } from '../docs-index.js';
@@ -144,12 +144,11 @@ export function llmsTxtRoute(options: LlmsTxtRouteOptions): APIRoute {
     if (preamble) lines.push(preamble, '');
     lines.push(`Full machine index: ${absolute(site, '/api/index.json')}`, '');
     // FR-009 (WP01/T005): the opt-in MCP wiring mention — one line naming the
-    // capability and pointing at the machine index it serves. #408: the
-    // package ships to GitHub Packages with the toolkit; the line names it and
-    // keeps the build-from-source link, whose anchor earlier sites baked in.
+    // capability and pointing at the machine index it serves. It names the
+    // package and links the install that needs no token (#555).
     if (options.links?.mcp) {
       lines.push(
-        `MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: ${MCP_BUILD_FROM_SOURCE_URL}): ` +
+        `MCP server (@open-kitty/doc-kitty-mcp, installs from the GitHub Release without a token: ${MCP_INSTALL_URL}): ` +
           `once installed, ${mcpLaunchUsage(site)} ` +
           `serves the machine index (${absolute(site, '/api/index.json')}) to MCP clients`,
         '',

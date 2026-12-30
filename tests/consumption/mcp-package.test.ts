@@ -427,14 +427,14 @@ describe('mcp package clean-room consumption (WP06, NFR-003/C-002/US-3)', () => 
     expect(report.exitCode).toBe(0);
   });
 
-  it('T026: the links.mcp build points at build-from-source, never an npm name or npx form (#307)', () => {
+  it('T026: the links.mcp build points at the token-free release install, never an npm name or npx form (#307, #555)', () => {
     // Assert the raw BUILT index (pre-rewrite), so the advertised URL is the
     // site's real baked base URL - exactly what a visiting agent would read.
-    const buildFromSource =
-      'https://github.com/open-kitty/doc-kitty/blob/main/docs/guides/mcp-server-quickstart.md#build-from-source';
+    const installFromRelease =
+      'https://github.com/open-kitty/doc-kitty/blob/main/docs/guides/mcp-server-quickstart.md#install-from-the-github-release';
     expect(builtIndex._links.mcp).toEqual({
-      href: buildFromSource,
-      title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: see href)',
+      href: installFromRelease,
+      title: 'Doc-Kitty MCP server (@open-kitty/doc-kitty-mcp, installs from the GitHub Release without a token: see href)',
       usage: `doc-kitty-mcp --site ${EXAMPLE_BAKED_ORIGIN}`,
     });
 
@@ -442,7 +442,7 @@ describe('mcp package clean-room consumption (WP06, NFR-003/C-002/US-3)', () => 
     expect(llmsTxt).not.toContain('npm:@open-kitty/doc-kitty-mcp');
     const mcpLines = llmsTxt.split('\n').filter((line) => line.startsWith('MCP server'));
     expect(mcpLines).toEqual([
-      `MCP server (@open-kitty/doc-kitty-mcp on GitHub Packages, or build it from source: ${buildFromSource}): ` +
+      `MCP server (@open-kitty/doc-kitty-mcp, installs from the GitHub Release without a token: ${installFromRelease}): ` +
         `once installed, doc-kitty-mcp --site ${EXAMPLE_BAKED_ORIGIN} serves the machine index ` +
         `(${EXAMPLE_BAKED_ORIGIN}/api/index.json) to MCP clients`,
     ]);

@@ -39,13 +39,12 @@ export interface AgentTitledLink extends AgentLink {
 /**
  * The opt-in MCP wiring pointer (WP01/T005, FR-009): how an agent launches the
  * generic DocKitty MCP server against this site. Emitted at `_links.mcp` on
- * the machine index when the site opts in via `links.mcp`. Until the package
- * is published (#408), `href` points at the build-from-source instructions
- * (#307) and `usage` is the launch line of the bin built from source, not an
- * npmjs `npx` line.
+ * the machine index when the site opts in via `links.mcp`. `href` points at the
+ * install from the GitHub Release, which needs no token (#555), and `usage` is
+ * the launch line of the installed bin, not an npmjs `npx` line.
  */
 export interface McpWiringPointer extends AgentLink {
-  /** Display title of the pointed-at service; says so while it is unpublished (#408). */
+  /** Display title of the pointed-at service; names the package. */
   title: string;
   /** Space-separated launch command with this site's base URL substituted. */
   usage: string;

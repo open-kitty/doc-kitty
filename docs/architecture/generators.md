@@ -2,7 +2,7 @@
 title: Generators
 description: The generated discovery surfaces (sitemap-index.xml, rss.xml, llms.txt, and the JSON agent-API) plus the advisory MCP wiring pointer, and their route handlers.
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Architecture
 kind: Reference
 tags: [generators, sitemap, rss, llms-txt, agent-api]
@@ -64,10 +64,10 @@ short endpoint file. This page expands the surfaces the
   `links: { mcp: true }` to `agentIndexRoute` (and `llmsTxtRoute` for the
   one-line human-facing mention) advertises in `/api/index.json` (`_links.mcp`)
   and `llms.txt` how to launch the generic `@open-kitty/doc-kitty-mcp` server
-  over the agent-API artifacts above. The package is not published yet, so
-  both surfaces say so and point at the build-from-source steps in the
-  [MCP server quickstart](../guides/mcp-server-quickstart.md#build-from-source)
-  rather than at an `npm:` name. The server is consumer-side: it runs
+  over the agent-API artifacts above. Both surfaces name the package
+  and link its install from the GitHub Release in the
+  [MCP server quickstart](../guides/mcp-server-quickstart.md#install-from-the-github-release),
+  which needs no token, rather than an `npm:` name. The server is consumer-side: it runs
   on the reader's machine over stdio against the already-published JSON, so a
   static host never hosts anything, and it is a strict pass-through (projection
   of published fields only; no derivation, no server-side index). Opt-in,
