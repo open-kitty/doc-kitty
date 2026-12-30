@@ -2,7 +2,7 @@
 title: "ADR-0100: One listing policy decides which published pages are listed"
 description: A site may unlist pages by status or one by one, and may list its published drafts in chosen places. One rule serves every surface, and the default is unchanged.
 doc_status: active
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: ADR
 kind: ADR
 authors:
@@ -18,9 +18,10 @@ related:
 
 ## Status
 
-Proposed (2026-12-29). It covers #576 and #476. Decision 5, listing drafts, also
-waits for the Architect's ruling D10 (open-kitty/wayfinder#134). The other
-decisions do not depend on it and can be accepted without it.
+Accepted (2026-12-30), except decision 5. It covers #576 and #476. The maintainer
+accepted the other decisions on 30 December 2026. Decision 5, listing drafts, stays
+proposed until the Architect's ruling D10 (open-kitty/wayfinder#134); the others do
+not depend on it.
 
 ## Context
 
