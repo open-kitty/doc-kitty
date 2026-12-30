@@ -19,9 +19,10 @@ related:
 ## Status
 
 Accepted (2026-12-30), except decision 5. It covers #576 and #476. The maintainer
-accepted the other decisions on 30 December 2026. Decision 5, listing drafts, stays
-proposed until the Architect's ruling D10 (open-kitty/wayfinder#134); the others do
-not depend on it.
+accepted the other decisions on 30 December 2026, and ruled the same day that
+unlisted pages also stay out of print documents and PDFs (decision 4). Decision 5,
+listing drafts, stays proposed until the Architect's ruling D10
+(open-kitty/wayfinder#134); the others do not depend on it.
 
 ## Context
 
@@ -67,8 +68,8 @@ status.
 4. **An unlisted page is still a page.** It is built, its URL works, and links and
    `related` entries to it resolve. It is left out of hubs, the generated sidebar,
    search, the sitemap, feeds, `llms.txt`, the agent API's listing, the content
-   graph and the OKF bundle, and it carries `noindex`. The site's root page is
-   always listed.
+   graph, the OKF bundle, and print documents and PDFs, and it carries `noindex`.
+   The site's root page is always listed.
 5. **A site may list its published drafts in named places** (waits for D10):
 
    ```yaml
