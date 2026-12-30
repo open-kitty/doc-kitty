@@ -64,6 +64,34 @@ export type DkSlotName = (typeof DK_SLOT_NAMES)[number];
 
 const SLOT_NAME_SET: ReadonlySet<string> = new Set(DK_SLOT_NAMES);
 
+/**
+ * The slots a carrier renders a theme's component in (#597). The other names are
+ * accepted, but a component put there never appears. `theme-slot-warning.test.ts`
+ * compares this list with what the carriers read.
+ */
+export const RENDERED_SLOT_NAMES: readonly DkSlotName[] = [
+  'dk:head',
+  'dk:site-header',
+  'dk:site-footer',
+  'dk:page-hero',
+  'dk:metadata-band',
+];
+
+/** Blocks a page always gets from the toolkit itself: a theme styles them, never replaces them (ADR-0017). */
+const TOOLKIT_BLOCKS: readonly DkSlotName[] = ['dk:audience', 'dk:related', 'dk:external-references'];
+
+/** The build warning for a theme that fills slots nothing renders, or `undefined` when there are none. */
+export function unrenderedSlotsWarning(slots: ResolvedTheme['slots']): string | undefined {
+  const unrendered = DK_SLOT_NAMES.filter((name) => slots[name] && !RENDERED_SLOT_NAMES.includes(name));
+  if (unrendered.length === 0) return undefined;
+  const blocks = unrendered.filter((name) => TOOLKIT_BLOCKS.includes(name));
+  return (
+    `[dk-config] the theme fills ${unrendered.join(', ')}, but nothing renders a theme component there, so it will not appear. ` +
+    `Slots that are rendered: ${RENDERED_SLOT_NAMES.join(', ')}.` +
+    (blocks.length > 0 ? ` DocKitty draws ${blocks.join(', ')} itself: change their look with CSS.` : '')
+  );
+}
+
 /** Assets forwarded to Starlight-native slots + `dk:head` (per-key last-wins). */
 export interface DocKittyAssets {
   logo?: string;

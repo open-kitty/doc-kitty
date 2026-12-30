@@ -267,7 +267,8 @@ theme select, language select). See the [theme header guide](../guides/theme-hea
 (SiteTitle), `dk:social-links` (SocialIcons), `dk:announcement` (Banner),
 `dk:toc` / `dk:toc-mobile` (TableOfContents / MobileTableOfContents),
 `dk:pagination` (Pagination), `dk:last-updated` (LastUpdated) and `dk:edit-link`
-(EditLink). No carrier reads them, so setting one has no effect. Rendering any
+(EditLink). No carrier reads them, so setting one has no effect, and the build
+warns and names the slot. Rendering any
 of them means a further carrier, and
 [ADR-0044](../adr/0044-header-carrier.md) requires a new decision record for
 that.
@@ -290,6 +291,11 @@ Starlight-native `logo`/`title` config and brand CSS (see §"Wiring").
 | `dk:audience` | "Who is this for" block | `entry.data.audience[]` | `MarkdownContent`, before `<slot/>` |
 | `dk:related` | related-pages block | `entry.data.related[]` + resolved targets | `MarkdownContent`, after `<slot/>` |
 | `dk:external-references` | external/citation block | `entry.data.external_references[]` + catalog | `MarkdownContent`, after `dk:related` |
+
+A theme component can fill only the first two. DocKitty always draws the audience,
+related and external-references blocks itself
+([ADR-0017](../adr/0017-m3-content-block-rendering-seam.md)): a theme
+changes their look with CSS, and the build warns when it fills one of those slots.
 
 The `PageTitle` carrier also renders a **draft notice**, which is not a slot. On
 every draft page of any kind (the shared `isDraftEntry` predicate, so the site

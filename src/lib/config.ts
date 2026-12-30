@@ -28,7 +28,7 @@ import {
   registryToSidebar,
   BUILD_GENERATED_SECTION_IDS,
 } from './sections.js';
-import { resolveTheme, DEFAULT_TOKEN_SHEET, DK_COMPONENTS_CSS_SHEET, type DocKittyTheme } from './theme.js';
+import { resolveTheme, unrenderedSlotsWarning, DEFAULT_TOKEN_SHEET, DK_COMPONENTS_CSS_SHEET, type DocKittyTheme } from './theme.js';
 import {
   ROUTE_MIDDLEWARE,
   routeShapingIntegration,
@@ -967,6 +967,8 @@ export function defineDocKittyIntegrations(options: DocKittyOptions) {
   // two static entries (token sheet + component sheet, NFR-004). Any theme
   // yields `generated === true`.
   const resolved = resolveTheme(theme);
+  const slotsWarning = unrenderedSlotsWarning(resolved.slots);
+  if (slotsWarning) console.warn(slotsWarning);
   const { assets } = resolved;
   const faviconPath = faviconHref(assets.favicon);
 

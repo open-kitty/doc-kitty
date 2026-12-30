@@ -147,7 +147,7 @@ this for free. Do not add your own centring or `max-width` to compensate. See
   Use the slot.
 - **The other header-related slot names are not rendered yet.** The theme types
   also declare `dk:site-title` and `dk:social-links`. Setting them has no
-  effect. To change the title or the icons, replace the header and render your
+  effect, and the build warns. To change the title or the icons, replace the header and render your
   own.
 
 ## Check it
