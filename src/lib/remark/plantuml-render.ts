@@ -23,7 +23,7 @@
 import { encodePlantuml } from '../../scripts/plantuml-include-guard.mjs';
 
 /** How long one render request may take before it fails. */
-export const DEFAULT_PLANTUML_TIMEOUT_MS = 10_000;
+export const DEFAULT_PLANTUML_TIMEOUT_MS = 20_000;
 
 export interface PlantumlRenderOptions {
   /** The PlantUML SVG endpoint, with its trailing `/svg/`. */
