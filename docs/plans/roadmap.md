@@ -2,7 +2,7 @@
 title: Roadmap
 description: "Phased plan for doc-kitty: the tracker's outcome milestones, the epics under them, and each feature's MoSCoW priority and status."
 doc_status: active
-updated: 2026-12-30T00:00:00Z
+updated: 2026-12-31T00:00:00Z
 type: Plan
 kind: Planning
 authors:
@@ -18,7 +18,7 @@ This plan splits the work into an MVP and an extended scope, and prioritizes eac
 feature with MoSCoW. The per-feature detail lives in [features](./features/README.md); the
 reasoning behind the shape lives in the [decision records](../adr/README.md).
 
-**Status (2026-12-30): the toolkit is at `0.12.0`.** The
+**Status (2026-12-31): the toolkit is at `0.12.1`.** The
 MVP and the whole first Should tier shipped by September 2026 (`0.1.0`).
 November and December added OpenAPI pages, print and PDF output, a pack
 reader, large-hub sidebars and listings, the MCP server package, and the
@@ -30,8 +30,9 @@ adds an optional title backdrop (#562, ADR-0097), labelled table scroll
 regions with opt-in stacked rows (#564, ADR-0098) and visible footer group
 headings (#563), and fixes hero and share images for any `docsDir` (#561).
 `0.12.0` adds supported ways to extend a site from outside the toolkit
-(#577, #578, #595, #596) and moves to Pagefind 1.6.0 (#588). See
-[Where we are now](#where-we-are-now-2026-12-30).
+(#577, #578, #595, #596) and moves to Pagefind 1.6.0 (#588). `0.12.1` marks
+the MCP tools as read-only (#617) and gives a PlantUML diagram 20 seconds to
+render (#590). See [Where we are now](#where-we-are-now-2026-12-31).
 
 **Source of truth.** The [tracker](https://github.com/open-kitty/doc-kitty/issues)
 holds the work: its milestones, epics and priorities, as re-triaged on
@@ -211,9 +212,9 @@ still flags as *unproven* is the reuse ceiling: the toolkit is exercised at
 a contract, not a fleet), and there is **no versioned, install-provable release**.
 Those two are what the productization step closed.
 
-## Where we are now (2026-12-30)
+## Where we are now (2026-12-31)
 
-The toolkit is at **`0.12.0`** (2026-12-30). Since `0.1.0` in September it has
+The toolkit is at **`0.12.1`** (2026-12-31). Since `0.1.0` in September it has
 had a release every week or two: OpenAPI pages (`0.6.0`, `0.7.0`), print and
 PDF output, the pack reader, the sidebar child cap and the Kitty Variation
 staged as doctrine (`0.8.0`), paged hub listings (`0.8.1`), the move to the
@@ -224,6 +225,10 @@ the full-width frame default, confined command paths and the EUPL-1.2 licence
 (`0.10.0`), the title backdrop, table scroll regions and footer headings
 (`0.11.0`), and the extension points for sites and theme packages (`0.12.0`). The
 [changelog](../changelog/releases.md) has every entry.
+
+**`0.12.1` shipped** two small changes: the MCP server marks its tools as
+read-only and tells a connecting agent how to use it (#617), and a PlantUML
+diagram gets 20 seconds to render instead of 10 (#590).
 
 **`0.12.0` shipped** ways to extend a site without forking the toolkit: its own
 directives (#577, [ADR-0101](../adr/0101-site-directive-plugins.md)),
