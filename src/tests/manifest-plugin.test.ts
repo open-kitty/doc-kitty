@@ -54,6 +54,12 @@ describe('generateManifestSource base kinds', () => {
     expect(layoutTable(generateManifestSource(resolved)).Hub).toBe(HUB_LAYOUT);
   });
 
+  it('maps Persona to the Persona layout with no theme, and to a theme\'s own (#621)', () => {
+    expect(layoutTable(generateManifestSource(resolved)).Persona).toBe('@open-kitty/doc-toolkit/layouts/Persona.astro');
+    const themed = generateManifestSource(resolveTheme({ layouts: { Persona: '@acme/brand/Persona.astro' } }));
+    expect(layoutTable(themed).Persona).toBe('@acme/brand/Persona.astro');
+  });
+
   it('lets a theme opt out by mapping Specification to Default', () => {
     const themed = { ...resolved, layouts: { Specification: DEFAULT_LAYOUT } } as unknown as ResolvedTheme;
     const table = layoutTable(generateManifestSource(themed));

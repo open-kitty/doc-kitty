@@ -91,6 +91,8 @@ const BUILD_SUITES = [
   'tests/footer-links-build.test.ts',
   // The `print` option end to end (#462 review LOW-4): builds the chrome fixture.
   'tests/print-layer-build.test.ts',
+  // The Persona title on every theme (#621): builds the chrome fixture four times.
+  'tests/persona-title-build.test.ts',
   // Sub-processor catalog (ADR-0086): builds the chrome fixture without and with
   // a catalog, and with an invalid one. Real Astro runs, so serialized here.
   'tests/subprocessors-build.test.ts',

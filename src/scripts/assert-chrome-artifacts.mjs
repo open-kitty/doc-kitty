@@ -220,7 +220,7 @@ const HUB_CHILD_CARD_MARKERS = [
 ];
 
 // --- T033: Persona fixture (WP06) -----------------------------------------
-// The Persona page renders through the brand's `Persona` layout, whose
+// The Persona page renders through the toolkit's `Persona` layout (#621), whose
 // layout-UNIQUE marker is `.dk-passport` (bound to the layout, NOT a generic
 // <h1>/<dl> — a fallback-to-Default regression drops the passport and flips the
 // check red, SC-004). Its persona-UNIQUE string must live in the Persona page's

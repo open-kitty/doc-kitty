@@ -2,7 +2,7 @@
 title: Theming and chrome
 description: "How a consumer changes the docsite's look and chrome without forking: slots, tokens, and per-kind layouts."
 doc_status: active
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-31T00:00:00Z
 type: Architecture
 kind: Reference
 authors:
@@ -321,8 +321,10 @@ A page's `kind` selects the layout that wraps its content.
   `entry.data.kind` and looks it up in a merged `kind → layout` map, rendering that
   layout around the content slot. These layouts render **in the normal Starlight
   frame**, keeping the sidebar, table of contents, search, and pagination. `Persona`,
-  `Hub` and `Specification` are in-frame and keep the sidebar. `Hub` and
-  `Specification` are doc-kitty's base kinds, registered before any theme.
+  `Hub` and `Specification` are in-frame and keep the sidebar. `Hub`,
+  `Specification` and `Persona` are doc-kitty's base kinds, registered before any
+  theme. A Persona layout draws the page title itself, so a theme that maps `Persona`
+  to its own layout must include an `<h1 id="_top">`.
 - **Presentation is the exception.** A `Presentation` renders through a dedicated
   reveal.js route, a full-page deck engine outside the docs frame.
 - **Fallback.** An unknown or absent `kind` falls back to the `Default` prose

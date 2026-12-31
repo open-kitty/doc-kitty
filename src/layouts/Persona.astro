@@ -73,7 +73,10 @@ const data = entry.data as unknown as {
   goals?: string[];
   responsibilities?: string[];
   hero_image?: { src: string; alt: string };
+  hero?: object;
 };
+// With Starlight's `hero` frontmatter its Hero draws the `<h1 id="_top">`, so the card does not.
+const hasHero = Boolean(data.hero);
 // entry.filePath (relative to the site root) locates the colocated avatar asset.
 const filePath = (entry as unknown as { filePath?: string }).filePath;
 
@@ -128,7 +131,13 @@ if (data.tags && data.tags.length > 0)
         />
       )
     }
-    <h1 class="dk-passport__name" id="_top">{data.title}</h1>
+    {
+      hasHero ? (
+        <p class="dk-passport__name">{data.title}</p>
+      ) : (
+        <h1 class="dk-passport__name" id="_top">{data.title}</h1>
+      )
+    }
   </div>
 
   {
