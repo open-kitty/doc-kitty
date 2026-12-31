@@ -9,6 +9,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 <!-- Unreleased entries live in docs/changelog/unreleased/ as one file per change and are written here at release time. Do not add entries here. -->
 
+## [0.12.1] — 2026-12-31
+
+**A small update with no breaking changes. Upgrade if your builds sometimes fail with a PlantUML timeout, or if you use the MCP server.**
+
+Raise your Doc Kitty version to 0.12.1 and rebuild. You need to change nothing else.
+
+- **PlantUML:** each diagram now gets 20 seconds to render instead of 10. This makes the timeout error less likely on large sites.
+- **MCP server:** its tools now say that they only read, so a client can stop asking you to approve each call. It also tells an agent how to search and use your site when it connects. For this, update the [server you installed](docs/guides/mcp-server-quickstart.md#install-from-the-github-release), not only your site.
+
+### Added
+
+- **The MCP server says that it is read-only and how to use it (#617).** Before,
+  a client could not tell that the five tools only read, so some asked for
+  approval on every call, and an agent had to guess how search works. Now every
+  tool carries the `readOnlyHint` and `openWorldHint` annotations, and the
+  server sends short instructions on connecting: how to search, what
+  `doc_status` means, that drafts are left out, and where a page is changed.
+  See the [MCP README](mcp/README.md#what-a-connecting-agent-is-told).
+
+### Changed
+
+- **A PlantUML diagram gets 20 seconds to render during a build (#590).**
+  Before, a request to the PlantUML server failed the build after 10 seconds,
+  which happened now and then on large sites. Now the limit is 20 seconds. A
+  server that cannot be reached still fails at once.
+
 ## [0.12.0] — 2026-12-30
 
 **This release fixes a rare search problem and gives you more supported ways to extend your site. For the search fix, you need to update Pagefind in your own lockfile.**
@@ -2736,7 +2762,8 @@ the feature-by-feature status and the decision records under
 - Build-time PlantUML rendering requires a PlantUML service (provided in CI); a
   local build without it skips PlantUML figures.
 
-[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/open-kitty/doc-kitty/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/open-kitty/doc-kitty/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/open-kitty/doc-kitty/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/open-kitty/doc-kitty/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/open-kitty/doc-kitty/compare/v0.9.1...v0.10.0

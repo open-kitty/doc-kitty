@@ -29,7 +29,7 @@ No token, no `.npmrc`: each release attaches the server's tarball to its
 toolkit's and a `SHA256SUMS` file. Install it from the asset URL:
 
 ```bash
-npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v0.12.0/open-kitty-doc-kitty-mcp-0.12.0.tgz
+npm i -g https://github.com/open-kitty/doc-kitty/releases/download/v0.12.1/open-kitty-doc-kitty-mcp-0.12.1.tgz
 ```
 
 The assets start with the first release after 0.9.1. Releases are immutable,
@@ -44,7 +44,7 @@ An MCP client can also launch it without a global install:
   "mcpServers": {
     "my-docs": {
       "command": "npx",
-      "args": ["-y", "--package=https://github.com/open-kitty/doc-kitty/releases/download/v0.12.0/open-kitty-doc-kitty-mcp-0.12.0.tgz",
+      "args": ["-y", "--package=https://github.com/open-kitty/doc-kitty/releases/download/v0.12.1/open-kitty-doc-kitty-mcp-0.12.1.tgz",
                "doc-kitty-mcp", "--site", "https://my-org.github.io/my-docs"]
     }
   }
