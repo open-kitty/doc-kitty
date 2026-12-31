@@ -137,7 +137,10 @@ updates the pointer.
 
 - Five read-only tools: `get_site_info`, `list_pages`, `get_page`,
   `search_pages` (registry order, capped at 25, published fields only),
-  `list_scenarios`.
+  `list_scenarios`. Each one carries the MCP `readOnlyHint`, which a client can
+  use to skip asking for approval.
+- Short instructions on connecting, for clients that pass them on: how to
+  search, how to judge a page, and where to change one.
 - Each page's standing: `list_pages`, `search_pages` and `get_page` carry its
   `doc_status` (for example `active` or `superseded`) and its `kind`, so your
   agent can tell an active page from a superseded one. `get_page` gives them

@@ -109,6 +109,7 @@ describe('protocol-revision negotiation over stdio (#408)', () => {
     expect(reply.error).toBeUndefined();
     expect(reply.result?.supportedVersions).toContain(MODERN);
     expect(reply.result?.capabilities).toMatchObject({ tools: {}, resources: {} });
+    expect(reply.result?.instructions).toContain('Read-only access to the published pages');
   });
 
   it('serves tools on 2026-07-28 after the discover probe', async () => {

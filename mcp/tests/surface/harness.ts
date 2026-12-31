@@ -33,6 +33,7 @@ interface InitializeResultWire {
   serverInfo: { name: string; version: string };
   capabilities: Record<string, unknown>;
   protocolVersion: string;
+  instructions?: string;
 }
 
 export class SurfaceClient {
@@ -64,9 +65,9 @@ export class SurfaceClient {
   }
 
   /** tools/list result. */
-  async listTools(): Promise<Array<{ name: string; description?: string; inputSchema?: Record<string, unknown> }>> {
+  async listTools(): Promise<Array<{ name: string; description?: string; inputSchema?: Record<string, unknown>; annotations?: Record<string, unknown> }>> {
     const result = (await this.request('tools/list', {})) as {
-      tools: Array<{ name: string; description?: string; inputSchema?: Record<string, unknown> }>;
+      tools: Array<{ name: string; description?: string; inputSchema?: Record<string, unknown>; annotations?: Record<string, unknown> }>;
     };
     return result.tools;
   }

@@ -23,6 +23,7 @@ import { isDocKittyMcpError, UnsupportedClientRevisionError } from './errors.js'
 import type { LaunchConfiguration } from './cli.js';
 import type { CorpusSnapshot } from './corpus/snapshot.js';
 import { assertLaunchConfiguration } from './surface/guards.js';
+import { serverInstructions } from './surface/instructions.js';
 import { registerOptionalSurfaces } from './surface/optional.js';
 import { registerTools } from './surface/tools.js';
 
@@ -81,7 +82,10 @@ export function serverVersion(): string {
 export function createServer(snapshot: CorpusSnapshot, config: FaultyLaunchConfiguration): McpServer {
   assertLaunchConfiguration(config);
   const effective = applyDevFaults(snapshot, config.faults);
-  const server = new McpServer({ name: SERVER_NAME, version: serverVersion() });
+  const server = new McpServer(
+    { name: SERVER_NAME, version: serverVersion() },
+    { instructions: serverInstructions(effective) },
+  );
   registerTools(server, effective, config);
   registerOptionalSurfaces(server, effective, config);
   return server;

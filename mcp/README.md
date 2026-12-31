@@ -52,6 +52,18 @@ threshold, pages are also listed as MCP resources at
 `docs://<site-slug>/pages/<id>`; above it, the resource listing is omitted and
 tool outputs carry the same URIs, so read-by-URI stays reachable.
 
+### What a connecting agent is told
+
+Every tool carries the MCP annotations `readOnlyHint: true` and
+`openWorldHint: false`: it reads the loaded snapshot, changes nothing and
+reaches nothing else. A client can use them to decide that a call needs no
+approval. They are hints, so the client's own settings still decide.
+
+On connecting, the server also sends short `instructions`: which site this is,
+how to search, what `doc_status` means, that drafts are left out, and that a
+page is changed in the site's repository and not here. Whether an agent sees
+them depends on the client.
+
 ### Page standing
 
 Every tool result that describes a page carries that page's standing, so an

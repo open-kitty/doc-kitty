@@ -53,6 +53,12 @@ describe('MCP server core', () => {
     }
   });
 
+  it('marks every tool as read-only and closed-world (#617)', async () => {
+    for (const tool of await client.listTools()) {
+      expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+    }
+  });
+
   it('declares the pinned input shapes: required id/query; optional section', async () => {
     const tools = await client.listTools();
     const byName = new Map(tools.map((t) => [t.name, t]));
