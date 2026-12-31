@@ -68,6 +68,13 @@ interface PageSummary extends PageStanding {
   uri: string;
 }
 
+/**
+ * Every tool reads the snapshot in memory: it changes nothing and reaches
+ * nothing outside this process. Clients use these hints to decide whether a
+ * call needs the user's approval (#617).
+ */
+const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
+
 /** The five tool names, registration order = tools/list order, pinned by tests. */
 export const TOOL_NAMES = ['get_site_info', 'list_pages', 'get_page', 'search_pages', 'list_scenarios'] as const;
 
@@ -98,6 +105,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     'get_site_info',
     {
       title: 'Get site info',
+      annotations: READ_ONLY,
       description:
         'Identity and capability flags of the loaded doc-kitty corpus: siteTitle, baseUrl, contractVersion, ' +
         'buildId (omitted on pre-FR-008 corpora), pageCount, and capabilities naming the live surfaces ' +
@@ -121,6 +129,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     'list_pages',
     {
       title: 'List pages',
+      annotations: READ_ONLY,
       description:
         'Page summary records ({ id, section, title, description, keywords, doc_status, kind, uri }) in ' +
         'published registry order. doc_status is the page\'s standing (for example active or ' +
@@ -145,6 +154,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     'get_page',
     {
       title: 'Get one page',
+      annotations: READ_ONLY,
       description:
         'One page record ({ id, title, description, doc_status, kind, links, uri, markdown }) byte-projected ' +
         'from the published per-page artifact and its index record. Each links.related entry carries the ' +
@@ -189,6 +199,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     'search_pages',
     {
       title: 'Search pages',
+      annotations: READ_ONLY,
       description:
         'Case-insensitive substring match over the index title and description plus the per-page artifact ' +
         'keywords - never the markdown body. Matching records ({ id, section, title, description, keywords, ' +
@@ -216,6 +227,7 @@ export function registerTools(server: McpServer, snapshot: CorpusSnapshot, confi
     'list_scenarios',
     {
       title: 'List behaviour scenarios',
+      annotations: READ_ONLY,
       description:
         'The published Gherkin scenario index: { version, generated_from, count, results?, features[] } with ' +
         'each feature carrying its scenarios[] untouched (anchor, examples?, line, name, outline, result?, ' +
