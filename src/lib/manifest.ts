@@ -87,7 +87,8 @@ export type SlotComponents = Partial<Record<string, LayoutComponent>>;
  * Doc-kitty's own base layout registrations — package export specifiers resolved
  * from the toolkit workspace dependency, exactly like the carriers in `config.ts`.
  * `Default` is the fallback for every unknown/absent kind; `Hub` (parity with M1
- * WP04) and `Specification` (gherkin-authoring-aids WP06) are the base kinds.
+ * WP04), `Specification` (gherkin-authoring-aids WP06) and `Persona` (#621) are the
+ * base kinds.
  * A theme's `layouts` map merges OVER these per-kind; the `Default` FALLBACK is always doc-kitty's own because `Default`
  * is not a `kind` (ADR-0009 vocabulary), so no theme can displace the fallback.
  */
@@ -97,6 +98,9 @@ const BASE_KIND_LAYOUTS: Readonly<Record<string, string>> = {
   // gherkin-authoring-aids WP06 (FR-017): on by default for `kind: Specification`;
   // a theme maps it to Default.astro to opt out.
   Specification: '@open-kitty/doc-toolkit/layouts/Specification.astro',
+  // #621: `PageTitle` draws no title on a Persona page, because this layout does. It is
+  // registered here so that holds on every theme, not only on one that maps the kind.
+  Persona: '@open-kitty/doc-toolkit/layouts/Persona.astro',
 };
 
 /** The Sidebar carrier's body on a site that opted in (ADR-0075). */
@@ -146,8 +150,8 @@ function objectLiteral(entries: string[]): string {
  * static import synchronously on the pinned toolchain).
  *
  * No-theme (degenerate) case: `resolved.layouts`/`resolved.slots` are empty, so
- * the manifest holds only the base kinds — `Hub` and `Specification` registered,
- * every other kind → `Default`, no slot overrides.
+ * the manifest holds only the base kinds — `Hub`, `Specification` and `Persona`
+ * registered, every other kind → `Default`, no slot overrides.
  *
  * With `customSidebar` it also imports the Sidebar carrier's custom body; otherwise
  * `CustomSidebarBody` is `undefined` and the body is in no module graph. With
