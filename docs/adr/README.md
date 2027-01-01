@@ -114,6 +114,7 @@ kind: Hub
 | [0100](./0100-one-listing-policy.md) | ADR-0100: One listing policy decides which published pages are listed | Accepted | 2026-12-30 |
 | [0101](./0101-site-directive-plugins.md) | ADR-0101: A site's own directive plugins run at a fixed, public position | Accepted | 2026-12-30 |
 | [0102](./0102-charter-adds-types-and-kinds.md) | ADR-0102: A charter can add page types and kinds | Accepted | 2026-12-30 |
+| [0103](./0103-retire-the-bundled-spec-kitty-theme.md) | ADR-0103: Retire the bundled Spec Kitty theme | Accepted | 2027-01-01 |
 
 New ADRs copy
 [`template.md`](https://github.com/open-kitty/doc-kitty/blob/main/docs/adr/template.md)
