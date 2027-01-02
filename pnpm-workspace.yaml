@@ -3,6 +3,7 @@ packages:
   - "example"
   - "mcp"
   - "site"
+  - "signal-box"
 allowBuilds:
   esbuild: true
   sharp: true

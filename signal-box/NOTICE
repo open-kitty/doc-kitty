@@ -1,0 +1,102 @@
+DocKitty
+========
+
+DocKitty is licensed under the EUPL-1.2 or, at your option, any later version
+of the EUPL (SPDX: EUPL-1.2+; see LICENSE),
+Copyright (c) 2026 Open Kitty Community and contributors
+
+Output exception
+----------------
+
+As an additional permission, the Licensor grants everyone the right to use,
+copy, modify and distribute, on any terms they choose and without the
+obligations of the EUPL, the files that the Work generates in, or copies
+into, a user's project. These include templates, command files, skills and
+doctrine, and any other output of running the Work. This permission covers
+only those generated or copied files, as they sit in a user's project. It
+does not cover the Work itself, its source code, or copies of the Work
+distributed as such, which remain under the EUPL.
+
+Earlier grants under the MIT License
+------------------------------------
+
+DocKitty was released under the MIT License from commit b43ec5e (2026-09-06)
+until the EUPL-1.2 took effect. The MIT text and its copyright lines are kept
+in LICENSE-MIT:
+
+  Copyright (c) 2026 Spec Kitty, Inc.
+  Copyright (c) 2026 Open Kitty Community
+
+Their MIT terms still apply to the code released under them. The revisions of
+main from b43ec5e up to, and not including, the commit that added this
+paragraph, and the releases made from them, remain available under the MIT
+License. The last MIT release is the tag v0.9.1. Revisions before b43ec5e
+carried no licence.
+
+This product is based on the Common Docs documentation specification created by
+Christopher Skene. DocKitty adapts the Common Docs convention (specification
+v1.2) into an Astro + Starlight toolkit — the "Kitty variation." DocKitty is an
+independent project and is neither affiliated with nor endorsed by the Common
+Docs project or Christopher Skene.
+
+Upstream: https://github.com/velvet-tiger/common-docs (specification v1.2)
+
+The Common Docs specification v1.2 is distributed under the MIT License, and its
+notice is reproduced below and retained in accordance with that license.
+
+--------------------------------------------------------------------------------
+Common Docs specification (v1.2)
+--------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Christopher Skene
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+Optional third-party components
+--------------------------------------------------------------------------------
+
+DocKitty can render OpenAPI reference pages when the adopter installs these
+optional peer packages. DocKitty does not bundle or redistribute them. Each is
+distributed under the MIT License by its authors:
+
+- starlight-openapi (https://github.com/HiDeoo/starlight-openapi), MIT License,
+  Copyright (c) 2023-present, HiDeoo
+- @astrojs/markdown-satteri (https://github.com/withastro/astro), MIT License,
+  Copyright (c) 2021 Fred K. Schott and Astro contributors
+
+--------------------------------------------------------------------------------
+Other components under their own licences
+--------------------------------------------------------------------------------
+
+These parts of the repository keep their own licences; the EUPL-1.2 does not
+apply to them unless their licence says so:
+
+- src/tests/fixtures/gherkin/results/ (test fixtures only, not published):
+  samples from the Cucumber Compatibility Kit and cucumber-json-formatter, MIT
+  License, Copyright (c) Cucumber Ltd and contributors; see PROVENANCE.txt there.
+- example/docs/rhetoric/ and kitty-specs/ars-rethorica-example-01M204RR/source-vendor/
+  (the Rhetoric showcase, not published): CC-BY-SA-4.0; see
+  example/docs/rhetoric/about-and-license.md and source-vendor/SOURCE-LICENSE.md.
+- The npm dependencies of every workspace package are not vendored; each is
+  under its own licence, as recorded in pnpm-lock.yaml. Among them,
+  @iconify-json/fa6-solid supplies Font Awesome Free icons (CC BY 4.0), whose
+  licence comment the toolkit emits with the icons it renders.
