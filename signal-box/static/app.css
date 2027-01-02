@@ -1,0 +1,29 @@
+:root { color-scheme: light dark; --fg: #1d1d1f; --bg: #fbfbf8; --muted: #5f6368; --line: #d9d9d4; --accent: #1a5fb4; --card: #fff; }
+@media (prefers-color-scheme: dark) { :root { --fg: #e8e6e3; --bg: #16171a; --muted: #a0a4ab; --line: #34363b; --accent: #8ab4f8; --card: #1f2024; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+a { color: var(--accent); }
+.bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; text-decoration: none; }
+.search { display: flex; gap: .3rem; flex: 1; max-width: 28rem; }
+.search input { flex: 1; }
+.who { margin-left: auto; color: var(--muted); }
+main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+footer { max-width: 56rem; margin: 2rem auto; padding: 1rem; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--line); }
+.msg { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .6rem .8rem; margin: .6rem 0; }
+.msg header { font-size: .9rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; }
+.msg .body { overflow-wrap: anywhere; }
+.msg .body pre { overflow-x: auto; background: var(--bg); padding: .5rem; }
+.replies { margin-left: 1.2rem; border-left: 2px solid var(--line); padding-left: .6rem; }
+.pid, .ts, .meta { color: var(--muted); font-size: .85rem; }
+.badge { font-size: .75rem; padding: .05rem .45rem; border-radius: 1rem; border: 1px solid currentColor; }
+.k-question.open { color: #b35900; } .k-question.answered { color: #2e7d32; }
+.k-answer { color: #2e7d32; } .k-decision { color: #6a1b9a; } .k-completion { color: #1565c0; } .k-note { color: var(--muted); }
+.post { display: grid; gap: .3rem; max-width: 40rem; }
+textarea, input, select, button { font: inherit; }
+.inline { display: inline; }
+.error { color: #c62828; }
+.refs { font-size: .85rem; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
