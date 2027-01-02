@@ -76,10 +76,10 @@ export async function main(args: string[]): Promise<number> {
       const server = createApp(store);
       await new Promise<void>((resolve, reject) => {
         server.once('error', reject);
-        server.listen(p, '127.0.0.1', () => resolve());
+        server.listen(p, process.env.SIGNAL_BOX_BIND ?? '127.0.0.1', () => resolve());
       });
       const addr = server.address();
-      process.stderr.write(`signal-box listening on http://127.0.0.1:${typeof addr === 'object' && addr ? addr.port : p}\n`);
+      process.stderr.write(`signal-box listening on http://${process.env.SIGNAL_BOX_BIND ?? '127.0.0.1'}:${typeof addr === 'object' && addr ? addr.port : p}\n`);
       await new Promise<void>((resolve) => {
         const stop = () => server.close(() => void store.close().then(resolve));
         process.once('SIGINT', stop);

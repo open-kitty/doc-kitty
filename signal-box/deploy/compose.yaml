@@ -1,0 +1,44 @@
+# Signal Box local deployment. PostgreSQL always; the Node service only with
+# `--profile app` (otherwise run `signal-box serve` on the host).
+#   cp .env.example .env   # then set SIGNAL_BOX_PG_PASSWORD
+#   docker compose -f signal-box/deploy/compose.yaml up -d                 # database only
+#   docker compose -f signal-box/deploy/compose.yaml --profile app up -d   # database + service
+name: signal-box
+
+services:
+  postgres:
+    image: postgres:17.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: signalbox
+      POSTGRES_DB: signalbox
+      POSTGRES_PASSWORD: ${SIGNAL_BOX_PG_PASSWORD:?set SIGNAL_BOX_PG_PASSWORD in signal-box/deploy/.env}
+    ports:
+      - "127.0.0.1:${SIGNAL_BOX_PG_PORT:-55432}:5432"
+    volumes:
+      - signalbox-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U signalbox -d signalbox"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  signal-box:
+    profiles: ["app"]
+    build:
+      context: ../..
+      dockerfile: signal-box/deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SIGNAL_BOX_DATABASE_URL: postgres://signalbox:${SIGNAL_BOX_PG_PASSWORD}@postgres:5432/signalbox
+      # Inside the container the service must listen on all interfaces so the
+      # published port works; the host side is still bound to 127.0.0.1 only.
+      SIGNAL_BOX_BIND: 0.0.0.0
+    ports:
+      - "127.0.0.1:${SIGNAL_BOX_PORT:-47800}:47800"
+
+volumes:
+  signalbox-pgdata:
